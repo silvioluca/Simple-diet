@@ -7,12 +7,14 @@
 //
 // Le prime due rispondono sempre, anche offline: se OFF è sovraccarico la
 // ricerca resta comunque utile invece di fallire del tutto.
-import { searchBaseFoods, normalize } from './data/foods-base.js';
+import { searchBaseFoods, normalize, asEaten } from './data/foods-base.js';
 import { searchFoods } from './off.js';
 import { listRecipes, listRecentFoods } from './store.js';
 import { recipeToFood } from './utils.js';
 
 let cache = null;
+
+const uniqueByName = (foods) => [...new Map([...foods].reverse().map((f) => [f.code || normalize(f.name), f])).values()].reverse();
 
 /** Carica ricette e alimenti recenti una volta per sessione. */
 export async function loadLocalIndex({ force = false } = {}) {
@@ -23,7 +25,7 @@ export async function loadLocalIndex({ force = false } = {}) {
   ]);
   cache = {
     recipes: recipes.map(recipeToFood),
-    recents: recents.filter((f) => f?.per100)
+    recents: uniqueByName(recents.filter((f) => f?.per100).map(asEaten))
   };
   return cache;
 }

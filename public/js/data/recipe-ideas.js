@@ -99,7 +99,7 @@ export const RECIPE_IDEAS = [
     minutes: 20,
     servings: 2,
     ingredients: [
-      ['Pasta integrale (c)', 160],
+      ['Pasta integrale (a secco)', 160],
       ['Gamberi (c)', 200],
       ['Zucchine', 250],
       ['Aglio', 5],
@@ -115,7 +115,7 @@ export const RECIPE_IDEAS = [
     minutes: 15,
     servings: 2,
     ingredients: [
-      ['Pasta di semola (c)', 160],
+      ['Pasta di semola (a secco)', 160],
       ['Pomodorini', 250],
       ['Ricotta vaccina', 120],
       ['Basilico fresco', 8],
@@ -130,7 +130,7 @@ export const RECIPE_IDEAS = [
     minutes: 30,
     servings: 2,
     ingredients: [
-      ['Farro perlato (c)', 140],
+      ['Farro perlato (a secco)', 140],
       ['Pomodorini', 150],
       ['Zucchine', 150],
       ['Feta', 80],
@@ -147,7 +147,7 @@ export const RECIPE_IDEAS = [
     minutes: 25,
     servings: 2,
     ingredients: [
-      ['Quinoa (c)', 140],
+      ['Quinoa (a secco)', 140],
       ['Ceci in scatola', 240],
       ['Spinaci', 150],
       ['Cipolla', 60],
@@ -163,7 +163,7 @@ export const RECIPE_IDEAS = [
     minutes: 40,
     servings: 3,
     ingredients: [
-      ['Lenticchie (c)', 180],
+      ['Lenticchie (a secco)', 180],
       ['Carote', 150],
       ['Sedano', 100],
       ['Cipolla', 80],
@@ -180,7 +180,7 @@ export const RECIPE_IDEAS = [
     minutes: 35,
     servings: 2,
     ingredients: [
-      ['Riso bianco (c)', 160],
+      ['Riso bianco (a secco)', 160],
       ['Zucca', 300],
       ['Cipolla', 50],
       ['Parmigiano Reggiano', 30],
@@ -196,7 +196,7 @@ export const RECIPE_IDEAS = [
     minutes: 15,
     servings: 2,
     ingredients: [
-      ['Pasta di legumi (c)', 160],
+      ['Pasta di legumi (a secco)', 160],
       ['Passata di pomodoro', 250],
       ['Aglio', 5],
       ['Basilico fresco', 8],
@@ -408,7 +408,7 @@ export const RECIPE_IDEAS = [
     minutes: 35,
     servings: 3,
     ingredients: [
-      ['Lenticchie (c)', 200],
+      ['Lenticchie (a secco)', 200],
       ['Carote', 100],
       ['Cipolla', 60],
       ['Pangrattato', 60],
@@ -472,7 +472,7 @@ export const RECIPE_IDEAS = [
     minutes: 25,
     servings: 2,
     ingredients: [
-      ['Quinoa (c)', 120],
+      ['Quinoa (a secco)', 120],
       ['Avocado', 120],
       ['Pomodorini', 150],
       ['Mais dolce', 80],
@@ -490,7 +490,7 @@ export const RECIPE_IDEAS = [
     servings: 2,
     ingredients: [
       ['Peperoni', 400],
-      ['Riso bianco (c)', 100],
+      ['Riso bianco (a secco)', 100],
       ['Pomodorini', 150],
       ['Parmigiano Reggiano', 30],
       ['Olio extravergine d’oliva', 20],
@@ -588,7 +588,7 @@ export const RECIPE_IDEAS = [
     minutes: 30,
     servings: 2,
     ingredients: [
-      ['Riso basmati (c)', 140],
+      ['Riso basmati (a secco)', 140],
       ['Salmone (c)', 250],
       ['Avocado', 120],
       ['Edamame', 100],
@@ -605,7 +605,7 @@ export const RECIPE_IDEAS = [
     minutes: 35,
     servings: 2,
     ingredients: [
-      ['Cous cous (c)', 120],
+      ['Cous cous (a secco)', 120],
       ['Ceci in scatola', 240],
       ['Patate dolci', 250],
       ['Spinaci', 100],
@@ -639,7 +639,7 @@ export const RECIPE_IDEAS = [
     minutes: 30,
     servings: 2,
     ingredients: [
-      ['Cous cous (c)', 140],
+      ['Cous cous (a secco)', 140],
       ['Petto di pollo (c)', 300],
       ['Zucchine', 200],
       ['Carote', 120],
@@ -671,7 +671,7 @@ export const RECIPE_IDEAS = [
     minutes: 35,
     servings: 2,
     ingredients: [
-      ['Riso integrale (c)', 140],
+      ['Riso integrale (a secco)', 140],
       ['Tonno in scatola al naturale', 160],
       ['Pomodorini', 150],
       ['Mais dolce', 100],
@@ -784,7 +784,7 @@ export const RECIPE_IDEAS = [
     minutes: 40,
     servings: 2,
     ingredients: [
-      ['Orzo perlato (c)', 140],
+      ['Orzo perlato (a secco)', 140],
       ['Funghi champignon', 300],
       ['Cipolla', 60],
       ['Parmigiano Reggiano', 30],
@@ -898,7 +898,7 @@ export const RECIPE_IDEAS = [
     servings: 2,
     ingredients: [
       ['Petto di pollo (c)', 350],
-      ['Riso basmati (c)', 140],
+      ['Riso basmati (a secco)', 140],
       ['Broccoli', 300],
       ['Aglio', 5],
       ['Olio extravergine d’oliva', 18],
@@ -913,7 +913,7 @@ export const RECIPE_IDEAS = [
     minutes: 30,
     servings: 2,
     ingredients: [
-      ['Farro perlato (c)', 140],
+      ['Farro perlato (a secco)', 140],
       ['Tonno in scatola al naturale', 160],
       ['Pomodorini', 150],
       ['Rucola', 50],
@@ -945,7 +945,7 @@ export const RECIPE_IDEAS = [
     servings: 2,
     ingredients: [
       ['Salmone (c)', 300],
-      ['Quinoa (c)', 120],
+      ['Quinoa (a secco)', 120],
       ['Asparagi', 250],
       ['Limone', 30],
       ['Olio extravergine d’oliva', 15],
@@ -960,7 +960,7 @@ export const RECIPE_IDEAS = [
     minutes: 40,
     servings: 3,
     ingredients: [
-      ['Orzo perlato (c)', 150],
+      ['Orzo perlato (a secco)', 150],
       ['Carote', 150],
       ['Sedano', 100],
       ['Zucca', 250],
@@ -994,7 +994,7 @@ export const RECIPE_IDEAS = [
     servings: 2,
     ingredients: [
       ['Melanzane', 500],
-      ['Quinoa (c)', 100],
+      ['Quinoa (a secco)', 100],
       ['Pomodorini', 150],
       ['Parmigiano Reggiano', 30],
       ['Basilico fresco', 8],
@@ -1009,7 +1009,7 @@ export const RECIPE_IDEAS = [
     minutes: 20,
     servings: 2,
     ingredients: [
-      ['Pasta di semola (c)', 160],
+      ['Pasta di semola (a secco)', 160],
       ['Mozzarella light', 150],
       ['Pomodorini', 200],
       ['Basilico fresco', 10],
@@ -1073,7 +1073,7 @@ export const RECIPE_IDEAS = [
     minutes: 35,
     servings: 2,
     ingredients: [
-      ['Riso venere (c)', 140],
+      ['Riso venere (a secco)', 140],
       ['Gamberi (c)', 250],
       ['Zucchine', 200],
       ['Limone', 30],
@@ -1154,8 +1154,8 @@ export const RECIPE_IDEAS = [
     minutes: 35,
     servings: 3,
     ingredients: [
-      ['Lenticchie rosse decorticate (c)', 160],
-      ['Riso integrale (c)', 120],
+      ['Lenticchie rosse decorticate (a secco)', 160],
+      ['Riso integrale (a secco)', 120],
       ['Cipolla', 80],
       ['Curry in polvere', 6],
       ['Latte di cocco da bere', 200],

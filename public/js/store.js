@@ -21,6 +21,7 @@ import { db } from './firebase-init.js';
 import { ACTIVITY_LEVELS, GOALS } from './config.js';
 import { toISODate, addDays, lastNDays, sumMacros, toast } from './utils.js';
 import { DEFAULT_GOALS } from './progress.js';
+import { asEaten } from './data/foods-base.js';
 
 let uid = null;
 function requireUid() {
@@ -190,7 +191,7 @@ function readUser() {
   return {
     profile: { ...DEFAULT_PROFILE, ...(data.profile || {}) },
     targets: { ...DEFAULT_TARGETS, ...(data.targets || {}) },
-    plan: data.plan || {},
+    plan: Object.fromEntries(Object.entries(data.plan || {}).map(([day, items]) => [day, items.map(asEaten)])),
     goals: {
       weight: data.goals?.weight || null,
       weekly: { ...DEFAULT_GOALS.weekly, ...(data.goals?.weekly || {}) }

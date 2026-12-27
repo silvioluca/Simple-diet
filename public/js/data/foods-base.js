@@ -7,13 +7,16 @@
 //
 // Valori per 100 g di parte edibile, da tabelle di composizione degli alimenti
 // (CREA / USDA). Sono valori medi: variano con varietà, taglio e cottura.
-//   (c) = crudo / a secco     (k) = cotto / a peso finito
+// Nella ricerca ci sono alimenti pronti da mangiare. Carne e pesce crudi restano in
+// tabella solo come ingredienti di piatti e ricette: li sostituisce la voce cotta di
+// cooked.js. Pasta, cereali e legumi hanno il peso "a secco", che è quello che si usa.
 // I piatti composti sono riferiti a 100 g di piatto pronto nel piatto. Quelli di
 // dishes.js sono calcolati qui sotto dai loro ingredienti.
 // ---------------------------------------------------------------------------
 
 import { DISHES, SHORT } from './dishes.js';
 import { COMBOS } from './combos.js';
+import { COOKED, RENAMED } from './cooked.js';
 
 /** [nome, kcal, proteine, carboidrati, grassi, porzioneTipica?] */
 const TABLE = {
@@ -201,28 +204,28 @@ const TABLE = {
   ],
 
   Carne: [
-    ['Petto di pollo (c)', 165, 31, 0, 3.6, 150],
+    ['Petto di pollo (c)', 119, 22.3, 0, 2.6, 150],
     ['Petto di pollo grigliato', 190, 32, 0, 6.5, 150],
-    ['Coscia di pollo (c)', 209, 26, 0, 11, 150],
+    ['Coscia di pollo (c)', 150, 18.7, 0, 7.9, 150],
     ['Ali di pollo', 254, 24, 0, 17, 150],
     ['Pollo arrosto con pelle', 239, 27, 0, 14, 150],
-    ['Petto di tacchino (c)', 135, 30, 0, 1, 150],
+    ['Petto di tacchino (c)', 97, 21.6, 0, 0.7, 150],
     ['Fesa di tacchino a fette', 107, 22, 1, 1.5, 50],
     ['Coscia di tacchino', 170, 28, 0, 6, 150],
-    ['Manzo magro (c)', 250, 26, 0, 15, 150],
+    ['Manzo magro (c)', 180, 18.7, 0, 10.8, 150],
     ['Filetto di manzo', 158, 22, 0, 7.5, 150],
     ['Controfiletto di manzo', 190, 22, 0, 11, 200],
     ['Macinato di manzo 5% grassi', 137, 21, 0, 5, 150],
     ['Macinato di manzo 20% grassi', 254, 17, 0, 20, 150],
     ['Bresaola', 151, 32, 0.4, 2, 50],
-    ['Vitello (c)', 172, 24, 0, 8, 150],
+    ['Vitello (c)', 124, 17.3, 0, 5.8, 150],
     ['Fettina di vitello', 107, 21, 0, 2.5, 150],
     ['Lombo di maiale (c)', 143, 21, 0, 6, 150],
     ['Filetto di maiale', 143, 22, 0, 5.5, 150],
     ['Costine di maiale', 320, 19, 0, 27, 200],
     ['Pancetta', 458, 12, 0, 45, 30],
     ['Guanciale', 655, 8, 0, 69, 30],
-    ['Agnello (c)', 258, 25, 0, 17, 150],
+    ['Agnello (c)', 186, 18, 0, 12.2, 150],
     ['Coniglio (c)', 173, 21, 0, 9, 150],
     ['Cavallo', 143, 20, 0, 6.8, 150],
     ['Fegato di vitello', 137, 20, 3, 4.5, 120],
@@ -238,8 +241,8 @@ const TABLE = {
     ['Coppa', 398, 25, 0.5, 33, 40],
     ['Wurstel', 270, 12, 3, 24, 100],
     ['Wurstel di pollo', 220, 13, 2, 18, 100],
-    ['Hamburger di manzo (k)', 254, 25, 0, 17, 120],
-    ['Polpette di carne (k)', 190, 13, 8, 12, 150],
+    ['Hamburger di manzo cotto', 254, 25, 0, 17, 120],
+    ['Polpette di carne', 190, 13, 8, 12, 150],
     ['Cotoletta alla milanese', 290, 20, 12, 18, 180],
     ['Arrosto di tacchino', 155, 25, 2, 5, 150],
     ['Pollo macinato magro', 120, 21, 0, 4, 120],
@@ -291,13 +294,13 @@ const TABLE = {
     ['Sogliola (c)', 86, 17, 0, 1.5, 150],
     ['Platessa', 86, 17, 0, 1.5, 150],
     ['Pesce spada', 144, 20, 0, 6.7, 150],
-    ['Gamberi (c)', 99, 24, 0.2, 0.3, 150],
+    ['Gamberi (c)', 79, 19.2, 0.2, 0.2, 150],
     ['Gamberetti sgusciati', 71, 15, 0.9, 0.8, 100],
     ['Calamari (c)', 92, 16, 3, 1.4, 150],
     ['Polpo', 82, 15, 2.2, 1, 150],
     ['Seppia', 79, 16, 0.7, 1, 150],
     ['Cozze (c)', 86, 12, 3.7, 2.2, 150],
-    ['Vongole (c)', 148, 26, 5, 2, 150],
+    ['Vongole (c)', 74, 13, 2.5, 1, 150],
     ['Alici', 131, 20, 0, 5, 100],
     ['Alici sott’olio', 210, 25, 0, 12, 30],
     ['Sardine in scatola', 208, 25, 0, 11, 80],
@@ -322,7 +325,6 @@ const TABLE = {
     ['Scampi', 90, 18.8, 0.5, 0.9, 150],
     ['Astice', 77, 16.5, 0, 0.8, 150],
     ['Capesante', 69, 12.1, 3.2, 0.5, 100],
-    ['Cozze (k)', 172, 23.8, 7.4, 4.5, 100],
     ['Tonno sott’olio sgocciolato', 198, 29, 0, 8.2, 80],
     ['Merluzzo surgelato', 74, 17.3, 0, 0.4, 150],
     ['Salmone selvaggio', 142, 19.8, 0, 6.3, 150],
@@ -442,18 +444,18 @@ const TABLE = {
   ],
 
   'Cereali e pane': [
-    ['Pasta di semola (c)', 353, 12.5, 70.2, 1.8, 80],
-    ['Pasta di semola (k)', 158, 5.8, 30.9, 0.9, 200],
-    ['Pasta integrale (c)', 335, 13, 66, 2.5, 80],
-    ['Pasta integrale (k)', 149, 5.9, 29, 1.1, 200],
-    ['Pasta all’uovo (c)', 366, 13, 69, 4.4, 80],
-    ['Pasta di legumi (c)', 340, 24, 48, 3, 80],
-    ['Gnocchi di patate (c)', 157, 3.6, 32, 0.9, 200],
-    ['Riso bianco (c)', 358, 7, 79, 0.6, 80],
-    ['Riso bianco (k)', 130, 2.7, 28, 0.3, 200],
-    ['Riso integrale (c)', 337, 7.5, 71, 2.7, 80],
-    ['Riso basmati (c)', 349, 8, 78, 0.6, 80],
-    ['Riso venere (c)', 330, 8, 70, 2.5, 80],
+    ['Pasta di semola (a secco)', 353, 12.5, 70.2, 1.8, 80],
+    ['Pasta di semola cotta', 158, 5.8, 30.9, 0.9, 200],
+    ['Pasta integrale (a secco)', 335, 13, 66, 2.5, 80],
+    ['Pasta integrale cotta', 149, 5.9, 29, 1.1, 200],
+    ['Pasta all’uovo (a secco)', 366, 13, 69, 4.4, 80],
+    ['Pasta di legumi (a secco)', 340, 24, 48, 3, 80],
+    ['Gnocchi di patate (da cuocere)', 157, 3.6, 32, 0.9, 200],
+    ['Riso bianco (a secco)', 358, 7, 79, 0.6, 80],
+    ['Riso bianco cotto', 130, 2.7, 28, 0.3, 200],
+    ['Riso integrale (a secco)', 337, 7.5, 71, 2.7, 80],
+    ['Riso basmati (a secco)', 349, 8, 78, 0.6, 80],
+    ['Riso venere (a secco)', 330, 8, 70, 2.5, 80],
     ['Pane bianco', 265, 9, 49, 3.2, 50],
     ['Pane integrale', 247, 9, 41, 3.4, 50],
     ['Pane di segale', 259, 9, 48, 3.3, 50],
@@ -477,18 +479,18 @@ const TABLE = {
     ['Muesli', 370, 10, 66, 6.5, 50],
     ['Cereali da colazione al cioccolato', 385, 7, 78, 4, 40],
     ['Corn flakes', 378, 7.5, 84, 0.9, 40],
-    ['Orzo perlato (c)', 319, 10, 73, 1.4, 80],
-    ['Farro perlato (c)', 335, 15, 67, 2.5, 80],
-    ['Cous cous (c)', 376, 12.8, 77, 0.6, 80],
-    ['Cous cous (k)', 112, 3.8, 23, 0.2, 200],
-    ['Quinoa (c)', 368, 14, 64, 6, 80],
-    ['Quinoa (k)', 120, 4.4, 21, 1.9, 200],
-    ['Bulgur (c)', 342, 12, 76, 1.3, 80],
-    ['Miglio (c)', 378, 11, 73, 4.2, 80],
-    ['Amaranto (c)', 371, 14, 65, 7, 80],
-    ['Grano saraceno (c)', 343, 13, 72, 3.4, 80],
+    ['Orzo perlato (a secco)', 319, 10, 73, 1.4, 80],
+    ['Farro perlato (a secco)', 335, 15, 67, 2.5, 80],
+    ['Cous cous (a secco)', 376, 12.8, 77, 0.6, 80],
+    ['Cous cous cotto', 112, 3.8, 23, 0.2, 200],
+    ['Quinoa (a secco)', 368, 14, 64, 6, 80],
+    ['Quinoa cotta', 120, 4.4, 21, 1.9, 200],
+    ['Bulgur (a secco)', 342, 12, 76, 1.3, 80],
+    ['Miglio (a secco)', 378, 11, 73, 4.2, 80],
+    ['Amaranto (a secco)', 371, 14, 65, 7, 80],
+    ['Grano saraceno (a secco)', 343, 13, 72, 3.4, 80],
     ['Farina di mais', 362, 8, 79, 1.5, 80],
-    ['Polenta (k)', 85, 2, 18, 0.4, 200],
+    ['Polenta', 85, 2, 18, 0.4, 200],
     ['Tapioca', 358, 0.2, 88, 0.02, 50],
     ['Pangrattato', 395, 13, 72, 5, 30],
     ['Pasta sfoglia', 380, 6, 36, 24, 50],
@@ -507,23 +509,23 @@ const TABLE = {
     ['Pane pita', 275, 9.1, 55.7, 1.2, 60],
     ['Friselle', 370, 11.5, 75, 2.5, 50],
     ['Friselle integrali', 355, 12.5, 68, 2.8, 50],
-    ['Orecchiette fresche (c)', 275, 9, 56, 1.2, 120],
-    ['Pasta fresca all’uovo (c)', 290, 11.5, 54, 2.8, 120],
-    ['Fregola (c)', 355, 12, 73, 1.3, 80],
-    ['Farro (k)', 127, 5, 26, 0.9, 180],
-    ['Orzo perlato (k)', 123, 2.3, 28.2, 0.4, 180],
-    ['Riso integrale (k)', 112, 2.3, 23.5, 0.8, 180],
-    ['Bulgur (k)', 83, 3.1, 18.6, 0.2, 180],
-    ['Farro integrale (c)', 338, 14.6, 70.2, 2.4, 80],
-    ['Pasta di farro (c)', 345, 14, 67, 2.3, 80],
-    ['Pasta di kamut (c)', 350, 14.5, 68, 2.2, 80],
-    ['Pasta di mais e riso (c)', 357, 6.5, 79, 1.3, 80],
-    ['Pasta di lenticchie rosse (c)', 335, 26, 50, 2, 80],
-    ['Pasta di ceci (c)', 345, 21, 50, 5.5, 80],
-    ['Riso rosso (c)', 355, 7.8, 74, 2.8, 80],
-    ['Riso parboiled (c)', 350, 7.5, 78.5, 0.9, 80],
-    ['Riso basmati (k)', 121, 2.7, 26.5, 0.3, 180],
-    ['Avena decorticata (c)', 389, 16.9, 66.3, 6.9, 60],
+    ['Orecchiette fresche (da cuocere)', 275, 9, 56, 1.2, 120],
+    ['Pasta fresca all’uovo (da cuocere)', 290, 11.5, 54, 2.8, 120],
+    ['Fregola (a secco)', 355, 12, 73, 1.3, 80],
+    ['Farro cotto', 127, 5, 26, 0.9, 180],
+    ['Orzo perlato cotto', 123, 2.3, 28.2, 0.4, 180],
+    ['Riso integrale cotto', 112, 2.3, 23.5, 0.8, 180],
+    ['Bulgur cotto', 83, 3.1, 18.6, 0.2, 180],
+    ['Farro integrale (a secco)', 338, 14.6, 70.2, 2.4, 80],
+    ['Pasta di farro (a secco)', 345, 14, 67, 2.3, 80],
+    ['Pasta di kamut (a secco)', 350, 14.5, 68, 2.2, 80],
+    ['Pasta di mais e riso (a secco)', 357, 6.5, 79, 1.3, 80],
+    ['Pasta di lenticchie rosse (a secco)', 335, 26, 50, 2, 80],
+    ['Pasta di ceci (a secco)', 345, 21, 50, 5.5, 80],
+    ['Riso rosso (a secco)', 355, 7.8, 74, 2.8, 80],
+    ['Riso parboiled (a secco)', 350, 7.5, 78.5, 0.9, 80],
+    ['Riso basmati cotto', 121, 2.7, 26.5, 0.3, 180],
+    ['Avena decorticata (a secco)', 389, 16.9, 66.3, 6.9, 60],
     ['Crusca d’avena', 246, 17.3, 66.2, 7, 15],
     ['Crusca di frumento', 216, 15.6, 64.5, 4.3, 10],
     ['Semolino', 350, 11.5, 73, 0.8, 60],
@@ -550,21 +552,21 @@ const TABLE = {
   ],
 
   Legumi: [
-    ['Lenticchie (c)', 353, 25, 60, 1.1, 80],
-    ['Lenticchie (k)', 116, 9, 20, 0.4, 200],
-    ['Lenticchie rosse decorticate (c)', 358, 24, 63, 1.1, 80],
-    ['Ceci (c)', 364, 19, 61, 6, 80],
+    ['Lenticchie (a secco)', 353, 25, 60, 1.1, 80],
+    ['Lenticchie cotte', 116, 9, 20, 0.4, 200],
+    ['Lenticchie rosse decorticate (a secco)', 358, 24, 63, 1.1, 80],
+    ['Ceci (a secco)', 364, 19, 61, 6, 80],
     ['Ceci in scatola', 119, 7.1, 19.3, 2.6, 150],
-    ['Fagioli borlotti (c)', 333, 23, 60, 1.2, 80],
+    ['Fagioli borlotti (a secco)', 333, 23, 60, 1.2, 80],
     ['Fagioli in scatola', 91, 6.4, 15.2, 0.5, 150],
-    ['Fagioli cannellini (c)', 330, 22, 58, 1.5, 80],
-    ['Fagioli neri (c)', 341, 21, 62, 1.4, 80],
-    ['Fagioli azuki (c)', 329, 20, 63, 0.5, 80],
+    ['Fagioli cannellini (a secco)', 330, 22, 58, 1.5, 80],
+    ['Fagioli neri (a secco)', 341, 21, 62, 1.4, 80],
+    ['Fagioli azuki (a secco)', 329, 20, 63, 0.5, 80],
     ['Piselli secchi', 341, 25, 60, 1.2, 80],
     ['Piselli in scatola', 72, 5, 10, 0.4, 150],
     ['Fave secche', 341, 26, 58, 1.5, 80],
     ['Fave fresche', 72, 5.5, 11, 0.4, 150],
-    ['Cicerchie (c)', 335, 24, 58, 2, 80],
+    ['Cicerchie (a secco)', 335, 24, 58, 2, 80],
     ['Lupini in salamoia', 114, 16, 4, 2.9, 100],
     ['Soia secca', 446, 36, 30, 20, 80],
     ['Edamame', 121, 12, 9, 5, 100],
@@ -575,24 +577,24 @@ const TABLE = {
     ['Hummus', 166, 8, 14, 10, 50],
     ['Burger di legumi', 180, 10, 18, 7, 100],
     ['Farina di soia', 436, 37, 30, 20, 30],
-    ['Ceci (k)', 164, 8.9, 27.4, 2.6, 150],
-    ['Fagioli borlotti (k)', 136, 9.3, 24.5, 0.5, 150],
-    ['Fagioli cannellini (k)', 139, 9.7, 25.1, 0.4, 150],
-    ['Fave secche (k)', 110, 7.6, 19.7, 0.4, 150],
-    ['Piselli (k)', 84, 5.4, 15.6, 0.2, 150],
+    ['Ceci cotti', 164, 8.9, 27.4, 2.6, 150],
+    ['Fagioli borlotti cotti', 136, 9.3, 24.5, 0.5, 150],
+    ['Fagioli cannellini cotti', 139, 9.7, 25.1, 0.4, 150],
+    ['Fave secche cotte', 110, 7.6, 19.7, 0.4, 150],
+    ['Piselli cotti', 84, 5.4, 15.6, 0.2, 150],
     ['Lenticchie in scatola', 82, 5.6, 13.5, 0.5, 150],
     ['Fagioli bianchi di Spagna in scatola', 90, 6, 15.5, 0.4, 150],
     ['Fagioli rossi in scatola', 100, 6.7, 16.5, 0.5, 150],
-    ['Fagioli dall’occhio (k)', 116, 7.7, 20.8, 0.5, 150],
-    ['Fagioli mung (k)', 105, 7, 19, 0.4, 150],
-    ['Lenticchie beluga (k)', 115, 9, 19, 0.5, 150],
-    ['Lenticchie di Castelluccio (c)', 325, 23, 54, 1, 60],
-    ['Roveja (c)', 330, 22, 56, 1.5, 60],
-    ['Piselli spezzati (k)', 118, 8.3, 21, 0.4, 150],
+    ['Fagioli dall’occhio cotti', 116, 7.7, 20.8, 0.5, 150],
+    ['Fagioli mung cotti', 105, 7, 19, 0.4, 150],
+    ['Lenticchie beluga cotte', 115, 9, 19, 0.5, 150],
+    ['Lenticchie di Castelluccio (a secco)', 325, 23, 54, 1, 60],
+    ['Roveja (a secco)', 330, 22, 56, 1.5, 60],
+    ['Piselli spezzati cotti', 118, 8.3, 21, 0.4, 150],
     ['Fave surgelate', 70, 5.8, 10.5, 0.5, 150],
     ['Piselli surgelati', 74, 5.2, 12.5, 0.5, 150],
     ['Ceci tostati', 370, 19, 58, 6, 30],
-    ['Lupini (k)', 119, 15.6, 9.9, 2.9, 60]
+    ['Lupini', 119, 15.6, 9.9, 2.9, 60]
   ],
 
   'Frutta secca e semi': [
@@ -954,7 +956,7 @@ const TABLE = {
     ['Budino proteico', 75, 10, 5, 1.5, 200],
     ['Yogurt proteico', 60, 10, 4, 0.5, 150],
     ['Pane proteico', 250, 25, 15, 9, 50],
-    ['Pasta proteica (c)', 340, 30, 40, 4, 80],
+    ['Pasta proteica (a secco)', 340, 30, 40, 4, 80],
     ['Gelato proteico', 100, 8, 12, 2, 100],
     ['Crema proteica spalmabile', 400, 25, 25, 22, 20],
     ['Sciroppo zero calorie', 5, 0, 1, 0, 20],
@@ -1019,8 +1021,8 @@ const ALIASES = {
   'Petto di pollo (c)': 'pollo petto bianco',
   'Coscia di pollo (c)': 'pollo coscia fuso sovracoscia',
   'Petto di tacchino (c)': 'tacchino fesa',
-  'Pasta di semola (c)': 'spaghetti penne fusilli maccheroni rigatoni crudi',
-  'Pasta di semola (k)': 'spaghetti penne fusilli cotta scolata',
+  'Pasta di semola (a secco)': 'spaghetti penne fusilli maccheroni rigatoni',
+  'Pasta di semola cotta': 'spaghetti penne fusilli cotta scolata',
   'Uovo intero': 'uova frittata',
   'Funghi champignon': 'funghi prataioli',
   Pomodorini: 'ciliegino datterino',
@@ -1087,6 +1089,16 @@ export function normalize(text) {
     .trim();
 }
 
+// Le voci cotte entrano in tabella accanto alle crude, che poi non si mostrano.
+const COOKED_OF = new Map();
+for (const [category, rows] of Object.entries(COOKED)) {
+  for (const [raw, ...row] of rows) {
+    COOKED_OF.set(raw, row[0]);
+    TABLE[category].push(row);
+    ALIASES[row[0]] = ALIASES[raw];
+  }
+}
+
 /** Valori per 100 g di un piatto di dishes.js, dai suoi ingredienti. */
 const ROW_BY_NAME = new Map(Object.values(TABLE).flat().map((row) => [row[0], row]));
 
@@ -1095,7 +1107,8 @@ function dishRow([name, servingG, cookedG, ingredients]) {
   for (const part of ingredients.split(' + ')) {
     const cut = part.lastIndexOf(' ');
     const label = part.slice(0, cut);
-    const row = ROW_BY_NAME.get(SHORT[label] || label);
+    const full = SHORT[label] || label;
+    const row = ROW_BY_NAME.get(full) || ROW_BY_NAME.get(RENAMED[full]);
     if (!row) throw new Error(`dishes.js: "${name}" cita un ingrediente che non esiste, "${label}"`);
     sum.forEach((_, i) => (sum[i] += (row[i + 1] * Number(part.slice(cut + 1))) / cookedG));
   }
@@ -1129,28 +1142,61 @@ const VEG_SIDE = /gratinat|al forno|grigliat|in padella|less[ei] con olio/;
 const extraWords = (name, category) =>
   category === 'Contorni e piatti freddi' && VEG_SIDE.test(name) ? 'verdure' : '';
 
+const toFood = (category) => ([name, kcal, protein, carbs, fat, servingG]) => ({
+  code: '',
+  name,
+  brand: category,
+  quantity: '',
+  servingG: servingG || null,
+  image: '',
+  source: 'base',
+  category,
+  per100: { kcal, protein, carbs, fat },
+  // campo di ricerca precalcolato: nome + categoria + sinonimi
+  haystack: normalize(`${name} ${category} ${ALIASES[name] || ''} ${extraWords(name, category)}`)
+});
+
 /** Elenco piatto, nella forma usata dal resto dell'app. */
 export const BASE_FOODS = Object.entries(TABLE).flatMap(([category, rows]) =>
-  rows.map(([name, kcal, protein, carbs, fat, servingG]) => ({
-    code: '',
-    name,
-    brand: category,
-    quantity: '',
-    servingG: servingG || null,
-    image: '',
-    source: 'base',
-    category,
-    per100: { kcal, protein, carbs, fat },
-    // campo di ricerca precalcolato: nome + categoria + sinonimi
-    haystack: normalize(`${name} ${category} ${ALIASES[name] || ''} ${extraWords(name, category)}`)
-  }))
+  rows.filter((row) => !COOKED_OF.has(row[0])).map(toFood(category))
 );
 
 /** Indice per nome esatto: lo usano le ricette per risolvere gli ingredienti. */
 const BY_NAME = new Map(BASE_FOODS.map((f) => [normalize(f.name), f]));
 
+// Ingredienti crudi: si trovano solo per nome, senza la sigla "(c)".
+const bare = (name) => name.replace(/ \(c\)$/, '');
+const RAW = new Map();
+for (const [category, rows] of Object.entries(TABLE)) {
+  for (const row of rows.filter((r) => COOKED_OF.has(r[0]))) {
+    const food = { ...toFood(category)(row), name: bare(row[0]) };
+    RAW.set(normalize(row[0]), { food, cooked: COOKED_OF.get(row[0]) });
+    RAW.set(normalize(food.name), RAW.get(normalize(row[0])));
+  }
+}
+const NEW_NAME = new Map(Object.entries(RENAMED).map(([old, name]) => [normalize(old), name]));
+
 export function findBaseFood(name) {
-  return BY_NAME.get(normalize(name)) || null;
+  const key = normalize(name);
+  return BY_NAME.get(key) || RAW.get(key)?.food || BY_NAME.get(normalize(NEW_NAME.get(key) || '')) || null;
+}
+
+/**
+ * Una voce salvata quando la tabella aveva ancora carne e pesce crudi diventa
+ * quella cotta: i grammi si adeguano, le calorie restano le stesse. Tutto ciò che
+ * non viene dalla tabella (prodotti, valori scritti a mano) passa com'è.
+ */
+export function asEaten(item) {
+  if (item.code || !item.per100) return item;
+  const key = normalize(item.name);
+  if (NEW_NAME.has(key)) return { ...item, name: NEW_NAME.get(key) };
+  const raw = RAW.get(key);
+  const cooked = raw && BY_NAME.get(normalize(raw.cooked));
+  if (!cooked || ![raw.food.per100.kcal, cooked.per100.kcal].includes(item.per100.kcal)) return item;
+  const next = { ...item, name: cooked.name, per100: cooked.per100 };
+  if (item.servingG) next.servingG = cooked.servingG;
+  if (item.grams) next.grams = Math.round((item.grams * item.per100.kcal) / cooked.per100.kcal / 5) * 5 || item.grams;
+  return next;
 }
 
 /** "zucchina gratinata" deve trovare "Zucchine gratinate": si ignora la vocale finale. */

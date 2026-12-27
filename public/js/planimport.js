@@ -5,7 +5,7 @@
 // abilita. Il percorso che funziona davvero è copiare il testo e incollarlo,
 // oppure caricare un file. Il parser è volutamente tollerante.
 import { MEAL_SLOTS, WEEKDAYS } from './config.js';
-import { searchBaseFoods, normalize } from './data/foods-base.js';
+import { searchBaseFoods, findBaseFood, normalize, asEaten } from './data/foods-base.js';
 import { num, round, scaleMacros } from './utils.js';
 
 const DAY_ALIASES = {
@@ -55,8 +55,8 @@ function splitCells(line) {
 
 /** Cerca i valori nutrizionali nella tabella base quando mancano nel file. */
 function lookupPer100(name) {
-  const hits = searchBaseFoods(name, 1);
-  return hits.length ? hits[0].per100 : null;
+  const food = findBaseFood(name) || searchBaseFoods(name, 1)[0];
+  return food ? food.per100 : null;
 }
 
 /**
@@ -124,7 +124,9 @@ export function parsePlanText(text) {
     }
 
     const key = String(day);
-    (plan[key] ||= []).push({ slot, name, brand: '', code: '', grams: round(grams, 1), per100 });
+    (plan[key] ||= []).push(
+      asEaten({ slot, name, brand: '', code: '', grams: round(grams, 1), per100 })
+    );
     aggiunti++;
   });
 
@@ -153,14 +155,16 @@ export function parsePlanJSON(text) {
         avvisi.push(`"${it.name || '?'}" saltato: dati incompleti.`);
         return;
       }
-      (plan[String(day)] ||= []).push({
-        slot,
-        name: it.name,
-        brand: it.brand || '',
-        code: it.code || '',
-        grams: round(grams, 1),
-        per100
-      });
+      (plan[String(day)] ||= []).push(
+        asEaten({
+          slot,
+          name: it.name,
+          brand: it.brand || '',
+          code: it.code || '',
+          grams: round(grams, 1),
+          per100
+        })
+      );
       aggiunti++;
     });
   }
@@ -203,13 +207,13 @@ export function templateCSV() {
   const rows = [
     'lunedi,colazione,Yogurt greco 0%,170,,,,',
     'lunedi,colazione,Fiocchi d’avena,60,,,,',
-    'lunedi,pranzo,Pasta di semola (c),90,,,,',
-    'lunedi,pranzo,Petto di pollo (c),150,,,,',
+    'lunedi,pranzo,Pasta di semola (a secco),90,,,,',
+    'lunedi,pranzo,Petto di pollo cotto,150,,,,',
     'lunedi,pranzo,Olio extravergine d’oliva,10,,,,',
-    'lunedi,cena,Merluzzo (c),200,,,,',
+    'lunedi,cena,Merluzzo cotto,160,,,,',
     'lunedi,cena,Zucchine,200,,,,',
     'martedi,colazione,Pane integrale,80,,,,',
-    'martedi,pranzo,Riso bianco (c),90,,,,',
+    'martedi,pranzo,Riso bianco (a secco),90,,,,',
     'martedi,cena,Uovo intero,110,,,,',
     'mercoledi,pranzo,Frullato proteico,300,55,8,3,1'
   ];

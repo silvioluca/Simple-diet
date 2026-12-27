@@ -142,13 +142,13 @@ const firsts = [
 ];
 
 const GRAINS = [
-  ['Farro', 'Farro perlato (c) 70'],
-  ['Orzo', 'Orzo perlato (c) 70'],
+  ['Farro', 'Farro perlato (a secco) 70'],
+  ['Orzo', 'Orzo perlato (a secco) 70'],
   ['Riso', 'Riso 70'],
-  ['Riso integrale', 'Riso integrale (c) 70'],
-  ['Cous cous', 'Cous cous (c) 70'],
-  ['Quinoa', 'Quinoa (c) 70'],
-  ['Bulgur', 'Bulgur (c) 70']
+  ['Riso integrale', 'Riso integrale (a secco) 70'],
+  ['Cous cous', 'Cous cous (a secco) 70'],
+  ['Quinoa', 'Quinoa (a secco) 70'],
+  ['Bulgur', 'Bulgur (a secco) 70']
 ];
 const GRAIN_TOPS = [
   ['ceci e pomodorini', 'Ceci 70 + Pomodorini 70'],
@@ -174,8 +174,8 @@ const PULSES = [
   ['piselli', 'Piselli 220']
 ];
 const SOUP_PLUS = [
-  ['farro', 'Farro perlato (c) 60'],
-  ['orzo', 'Orzo perlato (c) 60'],
+  ['farro', 'Farro perlato (a secco) 60'],
+  ['orzo', 'Orzo perlato (a secco) 60'],
   ['riso', 'Riso 60'],
   ['zucca', 'Zucca 200'],
   ['patate', 'Patate 180'],
@@ -220,7 +220,7 @@ const eggs = [
       ['cipolle e pancetta', 'Cipolla 130 + Pancetta 40'],
       ['tonno', 'Tonno 120'],
       ['fiori di zucca', 'Fiori di zucca 100'],
-      ['pasta', 'Pasta di semola (k) 200']
+      ['pasta', 'Pasta di semola cotta 200']
     ],
     ([n, d]) => dish(`Frittata di ${n}`, 180, `Uovo 220 + ${d} + Parmigiano 15 + Olio 10`, 0.83)
   ),

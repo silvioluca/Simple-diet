@@ -27,39 +27,39 @@ export const MONTHLY_DIETS = [
       1: [
         ['colazione', 'Fiocchi d’avena', 60], ['colazione', 'Latte parzialmente scremato', 200],
         ['colazione', 'Mela', 150],
-        ['pranzo', 'Pasta integrale (c)', 80], ['pranzo', 'Passata di pomodoro', 120],
+        ['pranzo', 'Pasta integrale (a secco)', 80], ['pranzo', 'Passata di pomodoro', 120],
         ['pranzo', 'Olio extravergine d’oliva', 15], ['pranzo', 'Insalata mista', 100],
-        ['cena', 'Merluzzo (c)', 200], ['cena', 'Patate', 200], ['cena', 'Broccoli', 200],
+        ['cena', 'Merluzzo cotto', 160], ['cena', 'Patate', 200], ['cena', 'Broccoli', 200],
         ['cena', 'Olio extravergine d’oliva', 10], ['spuntino2', 'Mandorle', 25]
       ],
       2: [
         ['colazione', 'Pane integrale', 80], ['colazione', 'Ricotta vaccina', 80],
         ['colazione', 'Miele', 15],
-        ['pranzo', 'Farro perlato (c)', 80], ['pranzo', 'Ceci in scatola', 150],
+        ['pranzo', 'Farro perlato (a secco)', 80], ['pranzo', 'Ceci in scatola', 150],
         ['pranzo', 'Pomodorini', 150], ['pranzo', 'Olio extravergine d’oliva', 15],
-        ['cena', 'Petto di pollo (c)', 180], ['cena', 'Zucchine', 250],
+        ['cena', 'Petto di pollo cotto', 180], ['cena', 'Zucchine', 250],
         ['cena', 'Pane integrale', 50], ['spuntino2', 'Yogurt bianco intero', 125]
       ],
       3: [
         ['colazione', 'Fiocchi d’avena', 60], ['colazione', 'Yogurt greco 0%', 150],
         ['colazione', 'Mirtilli', 80],
-        ['pranzo', 'Riso integrale (c)', 80], ['pranzo', 'Gamberi (c)', 150],
+        ['pranzo', 'Riso integrale (a secco)', 80], ['pranzo', 'Gamberi cotti', 150],
         ['pranzo', 'Zucchine', 200], ['pranzo', 'Olio extravergine d’oliva', 15],
-        ['cena', 'Lenticchie (c)', 80], ['cena', 'Carote', 150], ['cena', 'Pane integrale', 50],
+        ['cena', 'Lenticchie (a secco)', 80], ['cena', 'Carote', 150], ['cena', 'Pane integrale', 50],
         ['spuntino2', 'Noci', 25]
       ],
       4: [
         ['colazione', 'Pane integrale', 80], ['colazione', 'Uovo intero', 110],
         ['colazione', 'Arancia', 180],
-        ['pranzo', 'Pasta di semola (c)', 80], ['pranzo', 'Pesto', 25],
+        ['pranzo', 'Pasta di semola (a secco)', 80], ['pranzo', 'Pesto', 25],
         ['pranzo', 'Fagiolini', 150],
-        ['cena', 'Orata (c)', 220], ['cena', 'Patate', 200], ['cena', 'Spinaci', 200],
+        ['cena', 'Orata cotta', 175], ['cena', 'Patate', 200], ['cena', 'Spinaci', 200],
         ['cena', 'Olio extravergine d’oliva', 12], ['spuntino2', 'Mela', 150]
       ],
       5: [
         ['colazione', 'Fiocchi d’avena', 60], ['colazione', 'Latte parzialmente scremato', 200],
         ['colazione', 'Banana', 120],
-        ['pranzo', 'Cous cous (c)', 80], ['pranzo', 'Tonno in scatola al naturale', 120],
+        ['pranzo', 'Cous cous (a secco)', 80], ['pranzo', 'Tonno in scatola al naturale', 120],
         ['pranzo', 'Peperoni', 150], ['pranzo', 'Olio extravergine d’oliva', 15],
         ['cena', 'Fagioli in scatola', 200], ['cena', 'Verza', 200], ['cena', 'Pane integrale', 60],
         ['spuntino2', 'Yogurt greco 0%', 150]
@@ -67,9 +67,9 @@ export const MONTHLY_DIETS = [
       6: [
         ['colazione', 'Pane integrale', 80], ['colazione', 'Ricotta vaccina', 80],
         ['colazione', 'Marmellata', 20],
-        ['pranzo', 'Riso bianco (c)', 80], ['pranzo', 'Cozze (c)', 200],
+        ['pranzo', 'Riso bianco (a secco)', 80], ['pranzo', 'Cozze cotte', 100],
         ['pranzo', 'Pomodorini', 150], ['pranzo', 'Olio extravergine d’oliva', 15],
-        ['cena', 'Manzo magro (c)', 150], ['cena', 'Insalata mista', 150],
+        ['cena', 'Manzo cotto', 150], ['cena', 'Insalata mista', 150],
         ['cena', 'Patate', 200], ['spuntino2', 'Nocciole', 25]
       ],
       7: [
@@ -96,7 +96,7 @@ export const MONTHLY_DIETS = [
       1: [
         ['colazione', 'Fiocchi d’avena', 60], ['colazione', 'Latte parzialmente scremato', 200],
         ['colazione', 'Banana', 120],
-        ['pranzo', 'Pasta di legumi (c)', 80], ['pranzo', 'Passata di pomodoro', 120],
+        ['pranzo', 'Pasta di legumi (a secco)', 80], ['pranzo', 'Passata di pomodoro', 120],
         ['pranzo', 'Olio extravergine d’oliva', 15], ['pranzo', 'Rucola', 50],
         ['cena', 'Tofu', 200], ['cena', 'Broccoli', 250], ['cena', 'Pane integrale', 60],
         ['spuntino2', 'Mandorle', 25]
@@ -104,7 +104,7 @@ export const MONTHLY_DIETS = [
       2: [
         ['colazione', 'Yogurt greco 0%', 200], ['colazione', 'Fiocchi d’avena', 40],
         ['colazione', 'Fragole', 120],
-        ['pranzo', 'Quinoa (c)', 80], ['pranzo', 'Ceci in scatola', 200],
+        ['pranzo', 'Quinoa (a secco)', 80], ['pranzo', 'Ceci in scatola', 200],
         ['pranzo', 'Spinaci', 150], ['pranzo', 'Olio extravergine d’oliva', 15],
         ['cena', 'Uovo intero', 165], ['cena', 'Patate', 200], ['cena', 'Asparagi', 150],
         ['spuntino2', 'Noci', 25]
@@ -112,7 +112,7 @@ export const MONTHLY_DIETS = [
       3: [
         ['colazione', 'Pane integrale', 80], ['colazione', 'Formaggio spalmabile', 40],
         ['colazione', 'Kiwi', 90],
-        ['pranzo', 'Riso integrale (c)', 80], ['pranzo', 'Lenticchie (c)', 60],
+        ['pranzo', 'Riso integrale (a secco)', 80], ['pranzo', 'Lenticchie (a secco)', 60],
         ['pranzo', 'Carote', 150], ['pranzo', 'Olio extravergine d’oliva', 15],
         ['cena', 'Mozzarella light', 125], ['cena', 'Pomodoro', 200],
         ['cena', 'Pane integrale', 60], ['spuntino2', 'Yogurt bianco intero', 125]
@@ -120,7 +120,7 @@ export const MONTHLY_DIETS = [
       4: [
         ['colazione', 'Fiocchi d’avena', 60], ['colazione', 'Latte di soia non zuccherato', 200],
         ['colazione', 'Mela', 150],
-        ['pranzo', 'Farro perlato (c)', 80], ['pranzo', 'Fagioli in scatola', 200],
+        ['pranzo', 'Farro perlato (a secco)', 80], ['pranzo', 'Fagioli in scatola', 200],
         ['pranzo', 'Zucchine', 200], ['pranzo', 'Olio extravergine d’oliva', 15],
         ['cena', 'Tempeh', 150], ['cena', 'Cavolfiore', 250], ['cena', 'Patate dolci', 150],
         ['spuntino2', 'Semi di zucca', 25]
@@ -128,7 +128,7 @@ export const MONTHLY_DIETS = [
       5: [
         ['colazione', 'Pane integrale', 80], ['colazione', 'Ricotta vaccina', 100],
         ['colazione', 'Miele', 15],
-        ['pranzo', 'Pasta integrale (c)', 80], ['pranzo', 'Piselli freschi', 150],
+        ['pranzo', 'Pasta integrale (a secco)', 80], ['pranzo', 'Piselli freschi', 150],
         ['pranzo', 'Parmigiano Reggiano', 20], ['pranzo', 'Olio extravergine d’oliva', 15],
         ['cena', 'Uovo intero', 110], ['cena', 'Spinaci', 250], ['cena', 'Pane integrale', 60],
         ['spuntino2', 'Mandorle', 25]
@@ -136,7 +136,7 @@ export const MONTHLY_DIETS = [
       6: [
         ['colazione', 'Yogurt greco 0%', 200], ['colazione', 'Muesli', 50],
         ['colazione', 'Mirtilli', 80],
-        ['pranzo', 'Riso bianco (c)', 80], ['pranzo', 'Edamame', 150],
+        ['pranzo', 'Riso bianco (a secco)', 80], ['pranzo', 'Edamame', 150],
         ['pranzo', 'Carote', 150], ['pranzo', 'Olio di semi', 12],
         ['cena', 'Parmigiana di melanzane', 250], ['cena', 'Insalata mista', 100],
         ['spuntino2', 'Nocciole', 25]
@@ -166,50 +166,50 @@ export const MONTHLY_DIETS = [
       1: [
         ['colazione', 'Albume', 200], ['colazione', 'Uovo intero', 55],
         ['colazione', 'Fiocchi d’avena', 60], ['colazione', 'Mirtilli', 80],
-        ['pranzo', 'Petto di pollo (c)', 200], ['pranzo', 'Riso basmati (c)', 80],
+        ['pranzo', 'Petto di pollo cotto', 200], ['pranzo', 'Riso basmati (a secco)', 80],
         ['pranzo', 'Broccoli', 200], ['pranzo', 'Olio extravergine d’oliva', 12],
-        ['cena', 'Merluzzo (c)', 250], ['cena', 'Patate dolci', 200], ['cena', 'Spinaci', 200],
+        ['cena', 'Merluzzo cotto', 200], ['cena', 'Patate dolci', 200], ['cena', 'Spinaci', 200],
         ['spuntino2', 'Yogurt greco 0%', 200]
       ],
       2: [
         ['colazione', 'Yogurt greco 0%', 250], ['colazione', 'Proteine whey in polvere', 20],
         ['colazione', 'Fiocchi d’avena', 50],
-        ['pranzo', 'Manzo magro (c)', 180], ['pranzo', 'Pasta integrale (c)', 80],
+        ['pranzo', 'Manzo cotto', 180], ['pranzo', 'Pasta integrale (a secco)', 80],
         ['pranzo', 'Zucchine', 200], ['pranzo', 'Olio extravergine d’oliva', 12],
-        ['cena', 'Salmone (c)', 180], ['cena', 'Quinoa (c)', 60], ['cena', 'Asparagi', 200],
+        ['cena', 'Salmone cotto', 180], ['cena', 'Quinoa (a secco)', 60], ['cena', 'Asparagi', 200],
         ['spuntino2', 'Fiocchi di latte', 150]
       ],
       3: [
         ['colazione', 'Uovo intero', 165], ['colazione', 'Pane integrale', 80],
         ['colazione', 'Avocado', 50],
-        ['pranzo', 'Petto di tacchino (c)', 200], ['pranzo', 'Riso integrale (c)', 80],
+        ['pranzo', 'Petto di tacchino cotto', 200], ['pranzo', 'Riso integrale (a secco)', 80],
         ['pranzo', 'Peperoni', 200],
-        ['cena', 'Gamberi (c)', 250], ['cena', 'Patate', 200], ['cena', 'Insalata mista', 150],
+        ['cena', 'Gamberi cotti', 250], ['cena', 'Patate', 200], ['cena', 'Insalata mista', 150],
         ['cena', 'Olio extravergine d’oliva', 12], ['spuntino2', 'Skyr', 150]
       ],
       4: [
         ['colazione', 'Albume', 200], ['colazione', 'Fiocchi d’avena', 60],
         ['colazione', 'Banana', 120],
-        ['pranzo', 'Petto di pollo (c)', 200], ['pranzo', 'Cous cous (c)', 80],
+        ['pranzo', 'Petto di pollo cotto', 200], ['pranzo', 'Cous cous (a secco)', 80],
         ['pranzo', 'Verdure grigliate miste', 200],
-        ['cena', 'Tonno fresco (c)', 200], ['cena', 'Fagioli in scatola', 150],
+        ['cena', 'Tonno fresco cotto', 160], ['cena', 'Fagioli in scatola', 150],
         ['cena', 'Rucola', 60], ['cena', 'Olio extravergine d’oliva', 12],
         ['spuntino2', 'Yogurt greco 0%', 200]
       ],
       5: [
         ['colazione', 'Yogurt greco 0%', 250], ['colazione', 'Semi di chia', 15],
         ['colazione', 'Fragole', 120],
-        ['pranzo', 'Manzo magro (c)', 180], ['pranzo', 'Patate', 300],
+        ['pranzo', 'Manzo cotto', 180], ['pranzo', 'Patate', 300],
         ['pranzo', 'Fagiolini', 200], ['pranzo', 'Olio extravergine d’oliva', 12],
-        ['cena', 'Merluzzo (c)', 250], ['cena', 'Riso basmati (c)', 60],
+        ['cena', 'Merluzzo cotto', 200], ['cena', 'Riso basmati (a secco)', 60],
         ['cena', 'Broccoli', 200], ['spuntino2', 'Proteine whey in polvere', 30]
       ],
       6: [
         ['colazione', 'Uovo intero', 165], ['colazione', 'Bresaola', 50],
         ['colazione', 'Pane integrale', 80],
-        ['pranzo', 'Petto di pollo (c)', 200], ['pranzo', 'Pasta di legumi (c)', 80],
+        ['pranzo', 'Petto di pollo cotto', 200], ['pranzo', 'Pasta di legumi (a secco)', 80],
         ['pranzo', 'Pomodorini', 150], ['pranzo', 'Olio extravergine d’oliva', 12],
-        ['cena', 'Salmone (c)', 180], ['cena', 'Patate dolci', 200], ['cena', 'Spinaci', 200],
+        ['cena', 'Salmone cotto', 180], ['cena', 'Patate dolci', 200], ['cena', 'Spinaci', 200],
         ['spuntino2', 'Fiocchi di latte', 150]
       ],
       7: [
@@ -238,7 +238,7 @@ export const MONTHLY_DIETS = [
       1: [
         ['colazione', 'Fiocchi d’avena', 70], ['colazione', 'Latte di soia non zuccherato', 250],
         ['colazione', 'Banana', 120], ['colazione', 'Semi di chia', 15],
-        ['pranzo', 'Pasta di legumi (c)', 90], ['pranzo', 'Passata di pomodoro', 150],
+        ['pranzo', 'Pasta di legumi (a secco)', 90], ['pranzo', 'Passata di pomodoro', 150],
         ['pranzo', 'Olio extravergine d’oliva', 15], ['pranzo', 'Rucola', 50],
         ['cena', 'Tofu', 200], ['cena', 'Broccoli', 250], ['cena', 'Patate', 200],
         ['cena', 'Olio extravergine d’oliva', 12], ['spuntino2', 'Mandorle', 30]
@@ -246,7 +246,7 @@ export const MONTHLY_DIETS = [
       2: [
         ['colazione', 'Pane integrale', 90], ['colazione', 'Burro di arachidi', 25],
         ['colazione', 'Mela', 150],
-        ['pranzo', 'Quinoa (c)', 90], ['pranzo', 'Ceci in scatola', 200],
+        ['pranzo', 'Quinoa (a secco)', 90], ['pranzo', 'Ceci in scatola', 200],
         ['pranzo', 'Spinaci', 150], ['pranzo', 'Olio extravergine d’oliva', 15],
         ['cena', 'Tempeh', 180], ['cena', 'Cavolfiore', 250], ['cena', 'Patate dolci', 200],
         ['cena', 'Olio extravergine d’oliva', 12], ['spuntino2', 'Noci', 30]
@@ -254,7 +254,7 @@ export const MONTHLY_DIETS = [
       3: [
         ['colazione', 'Fiocchi d’avena', 70], ['colazione', 'Latte di avena', 250],
         ['colazione', 'Mirtilli', 100], ['colazione', 'Semi di lino', 15],
-        ['pranzo', 'Riso integrale (c)', 90], ['pranzo', 'Lenticchie (c)', 70],
+        ['pranzo', 'Riso integrale (a secco)', 90], ['pranzo', 'Lenticchie (a secco)', 70],
         ['pranzo', 'Carote', 150], ['pranzo', 'Olio extravergine d’oliva', 15],
         ['cena', 'Seitan', 180], ['cena', 'Peperoni', 250], ['cena', 'Pane integrale', 60],
         ['cena', 'Olio extravergine d’oliva', 12],
@@ -263,7 +263,7 @@ export const MONTHLY_DIETS = [
       4: [
         ['colazione', 'Pane integrale', 90], ['colazione', 'Hummus', 60],
         ['colazione', 'Pomodorini', 120],
-        ['pranzo', 'Farro perlato (c)', 90], ['pranzo', 'Fagioli in scatola', 200],
+        ['pranzo', 'Farro perlato (a secco)', 90], ['pranzo', 'Fagioli in scatola', 200],
         ['pranzo', 'Zucchine', 200], ['pranzo', 'Olio extravergine d’oliva', 15],
         ['cena', 'Tofu affumicato', 180], ['cena', 'Spinaci', 250], ['cena', 'Patate', 200],
         ['cena', 'Olio extravergine d’oliva', 12], ['spuntino2', 'Nocciole', 30]
@@ -271,24 +271,24 @@ export const MONTHLY_DIETS = [
       5: [
         ['colazione', 'Fiocchi d’avena', 70], ['colazione', 'Latte di soia non zuccherato', 250],
         ['colazione', 'Fragole', 120], ['colazione', 'Semi di zucca', 20],
-        ['pranzo', 'Cous cous (c)', 90], ['pranzo', 'Edamame', 150],
+        ['pranzo', 'Cous cous (a secco)', 90], ['pranzo', 'Edamame', 150],
         ['pranzo', 'Peperoni', 150], ['pranzo', 'Olio extravergine d’oliva', 15],
-        ['cena', 'Lenticchie (c)', 90], ['cena', 'Cavolo nero', 200],
+        ['cena', 'Lenticchie (a secco)', 90], ['cena', 'Cavolo nero', 200],
         ['cena', 'Pane integrale', 60], ['cena', 'Olio extravergine d’oliva', 12],
         ['spuntino2', 'Mandorle', 30]
       ],
       6: [
         ['colazione', 'Pane integrale', 90], ['colazione', 'Burro di arachidi', 25],
         ['colazione', 'Banana', 120],
-        ['pranzo', 'Pasta integrale (c)', 90], ['pranzo', 'Funghi champignon', 200],
+        ['pranzo', 'Pasta integrale (a secco)', 90], ['pranzo', 'Funghi champignon', 200],
         ['pranzo', 'Lievito alimentare', 10], ['pranzo', 'Olio extravergine d’oliva', 15],
-        ['cena', 'Tempeh', 180], ['cena', 'Zucca', 250], ['cena', 'Quinoa (c)', 60],
+        ['cena', 'Tempeh', 180], ['cena', 'Zucca', 250], ['cena', 'Quinoa (a secco)', 60],
         ['cena', 'Olio extravergine d’oliva', 12], ['spuntino2', 'Noci', 30]
       ],
       7: [
         ['colazione', 'Fiocchi d’avena', 70], ['colazione', 'Latte di mandorla non zuccherato', 250],
         ['colazione', 'Mela', 150], ['colazione', 'Semi di chia', 15],
-        ['pranzo', 'Riso integrale (c)', 90], ['pranzo', 'Fagioli borlotti (c)', 70],
+        ['pranzo', 'Riso integrale (a secco)', 90], ['pranzo', 'Fagioli borlotti (a secco)', 70],
         ['pranzo', 'Insalata mista', 100], ['pranzo', 'Olio extravergine d’oliva', 15],
         ['cena', 'Tofu', 200], ['cena', 'Melanzane', 250], ['cena', 'Patate', 200],
         ['cena', 'Olio extravergine d’oliva', 12],
@@ -312,23 +312,23 @@ export const MONTHLY_DIETS = [
     meals: {
       1: [
         ['colazione', 'Uovo intero', 165], ['colazione', 'Avocado', 100], ['colazione', 'Burro', 10],
-        ['pranzo', 'Petto di pollo (c)', 200], ['pranzo', 'Spinaci', 200],
+        ['pranzo', 'Petto di pollo cotto', 200], ['pranzo', 'Spinaci', 200],
         ['pranzo', 'Olio extravergine d’oliva', 25], ['pranzo', 'Parmigiano Reggiano', 25],
-        ['cena', 'Salmone (c)', 200], ['cena', 'Broccoli', 200],
+        ['cena', 'Salmone cotto', 200], ['cena', 'Broccoli', 200],
         ['cena', 'Olio extravergine d’oliva', 20], ['spuntino2', 'Noci', 40]
       ],
       2: [
         ['colazione', 'Uovo intero', 110], ['colazione', 'Pancetta', 40],
         ['colazione', 'Avocado', 80],
-        ['pranzo', 'Manzo magro (c)', 180], ['pranzo', 'Zucchine', 200],
+        ['pranzo', 'Manzo cotto', 180], ['pranzo', 'Zucchine', 200],
         ['pranzo', 'Olio extravergine d’oliva', 25],
-        ['cena', 'Sgombro (c)', 180], ['cena', 'Cavolfiore', 250], ['cena', 'Burro', 15],
+        ['cena', 'Sgombro cotto', 145], ['cena', 'Cavolfiore', 250], ['cena', 'Burro', 15],
         ['spuntino2', 'Mandorle', 40]
       ],
       3: [
         ['colazione', 'Yogurt greco intero', 170], ['colazione', 'Semi di chia', 20],
         ['colazione', 'Noci', 25],
-        ['pranzo', 'Petto di pollo (c)', 200], ['pranzo', 'Insalata mista', 100],
+        ['pranzo', 'Petto di pollo cotto', 200], ['pranzo', 'Insalata mista', 100],
         ['pranzo', 'Olive nere', 50], ['pranzo', 'Olio extravergine d’oliva', 25],
         ['cena', 'Uovo intero', 165], ['cena', 'Spinaci', 250],
         ['cena', 'Parmigiano Reggiano', 30], ['cena', 'Burro', 12],
@@ -345,18 +345,18 @@ export const MONTHLY_DIETS = [
       5: [
         ['colazione', 'Uovo intero', 110], ['colazione', 'Bresaola', 60],
         ['colazione', 'Burro', 10], ['colazione', 'Avocado', 80],
-        ['pranzo', 'Salmone (c)', 200], ['pranzo', 'Zucchine', 200],
+        ['pranzo', 'Salmone cotto', 200], ['pranzo', 'Zucchine', 200],
         ['pranzo', 'Olio extravergine d’oliva', 25],
-        ['cena', 'Manzo magro (c)', 180], ['cena', 'Broccoli', 200],
+        ['cena', 'Manzo cotto', 180], ['cena', 'Broccoli', 200],
         ['cena', 'Gorgonzola', 40], ['cena', 'Olio extravergine d’oliva', 15],
         ['spuntino2', 'Mandorle', 40]
       ],
       6: [
         ['colazione', 'Uovo intero', 165], ['colazione', 'Pancetta', 40],
         ['colazione', 'Funghi champignon', 150], ['colazione', 'Burro', 12],
-        ['pranzo', 'Petto di tacchino (c)', 200], ['pranzo', 'Cetriolo', 150],
+        ['pranzo', 'Petto di tacchino cotto', 200], ['pranzo', 'Cetriolo', 150],
         ['pranzo', 'Feta', 80], ['pranzo', 'Olio extravergine d’oliva', 25],
-        ['cena', 'Orata (c)', 220], ['cena', 'Melanzane', 200],
+        ['cena', 'Orata cotta', 175], ['cena', 'Melanzane', 200],
         ['cena', 'Olio extravergine d’oliva', 25], ['spuntino2', 'Noci', 40]
       ],
       7: [
@@ -364,7 +364,7 @@ export const MONTHLY_DIETS = [
         ['colazione', 'Salmone affumicato', 60],
         ['pranzo', 'Costine di maiale', 180], ['pranzo', 'Cavolfiore', 250],
         ['pranzo', 'Burro', 15],
-        ['cena', 'Gamberi (c)', 200], ['cena', 'Zucchine', 200],
+        ['cena', 'Gamberi cotti', 200], ['cena', 'Zucchine', 200],
         ['cena', 'Olio extravergine d’oliva', 25], ['cena', 'Parmigiano Reggiano', 25],
         ['spuntino2', 'Mascarpone', 50], ['spuntino2', 'Mirtilli', 50]
       ]
@@ -387,9 +387,9 @@ export const MONTHLY_DIETS = [
       1: [
         ['colazione', 'Uovo intero', 165], ['colazione', 'Pane integrale', 40],
         ['colazione', 'Avocado', 60],
-        ['pranzo', 'Petto di pollo (c)', 200], ['pranzo', 'Insalata mista', 150],
+        ['pranzo', 'Petto di pollo cotto', 200], ['pranzo', 'Insalata mista', 150],
         ['pranzo', 'Pomodorini', 150], ['pranzo', 'Olio extravergine d’oliva', 20],
-        ['cena', 'Merluzzo (c)', 220], ['cena', 'Broccoli', 250], ['cena', 'Patate', 100],
+        ['cena', 'Merluzzo cotto', 175], ['cena', 'Broccoli', 250], ['cena', 'Patate', 100],
         ['cena', 'Olio extravergine d’oliva', 15],
         ['spuntino1', 'Mela', 150],
         ['spuntino2', 'Yogurt greco 0%', 170], ['spuntino2', 'Mandorle', 20]
@@ -397,25 +397,25 @@ export const MONTHLY_DIETS = [
       2: [
         ['colazione', 'Yogurt greco 0%', 200], ['colazione', 'Semi di chia', 15],
         ['colazione', 'Mirtilli', 80],
-        ['pranzo', 'Manzo magro (c)', 180], ['pranzo', 'Zucchine', 250],
+        ['pranzo', 'Manzo cotto', 180], ['pranzo', 'Zucchine', 250],
         ['pranzo', 'Olio extravergine d’oliva', 20],
         ['pranzo', 'Pane integrale', 50],
-        ['cena', 'Salmone (c)', 180], ['cena', 'Cavolfiore', 250],
+        ['cena', 'Salmone cotto', 180], ['cena', 'Cavolfiore', 250],
         ['cena', 'Olio extravergine d’oliva', 15],
         ['spuntino1', 'Arancia', 180], ['spuntino2', 'Noci', 25]
       ],
       3: [
         ['colazione', 'Uovo intero', 110], ['colazione', 'Albume', 100],
         ['colazione', 'Pane integrale', 40], ['colazione', 'Pomodoro', 100],
-        ['pranzo', 'Petto di tacchino (c)', 200], ['pranzo', 'Ceci in scatola', 120],
+        ['pranzo', 'Petto di tacchino cotto', 200], ['pranzo', 'Ceci in scatola', 120],
         ['pranzo', 'Spinaci', 150], ['pranzo', 'Olio extravergine d’oliva', 20],
-        ['cena', 'Gamberi (c)', 220], ['cena', 'Zucchine', 250], ['cena', 'Patate', 150],
+        ['cena', 'Gamberi cotti', 220], ['cena', 'Zucchine', 250], ['cena', 'Patate', 150],
         ['cena', 'Olio extravergine d’oliva', 15], ['spuntino2', 'Fiocchi di latte', 150]
       ],
       4: [
         ['colazione', 'Yogurt greco 0%', 200], ['colazione', 'Burro di arachidi', 20],
         ['colazione', 'Mela', 120],
-        ['pranzo', 'Petto di pollo (c)', 200], ['pranzo', 'Melanzane', 250],
+        ['pranzo', 'Petto di pollo cotto', 200], ['pranzo', 'Melanzane', 250],
         ['pranzo', 'Pane integrale', 50], ['pranzo', 'Olio extravergine d’oliva', 20],
         ['cena', 'Uovo intero', 165], ['cena', 'Spinaci', 250], ['cena', 'Feta', 60],
         ['cena', 'Olio extravergine d’oliva', 12], ['spuntino2', 'Mandorle', 25]
@@ -425,25 +425,25 @@ export const MONTHLY_DIETS = [
         ['colazione', 'Pane integrale', 40],
         ['pranzo', 'Tonno in scatola al naturale', 160], ['pranzo', 'Fagioli in scatola', 120],
         ['pranzo', 'Rucola', 60], ['pranzo', 'Olio extravergine d’oliva', 20],
-        ['cena', 'Orata (c)', 220], ['cena', 'Cavolo nero', 200], ['cena', 'Patate', 100],
+        ['cena', 'Orata cotta', 175], ['cena', 'Cavolo nero', 200], ['cena', 'Patate', 100],
         ['cena', 'Olio extravergine d’oliva', 15],
         ['spuntino1', 'Banana', 100], ['spuntino2', 'Yogurt greco 0%', 170]
       ],
       6: [
         ['colazione', 'Yogurt greco intero', 170], ['colazione', 'Noci', 25],
         ['colazione', 'Fragole', 100],
-        ['pranzo', 'Manzo magro (c)', 180], ['pranzo', 'Insalata mista', 150],
+        ['pranzo', 'Manzo cotto', 180], ['pranzo', 'Insalata mista', 150],
         ['pranzo', 'Olive nere', 40], ['pranzo', 'Pane integrale', 50],
         ['pranzo', 'Olio extravergine d’oliva', 20],
-        ['cena', 'Merluzzo (c)', 220], ['cena', 'Zucchine', 250],
+        ['cena', 'Merluzzo cotto', 175], ['cena', 'Zucchine', 250],
         ['cena', 'Olio extravergine d’oliva', 15], ['spuntino2', 'Bresaola', 50]
       ],
       7: [
         ['colazione', 'Uovo intero', 165], ['colazione', 'Bresaola', 50],
         ['colazione', 'Pomodorini', 120],
-        ['pranzo', 'Petto di pollo (c)', 200], ['pranzo', 'Quinoa (c)', 50],
+        ['pranzo', 'Petto di pollo cotto', 200], ['pranzo', 'Quinoa (a secco)', 50],
         ['pranzo', 'Broccoli', 200], ['pranzo', 'Olio extravergine d’oliva', 20],
-        ['cena', 'Salmone (c)', 180], ['cena', 'Insalata mista', 150],
+        ['cena', 'Salmone cotto', 180], ['cena', 'Insalata mista', 150],
         ['cena', 'Avocado', 70], ['cena', 'Patate dolci', 150],
         ['cena', 'Olio extravergine d’oliva', 12], ['spuntino2', 'Mandorle', 25]
       ]
