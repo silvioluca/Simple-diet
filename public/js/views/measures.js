@@ -7,6 +7,7 @@ import { celebrateNew } from '../milestones.js';
 import { trendChart } from '../charts.js';
 import { esc, fmt, num, round, toast, formatDateLong, addDays } from '../utils.js';
 import { render } from '../router.js';
+import { react } from '../reactions.js';
 
 let openMetric = 'weight';
 
@@ -192,6 +193,7 @@ export async function renderMeasures(view, alive = () => true) {
     }
     await saveMeasure(date, values);
     toast('Misure salvate', 'ok');
+    react('misura');
     await render();
     celebrateNew();
   });

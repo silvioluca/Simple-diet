@@ -19,6 +19,7 @@ import {
   toast
 } from '../utils.js';
 import { render } from '../router.js';
+import { react } from '../reactions.js';
 
 // Stato del pannello Idee, conservato fra un render e l'altro.
 let panelOpen = 'idee'; // idee | mie — le idee sono il punto di partenza naturale
@@ -93,7 +94,7 @@ function recipeEditor(recipe, onSaved) {
       </div>
       <p class="stat__hint formnote">
         Totale ricetta: ${fmt(totals.kcal)} kcal su ${fmt(totalGrams)} g.
-        I valori si riferiscono al peso degli ingredienti crudi.
+        Il peso è la somma degli ingredienti: carne e pesce si pesano cotti, pasta e cereali a secco.
       </p>
 
       <button class="btn" id="r-save" type="button">${recipe ? 'Salva modifiche' : 'Crea ricetta'}</button>
@@ -187,6 +188,7 @@ function recipeEditor(recipe, onSaved) {
             invalidateLocalIndex(); // la ricetta entra fra i suggerimenti
             close();
             toast(recipe ? 'Ricetta aggiornata' : 'Ricetta creata', 'ok');
+            if (!recipe) react('ricetta');
             onSaved?.();
           } catch (err) {
             toast(`Salvataggio fallito: ${err.message}`, 'error');
@@ -360,6 +362,7 @@ function ideaSheet(idea) {
           invalidateLocalIndex();
           close();
           toast(`${idea.name}: aggiunto al diario`, 'ok');
+          react('pasto');
           celebrateNew();
         } catch (err) {
           toast(`Aggiunta fallita: ${err.message}`, 'error');

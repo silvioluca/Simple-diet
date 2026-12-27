@@ -2631,6 +2631,19 @@ button.food__row:active {
   }
 }
 
+/* Faccina che sale e sfuma (reactions.js, che ne anima posizione e opacità). */
+.reaction {
+  position: fixed;
+  left: 50%;
+  z-index: 90;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  font-size: 72px;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+}
+
 /* ---------- Grafici, legende, tabelle ---------- */
 
 .chartbox {
@@ -3194,6 +3207,45 @@ code {
   font-size: 15px;
   color: var(--text-dim);
   text-wrap: pretty;
+}
+
+.advice h2 {
+  margin-bottom: 16px;
+}
+
+.advice summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--accent-press);
+  cursor: pointer;
+}
+
+.advice summary::-webkit-details-marker {
+  display: none;
+}
+
+.advice summary .ico {
+  margin: 0 4px 0 -4px;
+  transition: transform 0.2s var(--ease);
+}
+
+.advice details[open] summary .ico {
+  transform: rotate(90deg);
+}
+
+.advice details .tips {
+  margin: 8px 0 16px;
+}
+
+@media (min-width: 744px) {
+  .advice .tips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+  }
 }
 
 .trainrow {

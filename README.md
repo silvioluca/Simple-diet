@@ -41,6 +41,18 @@ percorso del profilo. Almeno due sedute di forza a settimana in ogni caso; dai 6
 BMI da 35 in su o sottopeso le proposte sono più prudenti. Le calorie bruciate non si
 aggiungono al diario: sono già nel fabbisogno.
 
+## Consigli in Pasti
+
+[nutrition.js](public/js/nutrition.js) confronta diario, piano settimanale e obiettivi: il
+prossimo pasto previsto e a quante calorie porta, proteine e verdura che mancano, equilibrio
+della settimana (pesce, legumi, carni rosse, salumi). Riconosce i piani vegetariani, vegani e
+chetogenici e non propone alimenti che escludono. Sono indicazioni automatiche, non una visita.
+
+## Faccine
+
+[reactions.js](public/js/reactions.js): `react('pasto')` fa salire una faccina quando si
+aggiunge o si completa qualcosa. Non parte su eliminazioni, annullamenti e correzioni.
+
 ## Frase d'apertura
 
 [splash.js](public/js/splash.js) mostra una frase a tutto schermo a ogni apertura, e dopo
@@ -323,7 +335,8 @@ oppure dal link che Firestore stampa in console al primo utilizzo.
 - I valori di Open Food Facts vengono dalle etichette caricate dagli utenti: possono
   mancare o essere errati. I prodotti senza dati nutrizionali sono filtrati dai risultati.
 - La tabella alimenti base riporta valori medi: variano con varietà, taglio e cottura.
-  `(c)` = crudo, `(k)` = cotto.
+  Carne e pesce sono cotti ([cooked.js](public/js/data/cooked.js)); pasta, cereali e legumi
+  hanno sia il peso a secco sia la voce cotta.
 - La scansione del barcode dalla fotocamera non è disponibile: Safari non implementa
   `BarcodeDetector`. Il codice si inserisce a mano.
 - Il calcolo del fabbisogno è una stima statistica, non un parere medico.

@@ -8,6 +8,7 @@ import { WEEKDAYS } from '../config.js';
 import { icon } from '../icons.js';
 import { esc, fmt, num, clamp, round, sumMacros, toISODate, fromISODate, toast } from '../utils.js';
 import { render } from '../router.js';
+import { react } from '../reactions.js';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
@@ -191,6 +192,11 @@ export async function renderTraining(view, alive = () => true) {
     if (focus) view.querySelector(focus)?.focus({ preventScroll: true });
     const now = dailyGoals(session, { ...log, ...patch }, target).every((g) => g.done);
     if (now && !before) toast('Obiettivi del giorno completati', 'ok');
+    // Una faccina per ciò che si è appena fatto, non per le correzioni.
+    if (now && !before) react('giornata');
+    else if (patch.session && !log?.session) react('allenamento');
+    else if (patch.mobility) react('mobilita');
+    else if (patch.steps > num(log?.steps)) react('passi');
     if (patch.session) celebrateNew();
   };
 

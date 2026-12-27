@@ -4,7 +4,8 @@ import {
   addEntry,
   updateEntry,
   deleteEntry,
-  rememberFood
+  rememberFood,
+  listMeasures
 } from '../store.js';
 import { getFoodByBarcode } from '../off.js';
 import {
@@ -18,6 +19,8 @@ import { MEAL_SLOTS, slotForNow } from '../config.js';
 import { openSheet, confirmSheet, macroBarsHTML, scaleHTML, stepperHTML } from '../ui.js';
 import { icon } from '../icons.js';
 import { celebrateNew } from '../milestones.js';
+import { mealTips } from '../nutrition.js';
+import { trainingContext, trainingSettings, sessionFor } from '../training.js';
 import {
   esc,
   fmt,
@@ -28,9 +31,11 @@ import {
   scaleMacros,
   toast,
   isoWeekday,
+  toISODate,
   formatDateLong
 } from '../utils.js';
 import { render } from '../router.js';
+import { react } from '../reactions.js';
 
 // ---------------------------------------------------------------------------
 // Scheda porzione: da un alimento (per 100 g) all'entry salvata
@@ -125,6 +130,7 @@ function portionSheet({ food, slot, entryId = null, grams = null, onSaved = null
           invalidateLocalIndex(); // i recenti sono cambiati
           close();
           toast(entryId ? 'Pasto aggiornato' : 'Aggiunto al diario', 'ok');
+          if (!entryId) react('pasto');
           // Prima si aggiorna il diario dietro, poi si torna alla ricerca:
           // `render()` chiude le modali aperte, quindi l'ordine conta.
           await render();
@@ -487,13 +493,54 @@ async function importPlan(date) {
     )
   );
   toast(`${items.length} alimenti importati dal piano`, 'ok');
+  react('pasto');
   await render();
   celebrateNew();
 }
 
+let moreOpen = false; // "Altri consigli" resta com'era fra un ridisegno e l'altro
+
+const tipHTML = (t) => `<li>${icon(t.icon, 22)}<div><b>${esc(t.title)}</b><p>${esc(t.text)}${
+  t.link ? ` <a href="${t.link[0]}">${esc(t.link[1])}</a>` : ''
+}</p></div></li>`;
+
+/** I due consigli più utili in vista, gli altri a richiesta: il diario resta vicino. */
+function tipsHTML(tips) {
+  const more = tips.slice(2);
+  return `
+    <section class="card advice">
+      <h2>Consigli del dietologo</h2>
+      <ul class="tips">${tips.slice(0, 2).map(tipHTML).join('')}</ul>
+      <details id="more-tips"${moreOpen ? ' open' : ''}>
+        <summary>${icon('chevron-right', 18)}${more.length ? `${more.length === 1 ? 'Un altro consiglio' : `Altri ${more.length} consigli`}` : 'Come nascono'}</summary>
+        ${more.length ? `<ul class="tips">${more.map(tipHTML).join('')}</ul>` : ''}
+        <p class="stat__hint">L’app li ricava da diario, piano settimanale e obiettivi. Non sostituiscono la visita di un dietologo, soprattutto con patologie, allergie o in gravidanza.</p>
+      </details>
+    </section>`;
+}
+
+/** Consigli per il giorno scelto. */
+function adviceFor(date, entries, measures) {
+  const weight = measures.find((m) => num(m.weight) > 0)?.weight;
+  const ctx = trainingContext({ profile: state.profile, goals: state.goals, weight });
+  return mealTips({
+    date,
+    today: toISODate(),
+    nowSlot: slotForNow(),
+    entries,
+    targets: state.targets,
+    plan: state.plan,
+    ctx,
+    session: sessionFor(date, ctx, trainingSettings(state.training, ctx))
+  });
+}
+
 export async function renderMeals(view, alive = () => true) {
   const date = state.selectedDate;
-  const entries = await listEntries(date);
+  const [entries, measures] = await Promise.all([
+    listEntries(date),
+    listMeasures(30).catch(() => []) // serve solo ai consigli: il diario non ne dipende
+  ]);
   if (!alive()) return;
   const totals = sumMacros(entries);
   const target = num(state.targets.kcal, 2000);
@@ -539,10 +586,15 @@ export async function renderMeals(view, alive = () => true) {
       </section>
     </aside>
 
-    <div class="slots">${slotsHTML}</div>
+    <div class="stack">
+      ${tipsHTML(adviceFor(date, entries, measures))}
+      <div class="slots">${slotsHTML}</div>
+    </div>
 
     <button class="addbtn addbtn--fab" type="button" data-fab aria-label="Aggiungi alimento">${icon('plus', 28)}</button>
   </div>`;
+
+  view.querySelector('#more-tips').addEventListener('toggle', (e) => (moreOpen = e.target.open));
 
   view.querySelector('#meals-root').addEventListener('click', (e) => {
     if (e.target.closest('[data-fab]')) return openFoodPicker(slotForNow());

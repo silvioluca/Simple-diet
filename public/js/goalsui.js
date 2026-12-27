@@ -5,6 +5,7 @@ import { icon } from './icons.js';
 import { weightSteps, weightGoalError } from './progress.js';
 import { esc, fmt, num, round, fromISODate, toISODate, toast } from './utils.js';
 import { render } from './router.js';
+import { react } from './reactions.js';
 
 const pos = (at) => `${Math.round(at * 1000) / 10}%`;
 
@@ -49,12 +50,14 @@ export function weekDotsHTML(goal) {
     .join('')}</span>`;
 }
 
-async function persist(goals, message) {
+/** `cheer`: si è scelto un obiettivo, non lo si è tolto. */
+async function persist(goals, message, cheer = true) {
   const before = state.goals;
   state.goals = goals;
   try {
     await saveGoals(goals);
     toast(message, 'ok');
+    if (cheer) react('obiettivo');
   } catch (err) {
     state.goals = before;
     toast(`Salvataggio fallito: ${err.message}`, 'error');
@@ -65,7 +68,8 @@ async function persist(goals, message) {
 export function setWeekly(id, days) {
   return persist(
     { ...state.goals, weekly: { ...state.goals.weekly, [id]: days } },
-    days ? `Obiettivo: ${days} ${days === 1 ? 'giorno' : 'giorni'} a settimana` : 'Obiettivo messo in pausa'
+    days ? `Obiettivo: ${days} ${days === 1 ? 'giorno' : 'giorni'} a settimana` : 'Obiettivo messo in pausa',
+    days > 0
   );
 }
 
@@ -146,7 +150,7 @@ export async function openWeightGoal() {
           text: 'Le misure e i traguardi già raggiunti restano dove sono.',
           confirmLabel: 'Togli'
         });
-        if (ok) persist({ ...state.goals, weight: null }, 'Obiettivo tolto');
+        if (ok) persist({ ...state.goals, weight: null }, 'Obiettivo tolto', false);
       });
     }
   });

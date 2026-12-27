@@ -6,6 +6,7 @@ import { isInstalled } from '../install.js';
 import { logout } from '../auth.js';
 import { esc, fmt, num, bmr, tdee, age, suggestTargets, macroKcal, toast } from '../utils.js';
 import { render } from '../router.js';
+import { react } from '../reactions.js';
 
 function formHTML(p) {
   return `
@@ -140,6 +141,7 @@ export async function renderProfile(view) {
     if (state.targets.auto) await saveTargets({ ...suggestTargets(next), auto: true });
     await refreshState();
     toast('Profilo salvato', 'ok');
+    react('fatto');
     render();
   });
 
@@ -191,6 +193,7 @@ export async function renderProfile(view) {
     await saveTargets(t);
     await refreshState();
     toast('Obiettivi salvati', 'ok');
+    react('obiettivo');
     render();
   });
 

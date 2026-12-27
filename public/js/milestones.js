@@ -2,6 +2,7 @@
 import { state, loadDaily, listMeasures, listWorkouts, saveMilestones, isSynced } from './store.js';
 import { listMilestones } from './progress.js';
 import { toISODate, toast } from './utils.js';
+import { react } from './reactions.js';
 
 /**
  * Ricalcola i traguardi e salva quelli nuovi. Ritorna anche i dati letti, così
@@ -41,7 +42,9 @@ export async function celebrateNew() {
     if (!isSynced()) return; // senza conferma si ripeterebbe a ogni salvataggio
     // Se ne arrivano più insieme si annuncia il più recente; a pari data, l'ultima tappa.
     const last = fresh.reduce((a, b) => (!a || b.date > a.date || (b.date === a.date && b.kind === 'peso') ? b : a), null);
-    if (last) toast(`Traguardo raggiunto: ${last.title.charAt(0).toLowerCase() + last.title.slice(1)}`, 'ok');
+    if (!last) return;
+    toast(`Traguardo raggiunto: ${last.title.charAt(0).toLowerCase() + last.title.slice(1)}`, 'ok');
+    react('traguardo');
   } catch {
     // Il pasto è salvato: un traguardo non calcolato non deve sembrare un errore.
   }

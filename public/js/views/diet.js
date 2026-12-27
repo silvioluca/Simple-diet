@@ -19,6 +19,7 @@ import {
   toISODate
 } from '../utils.js';
 import { render } from '../router.js';
+import { react } from '../reactions.js';
 
 let openDay = isoWeekday(toISODate());
 
@@ -56,9 +57,9 @@ function importSheet(apply) {
 
         <label class="field">
           <span>Oppure incolla qui il piano</span>
-          <textarea id="imp-text" rows="9" placeholder="lunedi,pranzo,Pasta di semola (c),90
-lunedi,pranzo,Petto di pollo (c),150
-lunedi,cena,Merluzzo (c),200"></textarea>
+          <textarea id="imp-text" rows="9" placeholder="lunedi,pranzo,Pasta di semola (a secco),90
+lunedi,pranzo,Petto di pollo cotto,150
+lunedi,cena,Merluzzo cotto,160"></textarea>
         </label>
 
         <p class="stat__hint">
@@ -146,6 +147,7 @@ lunedi,cena,Merluzzo (c),200"></textarea>
         if (!ok) return;
         await apply(parsed.plan);
         toast(`Piano importato: ${totale} alimenti`, 'ok');
+        react('piano');
       });
     }
   });
@@ -469,6 +471,7 @@ export async function renderDiet(view) {
         await refreshState();
       }
       toast(`Dieta ${d.name} applicata`, 'ok');
+      react('piano');
       render();
     });
   });
@@ -507,6 +510,7 @@ export async function renderDiet(view) {
           close();
           persistPlan({ ...state.plan, [key]: [...(state.plan[key] || []), item] });
           toast('Aggiunto al piano', 'ok');
+          react('piano');
         });
       }
     });
@@ -544,6 +548,7 @@ export async function renderDiet(view) {
           close();
           await persistPlan(next);
           toast(`Copiato su ${picked.length} giorni`, 'ok');
+          react('piano');
         });
       }
     });

@@ -29,7 +29,7 @@ registerRoute('dashboard', {
   render: renderDashboard
 });
 registerRoute('pasti', {
-  live: ['user', 'entries'],
+  live: ['user', 'entries', 'measures'],
   title: 'Pasti',
   usesDate: true,
   render: renderMeals
