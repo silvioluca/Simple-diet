@@ -20,6 +20,7 @@
   ],
   "shortcuts": [
     { "name": "Aggiungi pasto", "url": "./#/pasti" },
+    { "name": "Allenamento", "url": "./#/allenamento" },
     { "name": "Misure", "url": "./#/misure" },
     { "name": "Obiettivi", "url": "./#/obiettivi" }
   ]

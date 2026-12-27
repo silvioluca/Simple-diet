@@ -13,6 +13,7 @@ import { syncMilestones, markSeen } from '../milestones.js';
 import { weekProgress, weightPath, currentStreak } from '../progress.js';
 import { encouragement, pathPhrase } from '../encourage.js';
 import { pathHTML, weekDotsHTML, openWeightGoal } from '../goalsui.js';
+import { trainingSummary } from './training.js';
 import {
   esc,
   lastNDays,
@@ -149,7 +150,7 @@ function bannerHTML(unseen) {
 export async function renderDashboard(view, alive = () => true) {
   const date = state.selectedDate;
   const days = lastNDays(WINDOW_DAYS, date);
-  const { daily: history, measures, today, list } = await syncMilestones();
+  const { daily: history, measures, workouts, today, list } = await syncMilestones();
   // La finestra in memoria di solito copre già i 14 giorni da mostrare.
   const covered = days[0] >= history[0].date && date <= today;
   const [entries, rangeEntries] = await Promise.all([
@@ -224,6 +225,8 @@ export async function renderDashboard(view, alive = () => true) {
         ${macroBarsHTML(totals, targets)}
       </div>
     </section>
+
+    ${trainingSummary({ date, logs: workouts, weight: lastWeight?.weight })}
 
     <div class="pair">
       <section class="card">

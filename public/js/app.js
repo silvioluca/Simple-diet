@@ -8,6 +8,7 @@ import { renderMeasures } from './views/measures.js';
 import { renderProfile } from './views/profile.js';
 import { renderRecipes } from './views/recipes.js';
 import { renderGoals } from './views/goals.js';
+import { renderTraining } from './views/training.js';
 import { initInstall } from './install.js';
 import { initKeyboard } from './keyboard.js';
 import { icon } from './icons.js';
@@ -22,7 +23,7 @@ $$('[data-icon]').forEach((el) => {
 // ---------- Rotte ----------
 
 registerRoute('dashboard', {
-  live: ['user', 'entries', 'measures'],
+  live: ['user', 'entries', 'measures', 'workouts'],
   title: 'Riepilogo',
   usesDate: true,
   render: renderDashboard
@@ -46,6 +47,12 @@ registerRoute('dieta', {
   subtitle: 'Diete mensili e piano settimanale',
   usesDate: false,
   render: renderDiet
+});
+registerRoute('allenamento', {
+  live: ['user', 'workouts', 'entries', 'measures'],
+  title: 'Allenamento',
+  usesDate: true,
+  render: renderTraining
 });
 registerRoute('misure', {
   live: ['user', 'measures'],
@@ -168,15 +175,21 @@ new MutationObserver(syncSubtitle).observe($('#view'), { childList: true });
 
 let booted = false;
 
+/** Chiude la frase d'apertura (splash.js); se non è stata caricata, toglie lo schermo. */
+function dissolveSplash() {
+  if (window.sdSplash) window.sdSplash.ready();
+  else $('#boot').hidden = true;
+}
+
 watchAuth(async (user, reason) => {
   const gate = $('#gate');
   const app = $('#app');
   const msg = $('#gate-msg');
-  $('#boot').hidden = true;
 
   if (!user) {
     app.hidden = true;
     gate.hidden = false;
+    dissolveSplash();
     msg.textContent =
       reason === 'not-allowed'
         ? 'Questo account Google non è autorizzato ad accedere all’app.'
@@ -209,7 +222,11 @@ watchAuth(async (user, reason) => {
     booted = true;
     initDateNav();
     onDataChange(refreshFor);
+    // La frase d'apertura si dissolve sulla pagina già pronta, ma non aspetta
+    // all'infinito se la rete è lenta.
+    setTimeout(dissolveSplash, 3000);
     await startRouter();
+    dissolveSplash();
     setTimeout(preloadRest, 800);
   } else {
     await render();

@@ -161,6 +161,12 @@ const WEIGHINS = [
   [12, 'Dodici pesate', 'Hai abbastanza dati per distinguere la tendenza dalle oscillazioni.']
 ];
 
+const WORKOUTS = [
+  [1, 'Primo allenamento', 'Il più difficile è cominciare, e l’hai fatto.'],
+  [10, 'Dieci allenamenti', 'Dieci sedute: ormai è un’abitudine.'],
+  [30, 'Trenta allenamenti', 'Trenta sedute di impegno. Il corpo se ne è accorto.']
+];
+
 /** Prima settimana, fra quelle nella finestra, con tutti gli obiettivi attivi raggiunti. */
 function fullWeekReachedOn(daily, targets, weekly, today) {
   const mondays = [...new Set(daily.map((d) => weekDates(d.date)[0]))].sort();
@@ -179,7 +185,7 @@ function fullWeekReachedOn(daily, targets, weekly, today) {
  * `saved` è la mappa { id: { d: data, t: titolo, s: visto } } già su Firestore:
  * un traguardo salvato resta raggiunto anche quando i dati escono dalla finestra.
  */
-export function listMilestones({ daily, measures, targets, goals, saved = {}, today }) {
+export function listMilestones({ daily, measures, workouts = [], targets, goals, saved = {}, today }) {
   const out = [];
   const add = (m) => {
     const old = saved[m.id];
@@ -260,6 +266,15 @@ export function listMilestones({ daily, measures, targets, goals, saved = {}, to
       id: `pesate-${n}`, kind: 'misure', title, text,
       have: Math.min(weighins.length, n), need: n, unit: 'pesate',
       date: weighins[n - 1]
+    })
+  );
+
+  const trained = workouts.filter((w) => w.session).map((w) => w.date).sort();
+  WORKOUTS.forEach(([n, title, text]) =>
+    add({
+      id: `allenamenti-${n}`, kind: 'allenamento', title, text,
+      have: Math.min(trained.length, n), need: n, unit: n === 1 ? 'allenamento' : 'allenamenti',
+      date: trained[n - 1]
     })
   );
 

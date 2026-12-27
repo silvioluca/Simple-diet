@@ -211,6 +211,37 @@ a {
   border-radius: var(--r-ctl);
 }
 
+/* ---------- Frase d'apertura ---------- */
+
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  gap: 28px;
+  align-content: center;
+  justify-items: center;
+  padding: 32px;
+  text-align: center;
+  cursor: pointer;
+  background: var(--surface);
+  transition: opacity 0.6s ease;
+}
+
+.boot p {
+  max-width: 22ch;
+  font-size: clamp(28px, 5vw, 44px);
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+  animation: fade 0.9s ease both;
+}
+
+.boot.is-out {
+  pointer-events: none;
+  opacity: 0;
+}
+
 /* ---------- Pulsanti ---------- */
 
 .btn {
@@ -477,7 +508,7 @@ td .iconbtn {
 .nav {
   z-index: 30;
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(7, 1fr);
   padding: 0 var(--safe-r) var(--safe-b) var(--safe-l);
   background: var(--surface);
   border-top: 1px solid var(--line);
@@ -530,8 +561,21 @@ td .iconbtn {
   }
 }
 
+/* Sette voci in basso sul telefono: "Allenamento" non ci sta. */
+.nav__long {
+  display: none;
+}
+
 /* iPad verticale: colonna compatta, icona sopra e nome sotto. */
 @media (min-width: 744px) {
+  .nav__long {
+    display: inline;
+  }
+
+  .nav__short {
+    display: none;
+  }
+
   .app {
     grid-template-areas: 'nav topbar' 'nav view';
     grid-template-columns: calc(96px + var(--safe-l)) 1fr;
@@ -2913,6 +2957,267 @@ code {
   font-size: 0.9em;
   background: var(--sunk);
   border-radius: 4px;
+}
+
+/* ---------- Allenamento ---------- */
+
+.training {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+
+.training > *,
+.training .stack > * {
+  min-width: 0;
+}
+
+@media (min-width: 1000px) {
+  .training {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+}
+
+.session__head {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.session__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: var(--accent-press);
+  background: var(--accent-soft);
+  border-radius: 12px;
+}
+
+.exercises {
+  margin: 16px 0 12px;
+}
+
+.exercise,
+.daygoals__btn {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 0;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.exercises li + li {
+  border-top: 1px solid var(--line);
+}
+
+.exercise__txt,
+.daygoals__btn > span:last-child {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.exercise__txt span,
+.daygoals div > span,
+.daygoals__btn > span:last-child > span {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-dim);
+}
+
+.exercise__dose {
+  flex: none;
+  max-width: 40%;
+  font-weight: 600;
+  text-align: right;
+}
+
+.tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-top: -2px;
+  color: transparent;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+}
+
+.exercise.is-done .tick,
+.tick.is-done {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.daygoals {
+  margin-bottom: 8px;
+}
+
+.daygoals li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.daygoals li:first-child {
+  border-top: 0;
+}
+
+.daygoals li > div {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.daygoals__btn {
+  padding: 0;
+}
+
+.daygoals .mile__bar {
+  height: 4px;
+  margin-top: 8px;
+  background: var(--sunk);
+}
+
+.field--steps {
+  flex: none;
+  width: 112px;
+  margin: 0;
+}
+
+.trainweek {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.trainday {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 8px 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-dim);
+  border-radius: var(--r-ctl);
+}
+
+.trainday__i {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--accent-press);
+  background: var(--accent-soft);
+  border-radius: 50%;
+}
+
+.trainday.is-rest .trainday__i {
+  color: var(--text-dim);
+  background: var(--sunk);
+}
+
+.trainday.is-done .trainday__i {
+  color: #fff;
+  background: var(--accent);
+}
+
+.trainday.is-now {
+  color: var(--text);
+  background: var(--bg);
+}
+
+.trainday.is-now .trainday__d {
+  font-weight: 600;
+}
+
+.trainday__n {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+}
+
+.setting {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.setting > span {
+  font-size: 15px;
+  color: var(--text-dim);
+}
+
+.setting .seg__btn {
+  padding: 0 8px;
+}
+
+.chips--week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.chips--week .chip {
+  padding: 8px 0;
+}
+
+.tips {
+  display: grid;
+  gap: 16px;
+}
+
+.tips li {
+  display: flex;
+  gap: 12px;
+}
+
+.tips .ico {
+  margin-top: 1px;
+  color: var(--accent);
+}
+
+.tips p {
+  font-size: 15px;
+  color: var(--text-dim);
+  text-wrap: pretty;
+}
+
+.trainrow {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.trainrow__txt {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.trainrow__txt span,
+.trainrow__n {
+  font-size: 15px;
+  color: var(--text-dim);
+}
+
+.trainrow__n {
+  text-align: right;
 }
 
 /* ---------- Tastiera a schermo (classi messe da keyboard.js) ---------- */

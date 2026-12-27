@@ -1,5 +1,5 @@
 // Collega la logica dei traguardi ai dati salvati.
-import { state, loadDaily, listMeasures, saveMilestones, isSynced } from './store.js';
+import { state, loadDaily, listMeasures, listWorkouts, saveMilestones, isSynced } from './store.js';
 import { listMilestones } from './progress.js';
 import { toISODate, toast } from './utils.js';
 
@@ -8,11 +8,16 @@ import { toISODate, toast } from './utils.js';
  * chi disegna la pagina non li rilegge.
  */
 export async function syncMilestones() {
-  const [daily, measures] = await Promise.all([loadDaily(), listMeasures(400)]);
+  const [daily, measures, workouts] = await Promise.all([
+    loadDaily(),
+    listMeasures(400),
+    listWorkouts().catch(() => []) // il riepilogo non dipende dall'allenamento
+  ]);
   const today = toISODate();
   const list = listMilestones({
     daily,
     measures,
+    workouts,
     targets: state.targets,
     goals: state.goals,
     saved: state.milestones,
@@ -26,7 +31,7 @@ export async function syncMilestones() {
     state.milestones = { ...state.milestones, ...patch };
     saveMilestones(patch).catch(() => {}); // si ricalcola da solo alla prossima apertura
   }
-  return { daily, measures, today, list, fresh };
+  return { daily, measures, workouts, today, list, fresh };
 }
 
 /** Dopo un salvataggio: se si è raggiunto qualcosa, lo si dice subito. */

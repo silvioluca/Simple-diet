@@ -17,6 +17,7 @@ giorno per giorno, più ricette, piano alimentare settimanale e misure corporee.
 | **Pasti** | Diario per 6 slot (colazione → dopo cena). Pulsante `+` flottante che indovina il pasto dall'ora. Ricerca unificata, barcode, inserimento manuale, import del piano del giorno |
 | **Ricette** | Due pannelli. *Le mie ricette*: ingredienti + porzioni → kcal e macro per porzione, riutilizzabili nei suggerimenti. *Idee*: 71 ricette dietetiche pronte, filtrabili per ingrediente e per tipo, da aggiungere al diario regolando la grammatura |
 | **Dieta** | Sei diete mensili pronte con foto, applicabili al piano; piano settimanale per giorno, copia su altri giorni, import/export |
+| **Allenamento** | Seduta del giorno ricavata dall'obiettivo (forza, resistenza o recupero), obiettivi giornalieri (allenamento, passi, mobilità), settimana, consigli legati ai dati, livello, luogo e giorni |
 | **Misure** | Peso, massa grassa, petto, vita, fianchi, braccio, coscia, collo. BMI, rapporto vita/fianchi, delta 7 e 30 giorni, grafico per metrica, storico |
 | **Obiettivi** | Peso obiettivo diviso in tappe, obiettivi settimanali regolabili (diario, proteine, calorie), prossimi traguardi e traguardi raggiunti |
 | **Profilo** (topbar) | Dati personali (BMR Mifflin-St Jeor → TDEE), obiettivi giornalieri automatici o manuali, account Google, uscita |
@@ -32,13 +33,28 @@ in [encourage.js](public/js/encourage.js). Regole:
 - in discesa non si può scegliere un peso obiettivo sotto un BMI di 18,5;
 - le frasi riconoscono quello che è stato fatto e non rimproverano.
 
+## Allenamento
+
+La logica sta in [training.js](public/js/training.js), senza accesso a rete o DOM. La
+direzione (perdere, mantenere, aumentare) viene dal peso obiettivo o, se manca, dal tipo di
+percorso del profilo. Almeno due sedute di forza a settimana in ogni caso; dai 65 anni, con
+BMI da 35 in su o sottopeso le proposte sono più prudenti. Le calorie bruciate non si
+aggiungono al diario: sono già nel fabbisogno.
+
+## Frase d'apertura
+
+[splash.js](public/js/splash.js) mostra una frase a tutto schermo a ogni apertura, e dopo
+un'ora in secondo piano. Resta il tempo di leggerla mentre l'app si carica dietro, poi si
+dissolve; un tocco la salta. Le frasi sono in cima al file.
+
 ## Installazione su iPad
 
 Pulsante **Installa** nell'app, oppure in Safari: **Condividi → Aggiungi alla schermata
 Home**. L'app si apre a schermo intero e parte anche senza rete, se è già stata aperta una
 volta online.
 
-Per l'app installata va usato **Firebase Hosting**: da GitHub Pages il login con Google
+Per l'app installata va usato **Firebase Hosting**, dall'indirizzo
+`https://simple-diet-4fca2.firebaseapp.com` (con `.web.app` Google blocca l'accesso): da GitHub Pages il login con Google
 funziona solo nella scheda di Safari (vedi il commento su `authDomain` in
 [config.js](public/js/config.js)).
 
@@ -100,11 +116,15 @@ vista il campo in uso.
 Tre sorgenti, interrogate insieme:
 
 1. **Ricette dell'utente** — locali, immediate.
-2. **[Tabella alimenti base](public/js/data/foods-base.js)** — 617 voci in 18 categorie:
+2. **[Tabella alimenti base](public/js/data/foods-base.js)** — oltre 2000 voci in 18 categorie:
    frutta, verdura, carne, pesce, latticini, cereali, legumi, frutta secca, condimenti,
    dolci, bevande, spezie, integratori **e piatti composti** (pasta al ragù, lasagne,
    risotto, parmigiana, minestrone, fast food…). Valori per 100 g da tabelle di
    composizione CREA/USDA. Locale: istantanea, funziona offline, nessun rate limit.
+   I piatti della cucina mediterranea stanno in [dishes.js](public/js/data/dishes.js) come
+   **ingredienti e dosi**, e gli abbinamenti (pollo con broccoli, farro con ceci…) in
+   [combos.js](public/js/data/combos.js): calorie e macro si calcolano da lì e dal peso del piatto pronto.
+   La ricerca ignora singolare e plurale ("zucchina gratinata" trova "Zucchine gratinate").
 3. **Open Food Facts** — prodotti confezionati con codice a barre.
 
 Le prime due rispondono sempre. Open Food Facts risponde spesso `503` sulla ricerca
@@ -271,6 +291,7 @@ users/{uid}
   targets  { kcal, protein, carbs, fat, auto }
   goals    { weight: { id, start, startDate, target } | null, weekly: { diary, protein, kcal } }
   milestones { id: { d: data, t: titolo, s: visto } }
+  training { level: 1-3, place: "casa" | "palestra", days: [1..7] }
   plan     { "1".."7": [ { slot, name, grams, per100 } ] }     // 1 = lunedì
 
 users/{uid}/entries/{id}
@@ -284,6 +305,9 @@ users/{uid}/recipes/{id}
 
 users/{uid}/measures/{YYYY-MM-DD}
   { date, weight, bodyFat, chest, waist, hips, arm, thigh, neck, note, updatedAt }
+
+users/{uid}/workouts/{YYYY-MM-DD}
+  { date, session, items: { id: fatto }, type, title, minutes, steps, mobility, updatedAt }
 
 users/{uid}/foods/{barcode|slug}
   { name, brand, code, image, servingG, per100, lastUsed }     // alimenti recenti

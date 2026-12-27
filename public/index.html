@@ -2,6 +2,11 @@
 <html lang="it">
   <head>
     <meta charset="utf-8" />
+    <!-- Google accetta l'accesso solo da firebaseapp.com (vedi js/config.js). -->
+    <script>
+      if (location.hostname === 'simple-diet-4fca2.web.app')
+        location.replace('https://simple-diet-4fca2.firebaseapp.com' + location.pathname + location.search + location.hash);
+    </script>
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5"
@@ -49,6 +54,8 @@
     <link rel="modulepreload" href="js/diets.js" />
     <link rel="modulepreload" href="js/planimport.js" />
     <link rel="modulepreload" href="js/data/foods-base.js" />
+    <link rel="modulepreload" href="js/data/dishes.js" />
+    <link rel="modulepreload" href="js/data/combos.js" />
     <link rel="modulepreload" href="js/data/recipe-ideas.js" />
     <link rel="modulepreload" href="js/data/monthly-diets.js" />
     <link rel="modulepreload" href="js/views/dashboard.js" />
@@ -58,13 +65,17 @@
     <link rel="modulepreload" href="js/views/profile.js" />
     <link rel="modulepreload" href="js/views/recipes.js" />
     <link rel="modulepreload" href="js/views/goals.js" />
+    <link rel="modulepreload" href="js/training.js" />
+    <link rel="modulepreload" href="js/views/training.js" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   </head>
   <body>
-    <!-- Splash mostrato finché Firebase non ha risolto la sessione -->
-    <div id="boot" class="gate">
-      <img src="icons/icon.svg" width="72" height="72" alt="Caricamento di Simple Diet" />
+    <!-- Frase d'apertura: copre il caricamento e poi si dissolve (js/splash.js) -->
+    <div id="boot" class="boot">
+      <img src="icons/icon.svg" width="56" height="56" alt="Simple Diet" />
+      <p></p>
     </div>
+    <script src="js/splash.js"></script>
 
     <!-- Schermata di accesso -->
     <div id="gate" class="gate" hidden>
@@ -125,6 +136,9 @@
         </a>
         <a class="nav__item" href="#/dieta" data-route="dieta">
           <span class="nav__icon" data-icon="clipboard-list"></span><span>Dieta</span>
+        </a>
+        <a class="nav__item" href="#/allenamento" data-route="allenamento">
+          <span class="nav__icon" data-icon="dumbbell"></span><span class="nav__long">Allenamento</span><span class="nav__short">Sport</span>
         </a>
         <a class="nav__item" href="#/misure" data-route="misure">
           <span class="nav__icon" data-icon="ruler"></span><span>Misure</span>

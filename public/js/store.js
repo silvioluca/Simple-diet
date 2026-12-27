@@ -1,7 +1,8 @@
 // Accesso Firestore. Struttura dati:
-//   users/{uid}                        -> profile, targets, plan, goals, milestones
+//   users/{uid}                        -> profile, targets, plan, goals, milestones, training
 //   users/{uid}/entries/{id}           -> un alimento consumato in un giorno
 //   users/{uid}/measures/{YYYY-MM-DD}  -> misure corporee del giorno
+//   users/{uid}/workouts/{YYYY-MM-DD}  -> allenamento, passi e mobilità del giorno
 //   users/{uid}/foods/{id}             -> alimenti recenti/preferiti (cache locale utente)
 import {
   collection,
@@ -135,6 +136,7 @@ const live = {
     return query(sub('entries'), where('date', '>=', windowStart), orderBy('date', 'asc'));
   }),
   measures: liveSource('measures', () => query(sub('measures'), orderBy('date', 'desc'), limit(400))),
+  workouts: liveSource('workouts', () => query(sub('workouts'), orderBy('date', 'desc'), limit(400))),
   recipes: liveSource('recipes', () => query(sub('recipes'), orderBy('name', 'asc'), limit(100))),
   foods: liveSource('foods', () => query(sub('foods'), orderBy('lastUsed', 'desc'), limit(40)))
 };
@@ -143,7 +145,7 @@ const live = {
 export function setUser(id) {
   if (uid !== id) Object.values(live).forEach((s) => s.reset());
   uid = id;
-  [live.user, live.entries, live.measures].forEach((s) => s.load().catch(() => {}));
+  [live.user, live.entries, live.measures, live.workouts].forEach((s) => s.load().catch(() => {}));
 }
 
 /** Ricette e alimenti recenti: si leggono con calma, prima che servano. */
@@ -193,7 +195,8 @@ function readUser() {
       weight: data.goals?.weight || null,
       weekly: { ...DEFAULT_GOALS.weekly, ...(data.goals?.weekly || {}) }
     },
-    milestones: data.milestones || {}
+    milestones: data.milestones || {},
+    training: data.training || null
   };
 }
 
@@ -218,6 +221,12 @@ export function savePlan(plan) {
 /** goals: { weight: { id, start, startDate, target } | null, weekly: { diary, protein, kcal } } */
 export function saveGoals(goals) {
   return saveUser({ goals });
+}
+
+/** training: { level: 1-3, place: 'casa' | 'palestra', days: [1..7] } */
+export function saveTraining(training) {
+  state.training = training;
+  return saveUser({ training });
 }
 
 /** Aggiunge o aggiorna solo i traguardi passati: { id: { d, t, s } }. */
@@ -349,6 +358,20 @@ export async function latestMeasure() {
   return (await listMeasures(1))[0] || null;
 }
 
+// ---------- Allenamento ----------
+
+/** patch: { session, items, type, title, minutes, steps, mobility }, anche solo in parte. */
+export async function saveWorkout(date, patch) {
+  commit(setDoc(doc(sub('workouts'), date), { date, ...patch, updatedAt: serverTimestamp() }, { merge: true }));
+  live.workouts.put(date, { date, ...patch });
+}
+
+/** Dal più recente al più vecchio. */
+export async function listWorkouts() {
+  await live.workouts.load();
+  return [...live.workouts.docs.values()].sort((a, b) => (a.date < b.date ? 1 : -1));
+}
+
 // ---------- Stato condiviso tra le view ----------
 
 export const state = {
@@ -358,6 +381,7 @@ export const state = {
   plan: {},
   goals: structuredClone(DEFAULT_GOALS),
   milestones: {},
+  training: null,
   selectedDate: toISODate()
 };
 
