@@ -46,7 +46,7 @@ export function searchLocal(term, index = cache) {
   const words = normalize(term).split(' ').filter(Boolean);
   if (!words.length) return [];
   const recipes = (index?.recipes || []).filter((f) => matches(f, words));
-  const base = searchBaseFoods(term, 25);
+  const base = searchBaseFoods(term, 60);
   return [...recipes, ...base];
 }
 

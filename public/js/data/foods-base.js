@@ -8,8 +8,12 @@
 // Valori per 100 g di parte edibile, da tabelle di composizione degli alimenti
 // (CREA / USDA). Sono valori medi: variano con varietà, taglio e cottura.
 //   (c) = crudo / a secco     (k) = cotto / a peso finito
-// I piatti composti sono riferiti a 100 g di piatto pronto nel piatto.
+// I piatti composti sono riferiti a 100 g di piatto pronto nel piatto. Quelli di
+// dishes.js sono calcolati qui sotto dai loro ingredienti.
 // ---------------------------------------------------------------------------
+
+import { DISHES, SHORT } from './dishes.js';
+import { COMBOS } from './combos.js';
 
 /** [nome, kcal, proteine, carboidrati, grassi, porzioneTipica?] */
 const TABLE = {
@@ -63,7 +67,29 @@ const TABLE = {
     ['Cocco fresco', 354, 3.3, 15.2, 33.5, 50],
     ['Melone bianco', 36, 0.5, 9.1, 0.1, 200],
     ['Uva passa sultanina', 302, 3.1, 79.5, 0.5, 30],
-    ['Kaki mela', 65, 0.6, 17, 0.2, 150]
+    ['Kaki mela', 65, 0.6, 17, 0.2, 150],
+    ['Fichi d’India', 53, 0.8, 13, 0.1, 150],
+    ['Mandarancio', 50, 0.8, 12, 0.2, 100],
+    ['Gelsi', 43, 1.4, 9.8, 0.4, 100],
+    ['Mela cotogna', 57, 0.4, 15.3, 0.1, 100],
+    ['Pera cotta', 60, 0.4, 15.8, 0.1, 150],
+    ['Pesca noce bianca', 44, 1, 10.5, 0.3, 150],
+    ['Mapo', 40, 0.7, 9.5, 0.2, 120],
+    ['Bergamotto', 36, 0.9, 9, 0.3, 100],
+    ['Cedro', 29, 1.1, 8.5, 0.3, 60],
+    ['Pomelo', 38, 0.8, 9.6, 0, 200],
+    ['Kumquat', 71, 1.9, 15.9, 0.9, 50],
+    ['Uva spina', 44, 0.9, 10.2, 0.6, 100],
+    ['Carambola', 31, 1, 6.7, 0.3, 100],
+    ['Guava', 68, 2.6, 14.3, 1, 100],
+    ['Pesca tabacchiera', 42, 0.9, 10.2, 0.2, 120],
+    ['Prugne fresche', 46, 0.7, 11.4, 0.3, 100],
+    ['Fragole con limone', 35, 0.7, 8.5, 0.3, 150],
+    ['Fragole con zucchero', 58, 0.7, 14.2, 0.3, 150],
+    ['Mela essiccata', 243, 0.9, 65.9, 0.3, 30],
+    ['Pere sciroppate', 74, 0.2, 19, 0.1, 120],
+    ['Mango essiccato', 319, 2.5, 78.6, 1.2, 30],
+    ['Fragole essiccate', 330, 4, 78, 2, 20]
   ],
 
   Verdura: [
@@ -124,7 +150,54 @@ const TABLE = {
     ['Crauti', 19, 0.9, 4.3, 0.1, 100],
     ['Giardiniera sott’aceto', 25, 1, 4, 0.4, 50],
     ['Carciofini sott’olio', 180, 1.5, 4, 17, 50],
-    ['Funghi trifolati', 90, 2.5, 3, 8, 100]
+    ['Funghi trifolati', 90, 2.5, 3, 8, 100],
+    ['Cime di rapa', 22, 3.2, 2.9, 0.5, 200],
+    ['Scarola', 17, 1.3, 3.4, 0.2, 150],
+    ['Friggitelli', 22, 0.9, 4.6, 0.2, 150],
+    ['Fiori di zucca', 15, 1, 3.3, 0.1, 50],
+    ['Taccole', 42, 2.8, 7.6, 0.2, 150],
+    ['Cardi', 17, 0.7, 4.1, 0.1, 200],
+    ['Agretti', 17, 1.8, 2.2, 0.2, 150],
+    ['Indivia belga', 17, 0.9, 4, 0.1, 150],
+    ['Catalogna', 23, 1.7, 4.7, 0.3, 200],
+    ['Lattuga iceberg', 14, 0.9, 3, 0.1, 100],
+    ['Lampascioni', 54, 1.5, 12, 0.1, 80],
+    ['Rapa rossa cotta', 44, 1.7, 10, 0.2, 150],
+    ['Capperi', 23, 2.4, 4.9, 0.9, 10],
+    ['Olive taggiasche', 230, 1.5, 3, 24, 30],
+    ['Melanzane sott’olio', 190, 1.3, 5, 18, 40],
+    ['Pomodori secchi sott’olio', 213, 5, 23, 14, 30],
+    ['Peperoni sott’aceto', 27, 0.8, 5, 0.2, 50],
+    ['Cetriolini sott’aceto', 14, 0.6, 2.4, 0.2, 30],
+    ['Pomodoro cuore di bue', 19, 1, 3.6, 0.2, 200],
+    ['Pomodoro San Marzano', 21, 1, 4, 0.2, 150],
+    ['Peperoni rossi', 31, 1, 6, 0.3, 200],
+    ['Peperoni gialli', 27, 1, 6.3, 0.2, 200],
+    ['Peperoni verdi', 20, 0.9, 4.6, 0.2, 200],
+    ['Funghi pleurotus', 33, 3.3, 6.1, 0.4, 150],
+    ['Funghi finferli', 38, 1.5, 6.9, 0.5, 150],
+    ['Funghi porcini secchi', 296, 28, 42, 3, 10],
+    ['Spinacino novello', 23, 2.9, 3.6, 0.4, 80],
+    ['Songino', 21, 2, 3.6, 0.4, 80],
+    ['Crescione', 11, 2.3, 1.3, 0.1, 50],
+    ['Pak choi', 13, 1.5, 2.2, 0.2, 200],
+    ['Okra', 33, 1.9, 7.5, 0.2, 150],
+    ['Daikon', 18, 0.6, 4.1, 0.1, 150],
+    ['Broccolo romanesco', 30, 3, 6, 0.3, 200],
+    ['Cavolo rapa', 27, 1.7, 6.2, 0.1, 150],
+    ['Pastinaca', 75, 1.2, 18, 0.3, 150],
+    ['Patate novelle', 70, 1.8, 15.9, 0.1, 200],
+    ['Patate viola', 72, 2, 16, 0.1, 200],
+    ['Patate al vapore', 85, 2, 19.5, 0.1, 200],
+    ['Spinaci surgelati', 24, 3.1, 3.5, 0.5, 200],
+    ['Minestrone surgelato', 42, 2.3, 7.8, 0.4, 250],
+    ['Fagiolini surgelati', 33, 1.8, 7.3, 0.2, 200],
+    ['Broccoli surgelati', 29, 2.8, 5, 0.3, 200],
+    ['Mais in scatola', 86, 2.9, 17, 1.3, 80],
+    ['Cipolline sott’aceto', 35, 1, 7.5, 0.1, 50],
+    ['Aglio nero', 215, 9, 45, 0.5, 10],
+    ['Alga nori', 185, 35, 40, 2, 3],
+    ['Funghi sott’olio', 150, 2.5, 3, 14, 40]
   ],
 
   Carne: [
@@ -168,7 +241,38 @@ const TABLE = {
     ['Hamburger di manzo (k)', 254, 25, 0, 17, 120],
     ['Polpette di carne (k)', 190, 13, 8, 12, 150],
     ['Cotoletta alla milanese', 290, 20, 12, 18, 180],
-    ['Arrosto di tacchino', 155, 25, 2, 5, 150]
+    ['Arrosto di tacchino', 155, 25, 2, 5, 150],
+    ['Pollo macinato magro', 120, 21, 0, 4, 120],
+    ['Tacchino macinato', 140, 20, 0, 6.6, 120],
+    ['Faraona', 134, 21.5, 0, 5, 180],
+    ['Quaglia', 134, 21.8, 0, 5.2, 150],
+    ['Petto di tacchino alla piastra', 147, 30, 0, 2.1, 150],
+    ['Lonza di maiale alla piastra', 185, 29, 0, 7.5, 150],
+    ['Fesa di vitello', 107, 20.7, 0, 2.7, 150],
+    ['Girello di manzo', 117, 22, 0, 3, 150],
+    ['Scamone di manzo', 128, 21.8, 0, 4.5, 150],
+    ['Roast beef affettato', 126, 23, 0.5, 3.5, 80],
+    ['Carpaccio di manzo', 110, 21.5, 0, 2.7, 100],
+    ['Tartare di manzo', 122, 21, 0, 4, 120],
+    ['Sovracoscia di pollo senza pelle', 121, 19.7, 0, 4.1, 150],
+    ['Fegatini di pollo', 119, 16.9, 0.7, 4.8, 120],
+    ['Anatra', 202, 18.3, 0, 14, 150],
+    ['Capretto', 109, 20.6, 0, 2.3, 150],
+    ['Cervo', 120, 23, 0, 2.4, 150],
+    ['Cinghiale', 122, 21.5, 0, 3.3, 150],
+    ['Trippa', 85, 12.1, 0, 3.7, 200],
+    ['Lingua di bovino', 224, 14.9, 3.7, 16.1, 120],
+    ['Lonza stagionata', 190, 30, 0.5, 7.5, 50],
+    ['Fiocco di prosciutto', 185, 28, 0.3, 8, 50],
+    ['Culatello', 195, 27, 0.5, 9.5, 50],
+    ['Finocchiona', 390, 21, 1, 33.5, 50],
+    ['Nduja', 480, 15, 2, 46, 20],
+    ['Cotechino', 307, 21, 0.5, 24.7, 120],
+    ['Lardo', 891, 0.5, 0, 99, 20],
+    ['Prosciutto di tacchino', 107, 20, 1.5, 2.3, 60],
+    ['Prosciutto di pollo', 105, 19, 2, 2.3, 60],
+    ['Hamburger di pollo', 150, 17, 4, 7.5, 100],
+    ['Hamburger di tacchino', 145, 18, 3, 6.8, 100]
   ],
 
   Pesce: [
@@ -205,7 +309,46 @@ const TABLE = {
     ['Insalata di mare', 90, 14, 2, 2.5, 150],
     ['Frittura mista di pesce', 260, 15, 15, 16, 150],
     ['Caviale', 264, 25, 4, 18, 20],
-    ['Bottarga', 350, 40, 0, 20, 10]
+    ['Bottarga', 350, 40, 0, 20, 10],
+    ['Sarde (c)', 129, 20.8, 0, 5, 150],
+    ['Triglia (c)', 123, 15.8, 0, 6.6, 150],
+    ['Rombo', 95, 16, 0, 3, 180],
+    ['Cernia', 92, 19.4, 0, 1, 180],
+    ['Dentice', 100, 20.5, 0, 1.3, 180],
+    ['Pesce persico', 91, 19.4, 0, 0.9, 150],
+    ['Ricciola', 146, 23, 0, 5.5, 180],
+    ['Palombo', 80, 16, 0, 1.2, 180],
+    ['Moscardini', 82, 15, 2.2, 1, 150],
+    ['Scampi', 90, 18.8, 0.5, 0.9, 150],
+    ['Astice', 77, 16.5, 0, 0.8, 150],
+    ['Capesante', 69, 12.1, 3.2, 0.5, 100],
+    ['Cozze (k)', 172, 23.8, 7.4, 4.5, 100],
+    ['Tonno sott’olio sgocciolato', 198, 29, 0, 8.2, 80],
+    ['Merluzzo surgelato', 74, 17.3, 0, 0.4, 150],
+    ['Salmone selvaggio', 142, 19.8, 0, 6.3, 150],
+    ['Trota salmonata', 138, 19.5, 0, 6.5, 150],
+    ['Trota affumicata', 135, 22.5, 0.3, 4.9, 80],
+    ['Pesce spada affumicato', 125, 24, 0.3, 3, 60],
+    ['Tonno affumicato', 120, 26, 0.2, 1.6, 60],
+    ['Halibut', 91, 18.6, 0, 1.3, 180],
+    ['Rana pescatrice', 76, 14.5, 0, 1.5, 180],
+    ['Pagello', 101, 18.5, 0, 3, 180],
+    ['Sarago', 103, 18.5, 0, 3.1, 180],
+    ['Mormora', 96, 18, 0, 2.6, 180],
+    ['Anguilla', 184, 18.4, 0, 11.7, 120],
+    ['Aringa', 158, 18, 0, 9, 120],
+    ['Totani', 85, 15.5, 3, 1, 150],
+    ['Polpetti', 82, 14.9, 2.2, 1, 150],
+    ['Granchio', 87, 18.1, 0, 1.1, 100],
+    ['Aragosta', 90, 18.8, 0.5, 0.9, 150],
+    ['Ostriche', 68, 7, 3.9, 2.5, 100],
+    ['Lumache di mare', 137, 23.8, 7.8, 0.4, 100],
+    ['Filetti di sgombro al naturale', 160, 21, 0, 8.5, 100],
+    ['Alici fresche sfilettate', 100, 19.3, 0, 2.5, 120],
+    ['Polpa di granchio in scatola', 83, 18, 0, 1, 80],
+    ['Carpaccio di polpo', 80, 15.5, 1, 1.5, 100],
+    ['Carpaccio di tonno', 110, 24, 0, 1.5, 100],
+    ['Carpaccio di pesce spada', 118, 19.8, 0, 4.2, 100]
   ],
 
   'Uova e latticini': [
@@ -254,7 +397,48 @@ const TABLE = {
     ['Burro', 717, 0.9, 0.1, 81, 10],
     ['Panna da cucina', 337, 2.3, 3, 35, 50],
     ['Panna montata', 257, 2, 12, 22, 30],
-    ['Besciamella', 145, 4, 10, 9.5, 80]
+    ['Besciamella', 145, 4, 10, 9.5, 80],
+    ['Ricotta salata', 290, 15, 3.5, 24, 30],
+    ['Primo sale', 270, 18, 2, 21, 70],
+    ['Caprino fresco', 264, 18.5, 0.9, 21.1, 60],
+    ['Stracciatella di burrata', 290, 10, 2, 27, 60],
+    ['Provola affumicata', 330, 25, 1.5, 25, 60],
+    ['Caciocavallo', 400, 32, 2, 29, 40],
+    ['Asiago', 356, 27, 1, 27, 40],
+    ['Halloumi', 321, 22, 2.2, 25, 60],
+    ['Quartirolo', 260, 18, 2, 20, 70],
+    ['Pecorino fresco', 350, 23, 1.5, 28, 40],
+    ['Uovo in camicia', 143, 12.5, 0.7, 9.5, 60],
+    ['Uovo alla coque', 143, 12.4, 0.8, 9.7, 60],
+    ['Uovo al tegamino', 196, 13.6, 0.8, 15, 60],
+    ['Uova di quaglia', 158, 13, 0.4, 11.1, 50],
+    ['Latte di riso', 47, 0.3, 9.5, 1, 200],
+    ['Latte senza lattosio', 46, 3.3, 5, 1.5, 200],
+    ['Latte di capra', 69, 3.6, 4.5, 4.1, 200],
+    ['Latticello', 40, 3.3, 4.8, 0.9, 200],
+    ['Yogurt di soia bianco', 56, 4, 3.5, 2.6, 125],
+    ['Yogurt di capra', 75, 3.8, 4.4, 4.6, 125],
+    ['Yogurt da bere', 68, 2.9, 11.5, 1.2, 200],
+    ['Yogurt senza lattosio', 62, 3.8, 5, 3, 125],
+    ['Ricotta di bufala', 212, 10.5, 3.7, 17.3, 80],
+    ['Ricotta light', 105, 9.5, 3.8, 5.8, 100],
+    ['Robiola', 310, 17.5, 1, 26, 50],
+    ['Brie', 334, 20.8, 0.5, 27.7, 40],
+    ['Camembert', 300, 19.8, 0.5, 24.3, 40],
+    ['Edamer', 357, 25, 1.4, 27.8, 40],
+    ['Gouda', 356, 24.9, 2.2, 27.4, 40],
+    ['Cheddar', 403, 24.9, 1.3, 33.1, 40],
+    ['Montasio', 385, 26, 1, 31, 40],
+    ['Pecorino romano', 387, 31.8, 3.6, 26.9, 20],
+    ['Pecorino sardo', 390, 26, 1.5, 31.5, 40],
+    ['Caciottina di capra', 330, 20, 1, 27, 50],
+    ['Mozzarella senza lattosio', 245, 18, 1, 19, 100],
+    ['Tomino', 265, 17, 1.5, 21, 80],
+    ['Squacquerone', 265, 14, 2.5, 22, 70],
+    ['Fior di latte', 268, 18.7, 1, 21, 100],
+    ['Feta light', 185, 18, 1.5, 12, 50],
+    ['Burro chiarificato', 898, 0.3, 0, 99.5, 10],
+    ['Panna acida', 193, 2.4, 4.6, 19, 30]
   ],
 
   'Cereali e pane': [
@@ -316,7 +500,53 @@ const TABLE = {
     ['Biscotti secchi', 416, 7, 75, 10, 30],
     ['Biscotti integrali', 430, 8, 65, 15, 30],
     ['Pancarré', 280, 8, 50, 4, 50],
-    ['Tortilla di grano', 310, 8, 51, 8, 60]
+    ['Tortilla di grano', 310, 8, 51, 8, 60],
+    ['Pane casereccio', 270, 8.8, 54, 1.2, 60],
+    ['Pane di semola di grano duro', 265, 8.7, 54, 1, 60],
+    ['Ciabatta', 271, 9, 51, 3.5, 60],
+    ['Pane pita', 275, 9.1, 55.7, 1.2, 60],
+    ['Friselle', 370, 11.5, 75, 2.5, 50],
+    ['Friselle integrali', 355, 12.5, 68, 2.8, 50],
+    ['Orecchiette fresche (c)', 275, 9, 56, 1.2, 120],
+    ['Pasta fresca all’uovo (c)', 290, 11.5, 54, 2.8, 120],
+    ['Fregola (c)', 355, 12, 73, 1.3, 80],
+    ['Farro (k)', 127, 5, 26, 0.9, 180],
+    ['Orzo perlato (k)', 123, 2.3, 28.2, 0.4, 180],
+    ['Riso integrale (k)', 112, 2.3, 23.5, 0.8, 180],
+    ['Bulgur (k)', 83, 3.1, 18.6, 0.2, 180],
+    ['Farro integrale (c)', 338, 14.6, 70.2, 2.4, 80],
+    ['Pasta di farro (c)', 345, 14, 67, 2.3, 80],
+    ['Pasta di kamut (c)', 350, 14.5, 68, 2.2, 80],
+    ['Pasta di mais e riso (c)', 357, 6.5, 79, 1.3, 80],
+    ['Pasta di lenticchie rosse (c)', 335, 26, 50, 2, 80],
+    ['Pasta di ceci (c)', 345, 21, 50, 5.5, 80],
+    ['Riso rosso (c)', 355, 7.8, 74, 2.8, 80],
+    ['Riso parboiled (c)', 350, 7.5, 78.5, 0.9, 80],
+    ['Riso basmati (k)', 121, 2.7, 26.5, 0.3, 180],
+    ['Avena decorticata (c)', 389, 16.9, 66.3, 6.9, 60],
+    ['Crusca d’avena', 246, 17.3, 66.2, 7, 15],
+    ['Crusca di frumento', 216, 15.6, 64.5, 4.3, 10],
+    ['Semolino', 350, 11.5, 73, 0.8, 60],
+    ['Farina di farro', 340, 14, 66, 2.5, 50],
+    ['Farina d’avena', 375, 13.5, 62, 7, 50],
+    ['Farina di riso', 360, 6.5, 79, 1, 50],
+    ['Farina di grano saraceno', 335, 12, 70, 3, 50],
+    ['Pane di farro', 250, 10, 48, 1.8, 60],
+    ['Pane di Altamura', 265, 8.8, 55, 0.9, 60],
+    ['Pane toscano', 255, 8, 53, 0.8, 60],
+    ['Pane alle noci', 295, 9.5, 46, 7.5, 60],
+    ['Pane alle olive', 275, 8, 48, 5.5, 60],
+    ['Pane senza glutine', 250, 3.5, 47, 4.5, 60],
+    ['Pane di mais', 245, 7, 48, 2.5, 60],
+    ['Pane tostato', 300, 10, 60, 1.8, 40],
+    ['Pane guttiau', 440, 11, 68, 14, 30],
+    ['Gallette di farro', 375, 13, 74, 2.5, 15],
+    ['Gallette di grano saraceno', 380, 11, 77, 2.7, 15],
+    ['Schiacciata toscana', 310, 7.5, 48, 10, 80],
+    ['Pizza rossa', 230, 6.5, 42, 4.2, 150],
+    ['Gnocco fritto', 390, 7.5, 45, 20, 60],
+    ['Crescia', 320, 8, 42, 13.5, 80],
+    ['Tigelle', 295, 8, 52, 6, 50]
   ],
 
   Legumi: [
@@ -344,7 +574,25 @@ const TABLE = {
     ['Seitan', 141, 25, 4, 2, 120],
     ['Hummus', 166, 8, 14, 10, 50],
     ['Burger di legumi', 180, 10, 18, 7, 100],
-    ['Farina di soia', 436, 37, 30, 20, 30]
+    ['Farina di soia', 436, 37, 30, 20, 30],
+    ['Ceci (k)', 164, 8.9, 27.4, 2.6, 150],
+    ['Fagioli borlotti (k)', 136, 9.3, 24.5, 0.5, 150],
+    ['Fagioli cannellini (k)', 139, 9.7, 25.1, 0.4, 150],
+    ['Fave secche (k)', 110, 7.6, 19.7, 0.4, 150],
+    ['Piselli (k)', 84, 5.4, 15.6, 0.2, 150],
+    ['Lenticchie in scatola', 82, 5.6, 13.5, 0.5, 150],
+    ['Fagioli bianchi di Spagna in scatola', 90, 6, 15.5, 0.4, 150],
+    ['Fagioli rossi in scatola', 100, 6.7, 16.5, 0.5, 150],
+    ['Fagioli dall’occhio (k)', 116, 7.7, 20.8, 0.5, 150],
+    ['Fagioli mung (k)', 105, 7, 19, 0.4, 150],
+    ['Lenticchie beluga (k)', 115, 9, 19, 0.5, 150],
+    ['Lenticchie di Castelluccio (c)', 325, 23, 54, 1, 60],
+    ['Roveja (c)', 330, 22, 56, 1.5, 60],
+    ['Piselli spezzati (k)', 118, 8.3, 21, 0.4, 150],
+    ['Fave surgelate', 70, 5.8, 10.5, 0.5, 150],
+    ['Piselli surgelati', 74, 5.2, 12.5, 0.5, 150],
+    ['Ceci tostati', 370, 19, 58, 6, 30],
+    ['Lupini (k)', 119, 15.6, 9.9, 2.9, 60]
   ],
 
   'Frutta secca e semi': [
@@ -368,7 +616,16 @@ const TABLE = {
     ['Semi di canapa', 553, 32, 9, 49, 20],
     ['Cocco essiccato', 660, 7, 24, 65, 20],
     ['Castagne', 193, 3.7, 42, 1.7, 100],
-    ['Castagne secche', 350, 6, 74, 3.4, 50]
+    ['Castagne secche', 350, 6, 74, 3.4, 50],
+    ['Mandorle tostate', 598, 21, 21, 52.5, 30],
+    ['Mandorle pelate', 590, 21.4, 18.7, 52.5, 30],
+    ['Pistacchi tostati non salati', 572, 21, 28, 45.8, 30],
+    ['Nocciole tostate', 646, 15, 17.6, 62.4, 30],
+    ['Semi di papavero', 525, 18, 28, 41.6, 10],
+    ['Semi misti', 560, 22, 20, 45, 15],
+    ['Crema di pistacchi 100%', 600, 20.5, 27, 48.5, 20],
+    ['Crema di nocciole 100%', 650, 15, 15, 62, 20],
+    ['Crema di anacardi 100%', 600, 17.5, 29, 49, 20]
   ],
 
   'Primi piatti': [
@@ -560,7 +817,34 @@ const TABLE = {
     ['Cacao amaro in polvere', 355, 20, 12, 22, 10],
     ['Brodo vegetale', 8, 0.4, 1, 0.2, 250],
     ['Dado da brodo', 230, 12, 20, 12, 5],
-    ['Lievito alimentare', 350, 45, 20, 5, 10]
+    ['Lievito alimentare', 350, 45, 20, 5, 10],
+    ['Olio di lino', 884, 0, 0, 100, 10],
+    ['Olio di semi di girasole', 884, 0, 0, 100, 10],
+    ['Olio di noci', 884, 0, 0, 100, 10],
+    ['Olio al peperoncino', 890, 0, 0, 99, 5],
+    ['Olio e limone', 600, 0.2, 2.5, 66, 15],
+    ['Vinaigrette', 430, 0.4, 3, 46, 15],
+    ['Aceto di mele', 21, 0, 0.9, 0, 10],
+    ['Glassa di aceto balsamico', 230, 0.5, 55, 0.1, 10],
+    ['Pesto alla trapanese', 350, 6, 7, 33, 40],
+    ['Pesto di rucola', 420, 6.5, 5, 41.5, 30],
+    ['Pesto di pistacchi', 480, 10, 11, 44, 30],
+    ['Pesto senza aglio', 460, 5, 6, 46, 30],
+    ['Salsa tonnata', 280, 8, 3, 26.5, 30],
+    ['Salsa tartara', 480, 1.2, 5, 50, 20],
+    ['Salsa rosa', 400, 1, 10, 39.5, 20],
+    ['Salsa piccante', 30, 1, 5, 0.6, 10],
+    ['Sugo alle olive', 90, 1.5, 7, 6, 100],
+    ['Sugo all’arrabbiata', 65, 1.4, 6.5, 3.6, 100],
+    ['Sugo di pomodoro fresco', 55, 1.2, 5, 3.3, 100],
+    ['Sugo ai funghi', 75, 1.8, 6, 4.8, 100],
+    ['Sugo al tonno', 100, 8, 5, 5.2, 100],
+    ['Concentrato di pomodoro', 90, 4.5, 18, 0.5, 15],
+    ['Polpa di pomodoro', 24, 1.2, 4.2, 0.2, 150],
+    ['Crema di carciofi', 250, 2, 6, 24, 30],
+    ['Crema di peperoni', 160, 1.5, 7, 14, 30],
+    ['Marmellata di agrumi', 245, 0.4, 60, 0.1, 20],
+    ['Gomasio', 560, 17, 20, 46, 5]
   ],
 
   Dolci: [
@@ -583,7 +867,30 @@ const TABLE = {
     ['Colomba', 375, 6, 52, 16, 80],
     ['Meringa', 380, 5, 90, 0, 20],
     ['Macedonia con gelato', 130, 1.5, 22, 4, 200],
-    ['Mousse al cioccolato', 245, 4.5, 25, 14, 100]
+    ['Mousse al cioccolato', 245, 4.5, 25, 14, 100],
+    ['Crostata di frutta', 250, 3.5, 36, 10.5, 100],
+    ['Crostata di ricotta', 290, 7, 34, 14, 100],
+    ['Torta della nonna', 330, 6.5, 38, 17, 100],
+    ['Torta di carote', 320, 5, 42, 15, 80],
+    ['Torta allo yogurt', 310, 6, 44, 12.5, 80],
+    ['Torta caprese', 440, 8, 36, 30, 80],
+    ['Cantucci', 430, 9, 65, 15, 30],
+    ['Amaretti', 420, 8, 72, 11, 20],
+    ['Savoiardi', 390, 9.5, 75, 5.5, 20],
+    ['Seadas', 350, 8.5, 38, 18.5, 100],
+    ['Zeppola di San Giuseppe', 320, 6, 34, 18, 100],
+    ['Frittelle dolci', 350, 6, 42, 17.5, 60],
+    ['Chiacchiere', 430, 7, 55, 20, 40],
+    ['Struffoli', 400, 6, 58, 16.5, 50],
+    ['Semifreddo', 280, 4, 28, 17, 80],
+    ['Granita al limone', 85, 0.1, 21, 0, 200],
+    ['Granita alla mandorla', 130, 1.5, 23, 3.8, 200],
+    ['Ghiacciolo', 75, 0, 19, 0, 80],
+    ['Crema pasticcera', 160, 4.5, 23, 5.7, 100],
+    ['Budino alla vaniglia', 115, 3, 18.5, 3.2, 120],
+    ['Mela al forno con cannella', 78, 0.4, 20, 0.2, 180],
+    ['Pere al vino', 105, 0.3, 22, 0.1, 180],
+    ['Pesche ripiene', 160, 3, 26, 5, 150]
   ],
 
   Bevande: [
@@ -612,7 +919,29 @@ const TABLE = {
     ['Spritz', 120, 0, 12, 0, 200],
     ['Amaro', 240, 0, 30, 0, 40],
     ['Grappa', 235, 0, 0, 0, 40],
-    ['Gin tonic', 90, 0, 7, 0, 200]
+    ['Gin tonic', 90, 0, 7, 0, 200],
+    ['Acqua frizzante', 0, 0, 0, 0, 250],
+    ['Caffè d’orzo', 5, 0.2, 1, 0, 100],
+    ['Caffè decaffeinato', 2, 0.1, 0, 0, 40],
+    ['Caffè macchiato', 13, 0.8, 1.1, 0.6, 50],
+    ['Marocchino', 75, 3, 8, 3.5, 80],
+    ['Latte macchiato', 46, 3, 4.4, 1.7, 250],
+    ['Cappuccino con latte scremato', 24, 2.2, 3.3, 0.2, 180],
+    ['Cappuccino di soia', 28, 2.2, 1.9, 1.2, 180],
+    ['Ginseng', 45, 0.6, 8.5, 0.9, 60],
+    ['Tè verde', 1, 0, 0.2, 0, 200],
+    ['Tè matcha con latte', 45, 2.8, 4.8, 1.6, 200],
+    ['Acqua di cocco', 19, 0.7, 3.7, 0.2, 250],
+    ['Acqua e limone', 3, 0, 0.9, 0, 250],
+    ['Limonata', 40, 0.1, 10, 0, 250],
+    ['Centrifugato di carote e mele', 45, 0.6, 10.5, 0.2, 250],
+    ['Estratto di verdure', 28, 1, 5.5, 0.2, 250],
+    ['Succo di pomodoro', 17, 0.8, 3.5, 0.2, 200],
+    ['Succo di mirtillo', 46, 0.1, 11.5, 0.1, 200],
+    ['Succo di melagrana', 54, 0.2, 13, 0.3, 200],
+    ['Succo d’ananas', 53, 0.4, 12.9, 0.1, 200],
+    ['Chinotto', 42, 0, 10.5, 0, 330],
+    ['Birra analcolica', 22, 0.3, 4.8, 0, 330]
   ],
 
   'Integratori e dietetici': [
@@ -720,7 +1049,31 @@ const ALIASES = {
   'Poke bowl con salmone': 'poke salmone hawaiano',
   'Insalata di tonno e fagioli': 'tonno fagioli insalata',
   'Vellutata di zucca': 'crema zucca vellutata',
-  'Petto di pollo grigliato': 'pollo griglia piastra'
+  'Petto di pollo grigliato': 'pollo griglia piastra',
+  'Branzino (c)': 'spigola',
+  'Branzino al forno': 'spigola',
+  Alici: 'acciughe',
+  'Alici sott’olio': 'acciughe',
+  'Alici gratinate': 'acciughe tortiera',
+  Cicoria: 'cicorie',
+  Friggitelli: 'peperoncini verdi friarelli',
+  'Cime di rapa': 'broccoletti friarielli',
+  'Cime di rapa saltate': 'broccoletti friarielli ripassate',
+  Agretti: 'barba di frate',
+  Taccole: 'piattoni',
+  'Lampascioni': 'cipollotti selvatici',
+  'Verdure gratinate miste': 'gratin verdura forno',
+  'Zucchine gratinate': 'gratin forno pangrattato',
+  'Ciambotta': 'cianfotta verdure stufate',
+  'Crema di fave': 'pure macco fave',
+  'Fave e cicoria': 'pure di fave',
+  'Farinata di ceci': 'cecina panelle',
+  'Gateau di patate': 'gatto sformato patate',
+  'Impepata di cozze': 'saute cozze',
+  'Riso patate e cozze': 'tiella barese',
+  'Pasta alla crudaiola': 'pasta fredda pomodorini mozzarella',
+  'Misto di verdure in padella': 'verdure saltate',
+  'Insalata di polpo e patate': 'polpo'
 };
 
 /** Minuscolo, senza accenti e senza apostrofi: la ricerca ignora la forma. */
@@ -733,6 +1086,48 @@ export function normalize(text) {
     .replace(/\s+/g, ' ')
     .trim();
 }
+
+/** Valori per 100 g di un piatto di dishes.js, dai suoi ingredienti. */
+const ROW_BY_NAME = new Map(Object.values(TABLE).flat().map((row) => [row[0], row]));
+
+function dishRow([name, servingG, cookedG, ingredients]) {
+  const sum = [0, 0, 0, 0];
+  for (const part of ingredients.split(' + ')) {
+    const cut = part.lastIndexOf(' ');
+    const label = part.slice(0, cut);
+    const row = ROW_BY_NAME.get(SHORT[label] || label);
+    if (!row) throw new Error(`dishes.js: "${name}" cita un ingrediente che non esiste, "${label}"`);
+    sum.forEach((_, i) => (sum[i] += (row[i + 1] * Number(part.slice(cut + 1))) / cookedG));
+  }
+  return [name, Math.round(sum[0]), ...sum.slice(1).map((v) => Math.round(v * 10) / 10), servingG];
+}
+
+/** "Pasta con salmone e zucchine" e "Pasta con le zucchine e salmone" sono lo stesso piatto. */
+const LINK_WORDS = new Set('a ai al all alla alle con d di e gli i il in l la le lo miste misto'.split(' '));
+const sameDishKey = (name) =>
+  normalize(name).split(' ').filter((w) => !LINK_WORDS.has(w)).sort().join(' ');
+
+/** Prima i piatti scritti a mano, poi gli abbinamenti che non li ripetono. */
+function addDishes(groups, { skipKnown = false } = {}) {
+  const known = new Set([...ROW_BY_NAME.keys()].map(sameDishKey));
+  for (const [category, dishes] of Object.entries(groups)) {
+    for (const dish of dishes) {
+      const key = sameDishKey(dish[0]);
+      if (skipKnown && known.has(key)) continue;
+      known.add(key);
+      const row = dishRow(dish);
+      ROW_BY_NAME.set(row[0], row);
+      TABLE[category].push(row);
+    }
+  }
+}
+addDishes(DISHES);
+addDishes(COMBOS, { skipKnown: true });
+
+// Chi cerca "verdure gratinate" vuole vedere anche zucchine, peperoni, finocchi…
+const VEG_SIDE = /gratinat|al forno|grigliat|in padella|less[ei] con olio/;
+const extraWords = (name, category) =>
+  category === 'Contorni e piatti freddi' && VEG_SIDE.test(name) ? 'verdure' : '';
 
 /** Elenco piatto, nella forma usata dal resto dell'app. */
 export const BASE_FOODS = Object.entries(TABLE).flatMap(([category, rows]) =>
@@ -747,7 +1142,7 @@ export const BASE_FOODS = Object.entries(TABLE).flatMap(([category, rows]) =>
     category,
     per100: { kcal, protein, carbs, fat },
     // campo di ricerca precalcolato: nome + categoria + sinonimi
-    haystack: normalize(`${name} ${category} ${ALIASES[name] || ''}`)
+    haystack: normalize(`${name} ${category} ${ALIASES[name] || ''} ${extraWords(name, category)}`)
   }))
 );
 
@@ -758,19 +1153,26 @@ export function findBaseFood(name) {
   return BY_NAME.get(normalize(name)) || null;
 }
 
+/** "zucchina gratinata" deve trovare "Zucchine gratinate": si ignora la vocale finale. */
+const stem = (word) => (word.length > 4 ? word.replace(/[aeio]$/, '') : word);
+
 /**
  * Ricerca negli alimenti base. Ordina per: inizia-con, poi parola intera,
  * poi contiene — così "pol" mette "Petto di pollo" prima di "Pollo alla ...".
+ * In fondo ciò che corrisponde solo a meno di singolare e plurale.
  */
 export function searchBaseFoods(query, limit = 30) {
   const q = normalize(query);
   if (q.length < 2) return [];
   const words = q.split(' ').filter(Boolean);
+  const stems = words.map(stem);
   const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const wordStart = new RegExp(`\\b${escaped}`);
 
   return BASE_FOODS.map((food) => {
-    if (!words.every((w) => food.haystack.includes(w))) return null;
+    if (!words.every((w) => food.haystack.includes(w))) {
+      return stems.every((w) => food.haystack.includes(w)) ? { food, score: 4, len: food.name.length } : null;
+    }
     const name = normalize(food.name);
     let score = 3;
     if (name.startsWith(q)) score = 0;
