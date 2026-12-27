@@ -111,29 +111,12 @@ export function deltaClass(delta, { goals, profile }) {
 
 let activeSheet = null;
 
-/**
- * Su iOS la comparsa della tastiera NON riduce l'altezza della finestra: una
- * modale centrata sullo schermo resterebbe per metà dietro la tastiera.
- * `visualViewport` dà l'area realmente visibile e la modale si adatta a quella,
- * sia in verticale sia in orizzontale.
- * Ritorna la funzione per smettere di ascoltare.
- */
-function adattaAllaTastiera(wrap) {
-  const vv = window.visualViewport;
-  if (!vv) return () => {};
-  const applica = () => {
-    wrap.style.setProperty('--vv-h', `${Math.round(vv.height)}px`);
-    // Con la tastiera aperta iOS sposta anche l'origine del viewport visibile.
-    wrap.style.setProperty('--vv-top', `${Math.round(vv.offsetTop)}px`);
-  };
-  applica();
-  vv.addEventListener('resize', applica);
-  vv.addEventListener('scroll', applica);
-  return () => {
-    vv.removeEventListener('resize', applica);
-    vv.removeEventListener('scroll', applica);
-  };
+export function isSheetOpen() {
+  return Boolean(activeSheet);
 }
+
+/** Su un tablet mettere il fuoco in un campo apre la tastiera: lo decide chi tocca. */
+export const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
 
 /**
  * Apre un pannello modale. `onMount(panel, close)` riceve il nodo per attaccare
@@ -148,7 +131,7 @@ export function openSheet({ html, onMount, onClose, size = 'md', label = '' }) {
   const opener = document.activeElement;
   const wrap = document.createElement('div');
   wrap.className = `sheet sheet--${size}`;
-  wrap.innerHTML = `<div class="sheet__panel sheet__panel--${size}" role="dialog" aria-modal="true"></div>`;
+  wrap.innerHTML = `<div class="sheet__panel sheet__panel--${size}" role="dialog" aria-modal="true" tabindex="-1"></div>`;
   const panel = wrap.firstElementChild;
   panel.innerHTML = html;
   panel.setAttribute('aria-label', label || panel.querySelector('h2')?.textContent || 'Finestra');
@@ -156,12 +139,10 @@ export function openSheet({ html, onMount, onClose, size = 'md', label = '' }) {
   // Quello che sta sotto non è raggiungibile né da tastiera né da VoiceOver.
   if (app) app.inert = true;
 
-  const smettiAdattare = adattaAllaTastiera(wrap);
   const onKey = (e) => {
     if (e.key === 'Escape') close();
   };
   wrap.cleanup = () => {
-    smettiAdattare();
     document.removeEventListener('keydown', onKey);
     if (app) app.inert = false;
   };
@@ -182,7 +163,10 @@ export function openSheet({ html, onMount, onClose, size = 'md', label = '' }) {
   activeSheet = wrap;
 
   onMount?.(panel, close);
-  panel.querySelector('input, select, textarea, button')?.focus({ preventScroll: true });
+  if (!panel.contains(document.activeElement)) {
+    const first = isTouch() ? panel : panel.querySelector('input, select, textarea, button');
+    first?.focus({ preventScroll: true });
+  }
   return close;
 }
 

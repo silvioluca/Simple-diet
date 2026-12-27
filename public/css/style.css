@@ -336,9 +336,13 @@ td .iconbtn {
 /* ---------- Struttura ---------- */
 
 .app {
+  position: fixed;
+  top: var(--vv-top, 0);
+  right: 0;
+  left: 0;
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  height: 100dvh;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: var(--vv-h, 100dvh); /* con la tastiera aperta: vedi keyboard.js */
   overflow: hidden;
 }
 
@@ -451,6 +455,7 @@ td .iconbtn {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-ctl);
+  min-width: 0;
   -webkit-appearance: none;
   appearance: none;
 }
@@ -505,15 +510,21 @@ td .iconbtn {
   color: var(--accent-press);
 }
 
-@media (max-width: 420px) {
+/* Accanto alla data il nome non ci sta: resta la foto, il nome lo legge VoiceOver. */
+@media (max-width: 420px), (min-width: 744px) and (max-width: 899px) {
   .profilebtn__txt {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
 
   .profilebtn {
     padding: 4px;
   }
+}
 
+@media (max-width: 420px) {
   .nav__item {
     font-size: 11px;
   }
@@ -524,27 +535,38 @@ td .iconbtn {
   .app {
     grid-template-areas: 'nav topbar' 'nav view';
     grid-template-columns: calc(96px + var(--safe-l)) 1fr;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
   }
 
+  /* Il titolo cede spazio per primo: data e profilo hanno misure fisse. */
   .topbar {
     grid-area: topbar;
-    grid-template-columns: 1fr auto auto;
+    display: flex;
     min-height: 72px;
     padding-right: calc(var(--safe-r) + 24px);
     padding-left: 24px;
   }
 
-  .topbar .datenav {
-    grid-area: 1 / 2;
+  .topbar__title {
+    flex: 1 1 0;
+    min-width: 0;
   }
 
+  .topbar__title h1,
+  .topbar__sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .topbar .datenav,
   .topbar .profilebtn {
-    grid-area: 1 / 3;
+    flex: none;
   }
 
   .datenav__field {
-    flex: 0 0 152px;
+    flex: none;
+    width: 152px;
   }
 
   .view {
@@ -2274,7 +2296,7 @@ button.food__row:active {
 }
 
 /* ---------- Finestre ----------
-   --vv-h e --vv-top arrivano da visualViewport (vedi ui.js): sono l'area
+   --vv-h e --vv-top arrivano da visualViewport (vedi keyboard.js): sono l'area
    davvero libera, perché iOS non rimpicciolisce la pagina quando compare la
    tastiera. La finestra si colloca sempre lì dentro. */
 
@@ -2891,6 +2913,48 @@ code {
   font-size: 0.9em;
   background: var(--sunk);
   border-radius: 4px;
+}
+
+/* ---------- Tastiera a schermo (classi messe da keyboard.js) ---------- */
+
+.kb .toast {
+  top: calc(var(--vv-top, 0px) + 16px);
+  bottom: auto;
+}
+
+.kb .addbtn--fab {
+  display: none;
+}
+
+/* iPad orizzontale: restano circa 300 px, si tiene solo ciò che serve a scrivere. */
+.kb-low .topbar,
+.kb-low .picker__foot,
+.kb-low .picker__sub {
+  display: none;
+}
+
+.kb-low textarea {
+  height: 120px;
+}
+
+.kb-low .picker__head {
+  margin-bottom: 8px;
+}
+
+.kb-low .sheet__panel {
+  max-height: calc(var(--vv-h) - 16px);
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.kb-low .sheet__panel--lg {
+  height: calc(var(--vv-h) - 16px);
+}
+
+@media (max-width: 743px) {
+  .kb .nav {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

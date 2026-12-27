@@ -1,15 +1,15 @@
-// Service worker minimale: la cache serve SOLO da rete di scorta offline.
+// Service worker: l'app parte dalla copia sul dispositivo, senza aspettare la rete.
 //
-// Strategia: network-first su tutto ciò che è di origine locale.
-// Cache-first sarebbe più veloce ma dopo un aggiornamento servirebbe un
-// index.html nuovo insieme a moduli JS vecchi: la pagina si rompe perché
-// il codice cerca elementi che non esistono più. Meglio qualche ms in più.
+// Il rischio di servire dalla cache è mescolare un index.html nuovo con moduli
+// vecchi. Per evitarlo i file si sostituiscono solo tutti insieme: dopo ogni
+// avvio si riscarica l'intero elenco in sottofondo e, se non manca nulla, si
+// scambia la copia. Una versione nuova si vede quindi dall'avvio successivo,
+// anche se ci si dimentica di aumentare VERSION.
 //
 // I dati Firestore hanno già la loro persistenza offline nell'SDK. L'SDK stesso e
-// la libreria dei grafici arrivano però da CDN: senza una copia locale l'app
-// installata non si avvierebbe affatto senza rete. I loro indirizzi contengono
-// la versione, quindi non cambiano mai e si possono servire dalla cache.
-const VERSION = 'v17';
+// la libreria dei grafici arrivano però da CDN: i loro indirizzi contengono la
+// versione, quindi non cambiano mai e si possono tenere per sempre.
+const VERSION = 'v18';
 const SHELL = `simple-diet-shell-${VERSION}`;
 
 // La cartella in cui vive il service worker: '/' su Firebase Hosting,
@@ -35,6 +35,7 @@ const SHELL_FILES = [
   './js/encourage.js',
   './js/milestones.js',
   './js/install.js',
+  './js/keyboard.js',
   './js/goalsui.js',
   './js/diets.js',
   './js/planimport.js',
@@ -70,7 +71,7 @@ const CDN_FILES = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     Promise.all([
-      caches.open(SHELL).then((cache) => cache.addAll(SHELL_FILES)),
+      caches.open(SHELL).then((cache) => cache.addAll(SHELL_FILES.map((f) => new Request(f, { cache: 'reload' })))),
       // Se una CDN non risponde l'app si installa lo stesso: ci si riprova
       // alla prima richiesta (vedi fetch).
       caches.open(CDN).then((cache) => Promise.allSettled(CDN_FILES.map((f) => cache.add(f))))
@@ -96,6 +97,41 @@ async function fromCdn(href) {
   return res;
 }
 
+// In sviluppo si vuole sempre il file appena salvato.
+const DEV = ['localhost', '127.0.0.1'].includes(self.location.hostname);
+
+let refreshing = null;
+
+/** Riscarica tutti i file e scambia la copia solo se sono arrivati tutti. */
+function refreshShell() {
+  refreshing ??= (async () => {
+    await new Promise((resolve) => setTimeout(resolve, 4000)); // prima l'app, poi noi
+    const files = await Promise.all(
+      SHELL_FILES.map(async (f) => {
+        const res = await fetch(f, { cache: 'no-cache' });
+        if (!res.ok) throw new Error(f);
+        return [f, res];
+      })
+    );
+    const cache = await caches.open(SHELL);
+    await Promise.all(files.map(([f, res]) => cache.put(f, res)));
+  })()
+    .catch(() => {}) // senza rete resta la copia che c'è
+    .finally(() => (refreshing = null));
+  return refreshing;
+}
+
+async function fromShell(request) {
+  const cache = await caches.open(SHELL);
+  const cached = await cache.match(request.mode === 'navigate' ? SHELL_INDEX : request, { ignoreSearch: true });
+  if (cached && !DEV) return cached;
+  try {
+    return await fetch(request);
+  } catch {
+    return cached || Response.error();
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -109,22 +145,6 @@ self.addEventListener('fetch', (event) => {
   // e così le pagine di accesso che Firebase Hosting serve sotto /__/.
   if (url.origin !== self.location.origin || url.pathname.startsWith('/__/')) return;
 
-  event.respondWith(
-    fetch(request)
-      .then((res) => {
-        // Copia in cache solo le risposte valide, per l'uso offline.
-        if (res.ok && res.type === 'basic') {
-          const copy = res.clone();
-          caches.open(SHELL).then((c) => c.put(request, copy));
-        }
-        return res;
-      })
-      .catch(async () => {
-        const cached = await caches.match(request, { ignoreSearch: true });
-        if (cached) return cached;
-        // Offline su una navigazione: serve comunque la shell.
-        if (request.mode === 'navigate') return caches.match(SHELL_INDEX);
-        return Response.error();
-      })
-  );
+  event.respondWith(fromShell(request));
+  if (request.mode === 'navigate' && !DEV) event.waitUntil(refreshShell());
 });

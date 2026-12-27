@@ -142,7 +142,7 @@ function portionSheet({ food, slot, entryId = null, grams = null, onSaved = null
           text: `"${food.name}" verrà rimosso dal diario del giorno.`
         });
         if (!ok) return;
-        await deleteEntry(entryId, state.selectedDate);
+        await deleteEntry(entryId);
         toast('Eliminato', 'ok');
         render();
       });

@@ -1,6 +1,6 @@
 // Pezzi condivisi fra Riepilogo e Obiettivi: percorso del peso e settimana.
 import { state, saveGoals, listMeasures } from './store.js';
-import { openSheet, confirmSheet } from './ui.js';
+import { openSheet, confirmSheet, isTouch } from './ui.js';
 import { icon } from './icons.js';
 import { weightSteps, weightGoalError } from './progress.js';
 import { esc, fmt, num, round, fromISODate, toISODate, toast } from './utils.js';
@@ -122,7 +122,7 @@ export async function openWeightGoal() {
       };
       paint();
       panel.addEventListener('input', paint);
-      if (!old) $('#g-target').focus({ preventScroll: true });
+      if (!old && !isTouch()) $('#g-target').focus({ preventScroll: true });
 
       $('#g-save').addEventListener('click', () => {
         const { start: s, target } = read();

@@ -78,6 +78,23 @@ barra degli strumenti del browser si comprime allo scroll.
 | 744–1099 px (iPad verticale) | colonna di 96 px, icona e nome |
 | da 1100 px (iPad orizzontale) | colonna di 224 px |
 
+Su iPad la tastiera a schermo passa **sopra** la pagina senza ridurla:
+[keyboard.js](public/js/keyboard.js) accorcia app e finestre all'area visibile e riporta in
+vista il campo in uso.
+
+## Velocità e dati
+
+- **Dati**: [store.js](public/js/store.js) tiene in memoria una copia di diario (35 giorni),
+  misure, ricette e profilo, aggiornata da ascoltatori Firestore. Le sezioni si disegnano
+  subito da lì; le novità dal server arrivano dopo e ridisegnano la pagina, mai mentre si
+  scrive o con una finestra aperta. I salvataggi non attendono il server.
+- **Accesso**: su Safari l'SDK carica un riquadro di Google prima di ripristinare la
+  sessione. Chi ha già effettuato l'accesso parte senza (vedi
+  [firebase-init.js](public/js/firebase-init.js)).
+- **File**: il [service worker](public/sw.js) parte dalla copia sul dispositivo e la aggiorna
+  in sottofondo. Dopo un rilascio la versione nuova si vede dal **secondo** avvio. Un file JS
+  nuovo va aggiunto all'elenco in `sw.js` e ai `modulepreload` di `index.html`.
+
 ## Ricerca alimenti
 
 Tre sorgenti, interrogate insieme:

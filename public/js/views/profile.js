@@ -1,4 +1,4 @@
-import { state, saveProfile, saveTargets, refreshState, latestMeasure } from '../store.js';
+import { state, saveProfile, saveTargets, refreshState, reloadAll, latestMeasure } from '../store.js';
 import { ACTIVITY_LEVELS, GOALS } from '../config.js';
 import { statHTML, confirmSheet, signed } from '../ui.js';
 import { icon } from '../icons.js';
@@ -195,7 +195,7 @@ export async function renderProfile(view) {
   });
 
   view.querySelector('#reload-btn').addEventListener('click', async () => {
-    await refreshState();
+    await reloadAll();
     render();
     toast('Dati ricaricati', 'ok');
   });

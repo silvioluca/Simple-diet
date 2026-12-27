@@ -1,6 +1,6 @@
 import { watchAuth, login } from './auth.js';
-import { state, setUser, refreshState, clearCaches } from './store.js';
-import { registerRoute, startRouter, render } from './router.js';
+import { state, setUser, refreshState, preloadRest, onDataChange } from './store.js';
+import { registerRoute, startRouter, render, refreshFor } from './router.js';
 import { renderDashboard } from './views/dashboard.js';
 import { renderMeals } from './views/meals.js';
 import { renderDiet } from './views/diet.js';
@@ -9,6 +9,7 @@ import { renderProfile } from './views/profile.js';
 import { renderRecipes } from './views/recipes.js';
 import { renderGoals } from './views/goals.js';
 import { initInstall } from './install.js';
+import { initKeyboard } from './keyboard.js';
 import { icon } from './icons.js';
 import { $, $$, toISODate, fromISODate, addDays, formatDateLong, toast } from './utils.js';
 
@@ -21,39 +22,46 @@ $$('[data-icon]').forEach((el) => {
 // ---------- Rotte ----------
 
 registerRoute('dashboard', {
+  live: ['user', 'entries', 'measures'],
   title: 'Riepilogo',
   usesDate: true,
   render: renderDashboard
 });
 registerRoute('pasti', {
+  live: ['user', 'entries'],
   title: 'Pasti',
   usesDate: true,
   render: renderMeals
 });
 registerRoute('ricette', {
+  live: ['recipes'],
   title: 'Ricette',
   subtitle: 'Idee pronte e ricette tue',
   usesDate: false,
   render: renderRecipes
 });
 registerRoute('dieta', {
+  live: ['user'],
   title: 'Dieta',
   subtitle: 'Diete mensili e piano settimanale',
   usesDate: false,
   render: renderDiet
 });
 registerRoute('misure', {
+  live: ['user', 'measures'],
   title: 'Misure corporee',
   usesDate: true,
   render: renderMeasures
 });
 registerRoute('obiettivi', {
+  live: ['user', 'entries', 'measures'],
   title: 'Obiettivi',
   subtitle: 'Il tuo percorso e i traguardi raggiunti',
   usesDate: false,
   render: renderGoals
 });
 registerRoute('profilo', {
+  live: ['user'],
   title: 'Profilo',
   subtitle: 'Dati personali, fabbisogno e account',
   usesDate: false,
@@ -127,12 +135,11 @@ function initDateNav() {
 
 // ---------- Ritorno in primo piano ----------
 
-// Installata sull'iPad l'app resta aperta per giorni: al ritorno si rileggono i
-// dati e, se è cambiata la data mentre si guardava "oggi", si passa al nuovo oggi.
+// Installata sull'iPad l'app resta aperta per giorni: i dati si riallineano da
+// soli e, se è cambiata la data mentre si guardava "oggi", si passa al nuovo oggi.
 let lastToday = toISODate();
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !booted) return;
-  clearCaches();
   const today = toISODate();
   if (today === lastToday) return;
   const wasToday = state.selectedDate === lastToday;
@@ -201,7 +208,9 @@ watchAuth(async (user, reason) => {
   if (!booted) {
     booted = true;
     initDateNav();
+    onDataChange(refreshFor);
     await startRouter();
+    setTimeout(preloadRest, 800);
   } else {
     await render();
   }
@@ -219,6 +228,8 @@ $('#login-btn').addEventListener('click', async () => {
 });
 
 // ---------- Tastiera ----------
+
+initKeyboard();
 
 const CAMPI = 'input, textarea, select';
 

@@ -1,9 +1,10 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.2.0/firebase-app.js';
 import {
-  getAuth,
+  initializeAuth,
   GoogleAuthProvider,
   browserLocalPersistence,
-  setPersistence
+  indexedDBLocalPersistence,
+  browserPopupRedirectResolver
 } from 'https://www.gstatic.com/firebasejs/11.2.0/firebase-auth.js';
 import {
   initializeFirestore,
@@ -14,9 +15,23 @@ import { firebaseConfig } from './config.js';
 
 export const app = initializeApp(firebaseConfig);
 
-export const auth = getAuth(app);
+// Su Safari (quindi su iPad) l'SDK, quando conosce il "resolver" di popup e
+// redirect, carica un riquadro nascosto da Google PRIMA di ripristinare la
+// sessione: secondi di attesa a ogni avvio, per qualcosa che serve solo ad
+// accedere. Chi ha già una sessione salvata parte quindi senza.
+export const hasSession = (() => {
+  try {
+    return Boolean(localStorage.getItem(`firebase:authUser:${firebaseConfig.apiKey}:[DEFAULT]`));
+  } catch {
+    return false;
+  }
+})();
+
 // La sessione sopravvive alla chiusura della PWA sull'iPad.
-setPersistence(auth, browserLocalPersistence).catch(() => {});
+export const auth = initializeAuth(app, {
+  persistence: [browserLocalPersistence, indexedDBLocalPersistence],
+  popupRedirectResolver: hasSession ? undefined : browserPopupRedirectResolver
+});
 
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });

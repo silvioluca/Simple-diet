@@ -145,6 +145,6 @@ export async function renderGoals(view, alive = () => true) {
   }
 
   // Chi è qui li sta vedendo: il riepilogo non deve annunciarli di nuovo.
-  const unseen = done.filter((m) => !m.seen).map((m) => m.id);
+  const unseen = done.filter((m) => !m.seen);
   if (unseen.length) markSeen(unseen).catch(() => {});
 }

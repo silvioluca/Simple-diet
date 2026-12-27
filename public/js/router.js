@@ -1,10 +1,12 @@
 import { destroyAllCharts } from './charts.js';
-import { closeSheet } from './ui.js';
+import { closeSheet, isSheetOpen } from './ui.js';
 import { $, $$, esc } from './utils.js';
 
 const routes = new Map();
 let current = null;
 let running = 0;
+let edited = false; // nella pagina c'è qualcosa di scritto e non salvato
+let stale = 0; // timer di un aggiornamento rimandato
 
 export function registerRoute(name, def) {
   routes.set(name, def);
@@ -30,6 +32,8 @@ export async function render() {
   if (!def) return;
 
   const token = ++running;
+  edited = false;
+  clearTimeout(stale);
   // Ridisegnando la stessa sezione (un pasto aggiunto, un altro giorno) il
   // contenuto resta visibile finché i dati nuovi non sono pronti, e la pagina
   // non torna in cima.
@@ -70,7 +74,26 @@ export async function render() {
   }
 }
 
+/**
+ * Dati nuovi arrivati dal server: si ridisegna la sezione che li usa, ma mai
+ * sotto le mani di chi sta scrivendo o ha una finestra aperta.
+ */
+export function refreshFor(source) {
+  if (!routes.get(current)?.live?.includes(source)) return;
+  clearTimeout(stale);
+  const attempt = () => {
+    if (edited) return; // i dati sono già in memoria: si vedranno al prossimo disegno
+    if (isSheetOpen() || $('#view').contains(document.activeElement?.closest('input, select, textarea'))) {
+      stale = setTimeout(attempt, 1500);
+      return;
+    }
+    render();
+  };
+  stale = setTimeout(attempt, 60);
+}
+
 export function startRouter() {
+  $('#view').addEventListener('input', () => (edited = true));
   window.addEventListener('hashchange', render);
   if (!location.hash) location.hash = '#/dashboard';
   return render();

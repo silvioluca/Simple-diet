@@ -5,7 +5,7 @@ import {
   getRedirectResult,
   signOut
 } from 'https://www.gstatic.com/firebasejs/11.2.0/firebase-auth.js';
-import { auth, googleProvider } from './firebase-init.js';
+import { auth, googleProvider, hasSession } from './firebase-init.js';
 import { ALLOWED_EMAILS } from './config.js';
 
 export function isAllowed(user) {
@@ -45,9 +45,18 @@ export function logout() {
  * reason: 'ok' | 'signed-out' | 'not-allowed'
  */
 export function watchAuth(handler) {
-  getRedirectResult(auth).catch(() => {});
+  if (!hasSession) getRedirectResult(auth).catch(() => {});
   return onAuthStateChanged(auth, async (user) => {
-    if (!user) return handler(null, 'signed-out');
+    if (!user) {
+      // Uscita o sessione scaduta: per accedere di nuovo serve il resolver, che
+      // si imposta solo all'avvio (vedi firebase-init.js).
+      if (hasSession && !sessionStorage.getItem('sd:riavvio')) {
+        sessionStorage.setItem('sd:riavvio', '1');
+        return location.reload();
+      }
+      return handler(null, 'signed-out');
+    }
+    sessionStorage.removeItem('sd:riavvio');
     if (!isAllowed(user)) {
       await signOut(auth);
       return handler(null, 'not-allowed');

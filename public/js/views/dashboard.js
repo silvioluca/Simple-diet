@@ -315,7 +315,7 @@ export async function renderDashboard(view, alive = () => true) {
   view.querySelector('#dash-add').addEventListener('click', () => openFoodPicker(slotForNow()));
   view.querySelector('#goal-btn')?.addEventListener('click', openWeightGoal);
   view.querySelector('#seen-btn')?.addEventListener('click', () => {
-    markSeen(unseen.map((m) => m.id)).catch(() => {});
+    markSeen(unseen).catch(() => {});
     render();
   });
 
