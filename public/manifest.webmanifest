@@ -1,13 +1,14 @@
 {
   "name": "Simple Diet",
   "short_name": "Simple Diet",
-  "description": "Diario giornaliero di calorie, macronutrienti e misure corporee.",
+  "id": "./",
+  "description": "Diario giornaliero di pasti, misure e obiettivi.",
   "start_url": "./#/dashboard",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0f1115",
-  "theme_color": "#0f1115",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "lang": "it",
   "dir": "ltr",
   "categories": ["health", "fitness", "lifestyle"],
@@ -19,6 +20,7 @@
   ],
   "shortcuts": [
     { "name": "Aggiungi pasto", "url": "./#/pasti" },
-    { "name": "Misure", "url": "./#/misure" }
+    { "name": "Misure", "url": "./#/misure" },
+    { "name": "Obiettivi", "url": "./#/obiettivi" }
   ]
 }

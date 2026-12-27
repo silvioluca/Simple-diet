@@ -1,5 +1,5 @@
 import { watchAuth, login } from './auth.js';
-import { state, setUser, refreshState } from './store.js';
+import { state, setUser, refreshState, clearCaches } from './store.js';
 import { registerRoute, startRouter, render } from './router.js';
 import { renderDashboard } from './views/dashboard.js';
 import { renderMeals } from './views/meals.js';
@@ -7,12 +7,21 @@ import { renderDiet } from './views/diet.js';
 import { renderMeasures } from './views/measures.js';
 import { renderProfile } from './views/profile.js';
 import { renderRecipes } from './views/recipes.js';
-import { $, toISODate, addDays, formatDateLong, toast } from './utils.js';
+import { renderGoals } from './views/goals.js';
+import { initInstall } from './install.js';
+import { icon } from './icons.js';
+import { $, $$, toISODate, fromISODate, addDays, formatDateLong, toast } from './utils.js';
+
+// ---------- Icone della struttura ----------
+
+$$('[data-icon]').forEach((el) => {
+  el.innerHTML = icon(el.dataset.icon, 22);
+});
 
 // ---------- Rotte ----------
 
 registerRoute('dashboard', {
-  title: 'Dashboard',
+  title: 'Riepilogo',
   usesDate: true,
   render: renderDashboard
 });
@@ -23,13 +32,13 @@ registerRoute('pasti', {
 });
 registerRoute('ricette', {
   title: 'Ricette',
-  subtitle: 'Combinazioni di ingredienti riutilizzabili',
+  subtitle: 'Idee pronte e ricette tue',
   usesDate: false,
   render: renderRecipes
 });
 registerRoute('dieta', {
   title: 'Dieta',
-  subtitle: 'Fabbisogno, obiettivi e piano settimanale',
+  subtitle: 'Diete mensili e piano settimanale',
   usesDate: false,
   render: renderDiet
 });
@@ -38,9 +47,15 @@ registerRoute('misure', {
   usesDate: true,
   render: renderMeasures
 });
+registerRoute('obiettivi', {
+  title: 'Obiettivi',
+  subtitle: 'Il tuo percorso e i traguardi raggiunti',
+  usesDate: false,
+  render: renderGoals
+});
 registerRoute('profilo', {
   title: 'Profilo',
-  subtitle: 'Dati personali e account',
+  subtitle: 'Dati personali, fabbisogno e account',
   usesDate: false,
   render: renderProfile
 });
@@ -53,7 +68,13 @@ function setDate(iso) {
   state.selectedDate = iso;
   dateInput.value = iso;
   localStorage.setItem('sd:date', iso);
+  syncToday();
   render();
+}
+
+/** "Oggi" serve solo quando si sta guardando un altro giorno. */
+function syncToday() {
+  $('#today-btn').disabled = state.selectedDate === toISODate();
 }
 
 function initDateNav() {
@@ -62,6 +83,7 @@ function initDateNav() {
   state.selectedDate = stored && stored >= toISODate() ? stored : toISODate();
   dateInput.value = state.selectedDate;
   dateInput.max = addDays(toISODate(), 1);
+  syncToday();
 
   dateInput.addEventListener('change', () => {
     if (dateInput.value) setDate(dateInput.value);
@@ -77,18 +99,22 @@ function initDateNav() {
   // Swipe orizzontale per cambiare giorno (comodo su iPad).
   let startX = 0;
   let startY = 0;
+  let scorre = false; // il gesto è partito su qualcosa che scorre in orizzontale
   const main = $('#view');
   main.addEventListener(
     'touchstart',
     (e) => {
       startX = e.touches[0].clientX;
       startY = e.touches[0].clientY;
+      const box = e.target.closest?.('.tablewrap, .chips--days');
+      scorre = Boolean(box && box.scrollWidth > box.clientWidth);
     },
     { passive: true }
   );
   main.addEventListener(
     'touchend',
     (e) => {
+      if (scorre) return;
       const dx = e.changedTouches[0].clientX - startX;
       const dy = e.changedTouches[0].clientY - startY;
       if (Math.abs(dx) > 90 && Math.abs(dy) < 50 && !$('#datenav').hidden) {
@@ -99,11 +125,35 @@ function initDateNav() {
   );
 }
 
+// ---------- Ritorno in primo piano ----------
+
+// Installata sull'iPad l'app resta aperta per giorni: al ritorno si rileggono i
+// dati e, se è cambiata la data mentre si guardava "oggi", si passa al nuovo oggi.
+let lastToday = toISODate();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !booted) return;
+  clearCaches();
+  const today = toISODate();
+  if (today === lastToday) return;
+  const wasToday = state.selectedDate === lastToday;
+  lastToday = today;
+  dateInput.max = addDays(today, 1);
+  if (wasToday) setDate(today);
+  else syncToday();
+});
+
 // ---------- Sottotitolo con la data corrente ----------
 
 function syncSubtitle() {
   const sub = $('#view-sub');
-  if (!$('#datenav').hidden) sub.textContent = formatDateLong(state.selectedDate);
+  if ($('#datenav').hidden) return;
+  const long = formatDateLong(state.selectedDate);
+  const full = fromISODate(state.selectedDate).toLocaleDateString('it-IT', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long'
+  });
+  sub.textContent = long === full ? full : `${long}, ${full}`;
 }
 new MutationObserver(syncSubtitle).observe($('#view'), { childList: true });
 
@@ -133,9 +183,14 @@ watchAuth(async (user, reason) => {
   app.hidden = false;
   // Nel pulsante Profilo mostro solo il nome proprio: la topbar è stretta.
   $('#profile-name').textContent = (user.displayName || 'Profilo').split(' ')[0];
-  const img = $('#avatar-img');
-  if (user.photoURL) img.src = user.photoURL;
-  else img.replaceWith(Object.assign(document.createElement('span'), { textContent: '👤' }));
+  // L'icona resta finché la foto non è caricata: senza rete non compare un'immagine rotta.
+  const avatar = $('#avatar');
+  avatar.innerHTML = icon('user', 18);
+  if (user.photoURL) {
+    const img = Object.assign(new Image(), { alt: '' });
+    img.onload = () => avatar.replaceChildren(img);
+    img.src = user.photoURL;
+  }
 
   try {
     await refreshState();
@@ -201,7 +256,7 @@ document.addEventListener(
 // ---------- Immagini non raggiungibili ----------
 
 // Una foto che non carica lascerebbe il glifo di immagine spezzata sopra la
-// copertina generata. La si toglie e resta il gradiente con l'emoji.
+// copertina generata. La si toglie e resta l'icona del piatto.
 // L'evento `error` non fa bubbling: serve la fase di cattura.
 document.addEventListener(
   'error',
@@ -212,7 +267,9 @@ document.addEventListener(
   true
 );
 
-// ---------- Service worker ----------
+// ---------- Installazione e service worker ----------
+
+initInstall();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

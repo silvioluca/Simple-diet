@@ -1,6 +1,9 @@
 import { state, saveMeasure, deleteMeasure, getMeasure, listMeasures } from '../store.js';
 import { MEASURE_FIELDS } from '../config.js';
-import { statHTML, confirmSheet } from '../ui.js';
+import { statHTML, confirmSheet, signed, deltaClass } from '../ui.js';
+import { icon } from '../icons.js';
+import { weightPath } from '../progress.js';
+import { celebrateNew } from '../milestones.js';
 import { trendChart } from '../charts.js';
 import { esc, fmt, num, round, toast, formatDateLong, addDays } from '../utils.js';
 import { render } from '../router.js';
@@ -16,7 +19,7 @@ function fieldsHTML(current) {
                value="${current?.[f.id] != null ? num(current[f.id]) : ''}" placeholder="—" />
       </label>`
   ).join('')}
-  <label class="field" style="grid-column:1/-1">
+  <label class="field field--full">
     <span>Nota</span>
     <input id="ms-note" type="text" value="${esc(current?.note || '')}" placeholder="Es. mattina a digiuno" />
   </label></div>`;
@@ -62,7 +65,7 @@ function historyTableHTML(measures) {
             <tr>
               <td>${esc(formatDateLong(m.date))}</td>
               ${cols.map((c) => `<td>${m[c.id] != null && num(m[c.id]) > 0 ? fmt(m[c.id], 1) : '—'}</td>`).join('')}
-              <td><button class="iconbtn" type="button" data-del="${esc(m.date)}" aria-label="Elimina">🗑</button></td>
+              <td><button class="iconbtn" type="button" data-del="${esc(m.date)}" aria-label="Elimina la misura del ${esc(formatDateLong(m.date).toLowerCase())}">${icon('trash-2', 18)}</button></td>
             </tr>`
             )
             .join('')}
@@ -71,9 +74,10 @@ function historyTableHTML(measures) {
     </div>`;
 }
 
-export async function renderMeasures(view) {
+export async function renderMeasures(view, alive = () => true) {
   const date = state.selectedDate;
   const [current, measures] = await Promise.all([getMeasure(date), listMeasures(200)]);
+  if (!alive()) return;
 
   const latest = measures.find((m) => num(m.weight) > 0);
   const d7 = delta(measures, 'weight', 7);
@@ -87,38 +91,33 @@ export async function renderMeasures(view) {
   const available = MEASURE_FIELDS.filter((f) => measures.some((m) => num(m[f.id]) > 0));
   if (!available.some((f) => f.id === openMetric)) openMetric = available[0]?.id || 'weight';
 
-  const deltaClass = (d) => (d == null || d === 0 ? '' : d > 0 ? 'stat__hint--up' : 'stat__hint--down');
   const deltaText = (d, label) =>
-    d == null ? `Serve una seconda misura` : `${d > 0 ? '+' : ''}${fmt(d, 1)} kg in ${label}`;
+    d == null ? 'Serve una seconda pesata' : `Da ${label} fa`;
 
   view.innerHTML = `
-    <div class="grid grid--stats">
+    <div class="stats">
       ${statHTML({
         label: 'Peso attuale',
-        tone: 'protein',
         value: latest ? fmt(latest.weight, 1) : '—',
         unit: latest ? 'kg' : '',
         hint: latest ? formatDateLong(latest.date) : 'Nessuna pesata'
       })}
       ${statHTML({
         label: 'Ultimi 7 giorni',
-        tone: 'carbs',
-        value: d7 != null ? `${d7 > 0 ? '+' : ''}${fmt(d7, 1)}` : '—',
+        value: d7 != null ? signed(d7, 1) : '—',
         unit: d7 != null ? 'kg' : '',
         hint: deltaText(d7, '7 giorni'),
-        hintClass: deltaClass(d7)
+        hintClass: deltaClass(d7, state)
       })}
       ${statHTML({
         label: 'Ultimi 30 giorni',
-        tone: 'fat',
-        value: d30 != null ? `${d30 > 0 ? '+' : ''}${fmt(d30, 1)}` : '—',
+        value: d30 != null ? signed(d30, 1) : '—',
         unit: d30 != null ? 'kg' : '',
         hint: deltaText(d30, '30 giorni'),
-        hintClass: deltaClass(d30)
+        hintClass: deltaClass(d30, state)
       })}
       ${statHTML({
         label: 'BMI',
-        tone: 'grape',
         value: bmiValue != null ? fmt(bmiValue, 1) : '—',
         hint: waistHip != null ? `Vita/fianchi ${fmt(waistHip, 2)}` : bmiLabel(bmiValue)
       })}
@@ -147,7 +146,7 @@ export async function renderMeasures(view) {
                  )
                  .join('')}
              </div>
-             <div class="chartbox"><canvas id="ch-measure"></canvas></div>`
+             <div class="chartbox chartbox--lg"><canvas id="ch-measure" role="img" aria-label="Andamento della misura scelta. I valori sono nella tabella Storico."></canvas></div>`
           : '<p class="empty">Registra almeno due misure per vedere il grafico.</p>'
       }
     </section>
@@ -165,7 +164,8 @@ export async function renderMeasures(view) {
       .reverse()
       .map((m) => ({ x: m.date, y: num(m[openMetric]) }));
     if (points.length < 2) return;
-    trendChart('ch-measure', points, { label: field.label, unit: field.unit });
+    const path = openMetric === 'weight' ? weightPath(state.goals.weight, measures) : null;
+    trendChart('ch-measure', points, { label: field.label, unit: field.unit, steps: path?.steps });
   };
   drawMetric();
 
@@ -192,7 +192,8 @@ export async function renderMeasures(view) {
     }
     await saveMeasure(date, values);
     toast('Misure salvate', 'ok');
-    render();
+    await render();
+    celebrateNew();
   });
 
   view.querySelector('#ms-del')?.addEventListener('click', async () => {

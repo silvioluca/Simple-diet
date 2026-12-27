@@ -4,8 +4,7 @@ import {
   addEntry,
   updateEntry,
   deleteEntry,
-  rememberFood,
-  listRecentFoods
+  rememberFood
 } from '../store.js';
 import { getFoodByBarcode } from '../off.js';
 import {
@@ -16,7 +15,9 @@ import {
   invalidateLocalIndex
 } from '../foodsearch.js';
 import { MEAL_SLOTS, slotForNow } from '../config.js';
-import { openSheet, confirmSheet, macroBarsHTML, PLUS_SVG } from '../ui.js';
+import { openSheet, confirmSheet, macroBarsHTML, scaleHTML, stepperHTML } from '../ui.js';
+import { icon } from '../icons.js';
+import { celebrateNew } from '../milestones.js';
 import {
   esc,
   fmt,
@@ -40,6 +41,7 @@ function portionSheet({ food, slot, entryId = null, grams = null, onSaved = null
   const start = num(grams, food.servingG || 100);
   const quick = [30, 50, 100, 150, 200, 250];
   if (food.servingG && !quick.includes(food.servingG)) quick.unshift(food.servingG);
+  const pasto = MEAL_SLOTS.find((s) => s.id === slot);
 
   openSheet({
     size: 'md',
@@ -48,25 +50,22 @@ function portionSheet({ food, slot, entryId = null, grams = null, onSaved = null
         <div class="porzione__who">
           <h2>${esc(food.name)}</h2>
           <p>${esc([food.brand, food.quantity].filter(Boolean).join(' · ') || 'Valori per 100 g')}</p>
-          <p class="porzione__slot">${MEAL_SLOTS.find((s) => s.id === slot)?.icon || ''} ${esc(
-            MEAL_SLOTS.find((s) => s.id === slot)?.label || ''
-          )}</p>
+          ${pasto ? `<p class="porzione__slot">${icon(pasto.icon, 16)}${esc(pasto.label)}</p>` : ''}
         </div>
         <div class="porzione__valori" id="p-preview"></div>
       </header>
 
-      <label class="field">
-        <span>Quantità in grammi</span>
-        <input type="number" id="p-grams" inputmode="decimal" min="1" step="1" value="${start}" />
-      </label>
+      ${stepperHTML({ id: 'p-grams', value: start, step: 10, min: 0, unit: 'g', label: 'Quantità in grammi' })}
 
       <div class="chips" id="p-quick">
         ${quick.map((g) => `<button class="chip" type="button" data-g="${g}">${g} g</button>`).join('')}
       </div>
 
       <button class="btn" id="p-save" type="button">${entryId ? 'Salva modifiche' : 'Aggiungi al diario'}</button>
-      ${entryId ? '<button class="btn btn--danger" id="p-del" type="button">Elimina</button>' : ''}
-      <button class="btn btn--ghost" data-close type="button">Annulla</button>`,
+      <div class="btnrow">
+        ${entryId ? `<button class="btn btn--ghost btn--dangertxt" id="p-del" type="button">${icon('trash-2', 18)}Elimina</button>` : ''}
+        <button class="btn btn--ghost" data-close type="button">Annulla</button>
+      </div>`,
 
     onMount: (panel, close) => {
       const gramsInput = panel.querySelector('#p-grams');
@@ -130,6 +129,7 @@ function portionSheet({ food, slot, entryId = null, grams = null, onSaved = null
           // `render()` chiude le modali aperte, quindi l'ordine conta.
           await render();
           onSaved?.();
+          celebrateNew();
         } catch (err) {
           toast(`Salvataggio fallito: ${err.message}`, 'error');
         }
@@ -142,7 +142,7 @@ function portionSheet({ food, slot, entryId = null, grams = null, onSaved = null
           text: `"${food.name}" verrà rimosso dal diario del giorno.`
         });
         if (!ok) return;
-        await deleteEntry(entryId);
+        await deleteEntry(entryId, state.selectedDate);
         toast('Eliminato', 'ok');
         render();
       });
@@ -154,23 +154,22 @@ function portionSheet({ food, slot, entryId = null, grams = null, onSaved = null
 // Scheda ricerca alimento
 // ---------------------------------------------------------------------------
 
-const SOURCE_ICON = { base: '🥬', recipe: '📖', manual: '✏️', off: '🏷️', plan: '📅' };
+const SOURCE_ICON = { base: 'leaf', recipe: 'book-open', manual: 'pencil', off: 'tag', plan: 'calendar-check' };
 
 function suggestionHTML(food, index, src) {
   const meta =
     [food.brand, food.quantity].filter(Boolean).join(' · ') ||
     (food.source === 'manual' ? 'Inserito a mano' : 'Open Food Facts');
-  const icon = SOURCE_ICON[food.source] || '🍽️';
   return `
     <button class="sugg" type="button" data-idx="${index}" data-src="${src}">
       ${
         food.image
           ? `<img class="sugg__img" src="${esc(food.image)}" alt="" loading="lazy" />`
-          : `<span class="sugg__img sugg__img--none">${icon}</span>`
+          : `<span class="sugg__img sugg__img--none">${icon(SOURCE_ICON[food.source] || 'utensils', 18)}</span>`
       }
       <span class="sugg__name">${esc(food.name)}</span>
       <span class="sugg__meta">${esc(meta)}</span>
-      <span class="sugg__kcal">${fmt(food.per100.kcal)}<small>kcal/100g</small></span>
+      <span class="sugg__kcal">${fmt(food.per100.kcal)}<small>kcal/100 g</small></span>
     </button>`;
 }
 
@@ -212,15 +211,20 @@ export function openFoodPicker(slot, { onPick } = {}) {
         <header class="picker__head">
           <div>
             <h2>Aggiungi alimento</h2>
-            <p class="picker__sub">${esc(formatDateLong(state.selectedDate))}</p>
+            <p class="picker__sub">${esc(
+              [MEAL_SLOTS.find((s) => s.id === slot)?.label, formatDateLong(state.selectedDate)]
+                .filter(Boolean)
+                .join(', ')
+            )}</p>
           </div>
-          <button class="iconbtn" data-close type="button" aria-label="Chiudi">✕</button>
+          <button class="iconbtn" data-close type="button" aria-label="Chiudi">${icon('x')}</button>
         </header>
 
         <div data-mode="browse">
           <div class="search">
-            <input id="q" type="search" placeholder="Scrivi qui il tuo alimento" autocomplete="off"
-                   enterkeyhint="search" />
+            ${icon('search')}
+            <input id="q" type="search" placeholder="Cerca un alimento" aria-label="Cerca un alimento"
+                   autocomplete="off" enterkeyhint="search" />
             <span class="search__spin" id="spin" hidden></span>
           </div>
           <p class="picker__label picker__label--dieta" id="plan-label" hidden>Cosa prevede la dieta</p>
@@ -235,7 +239,7 @@ export function openFoodPicker(slot, { onPick } = {}) {
           <label class="field"><span>Codice a barre EAN</span>
             <input id="bc" type="text" inputmode="numeric" placeholder="8001234567890" enterkeyhint="go" /></label>
           <button class="btn" id="bc-go" type="button">Cerca prodotto</button>
-          <p class="stat__hint" style="margin-top:12px">Digita il codice sotto le barre: Safari su iPad non espone la scansione dalla fotocamera.</p>
+          <p class="stat__hint formnote">Digita il codice sotto le barre: Safari su iPad non espone la scansione dalla fotocamera.</p>
         </div>
 
         <div data-mode="manual" hidden>
@@ -249,14 +253,13 @@ export function openFoodPicker(slot, { onPick } = {}) {
           <button class="btn" id="m-next" type="button">Continua</button>
         </div>
 
-        <div class="picker__fine">
-          <button class="btn btn--fine" type="button" data-close>✓ Fine</button>
-        </div>
-
         <footer class="picker__foot">
-          <button class="chip" type="button" data-mode-btn="browse" aria-pressed="true">🔍 Cerca</button>
-          <button class="chip" type="button" data-mode-btn="barcode" aria-pressed="false">📷 Barcode</button>
-          <button class="chip" type="button" data-mode-btn="manual" aria-pressed="false">✏️ Manuale</button>
+          <div class="seg">
+            <button class="seg__btn" type="button" data-mode-btn="browse" aria-pressed="true">${icon('search', 18)}Cerca</button>
+            <button class="seg__btn" type="button" data-mode-btn="barcode" aria-pressed="false">${icon('barcode', 18)}Barcode</button>
+            <button class="seg__btn" type="button" data-mode-btn="manual" aria-pressed="false">${icon('pencil', 18)}A mano</button>
+          </div>
+          <button class="btn btn--fine" type="button" data-close>Fine</button>
         </footer>
       </div>`,
 
@@ -350,7 +353,7 @@ export function openFoodPicker(slot, { onPick } = {}) {
         paintLocal(
           searchLocal(term),
           'Alimenti e ricette',
-          'Nessun alimento base con questo nome. Guarda fra i prodotti confezionati o usa “Manuale”.'
+          'Nessun alimento base con questo nome. Guarda fra i prodotti confezionati o usa “A mano”.'
         );
 
         // Fase 2 — Open Food Facts. Se fallisce, i risultati locali restano.
@@ -463,7 +466,8 @@ async function importPlan(date) {
   const ok = await confirmSheet({
     title: 'Importare il piano del giorno?',
     text: `${items.length} alimenti verranno aggiunti al diario di ${formatDateLong(date).toLowerCase()}.`,
-    confirmLabel: 'Importa'
+    confirmLabel: 'Importa',
+    danger: false
   });
   if (!ok) return;
 
@@ -483,12 +487,14 @@ async function importPlan(date) {
     )
   );
   toast(`${items.length} alimenti importati dal piano`, 'ok');
-  render();
+  await render();
+  celebrateNew();
 }
 
-export async function renderMeals(view) {
+export async function renderMeals(view, alive = () => true) {
   const date = state.selectedDate;
   const entries = await listEntries(date);
+  if (!alive()) return;
   const totals = sumMacros(entries);
   const target = num(state.targets.kcal, 2000);
 
@@ -501,38 +507,41 @@ export async function renderMeals(view) {
     return `
       <section class="slot">
         <button class="slot__head" type="button" data-add="${slot.id}">
-          <span class="slot__icon" aria-hidden="true">${slot.icon}</span>
+          <span class="slot__icon">${icon(slot.icon, 22)}</span>
           <span class="slot__name">${slot.label}</span>
-          <span class="slot__sum">${items.length ? `${fmt(sum.kcal)} kcal` : ''}</span>
-          <span class="addbtn addbtn--sm" aria-hidden="true">${PLUS_SVG}</span>
+          <span class="slot__sum">${items.length ? `${fmt(sum.kcal)} kcal` : 'Aggiungi'}</span>
+          <span class="addbtn addbtn--sm">${icon('plus')}</span>
         </button>
         ${
           items.length
             ? `<ul class="slot__items">${items.map(entryHTML).join('')}</ul>`
-            : `<button class="slot__empty" type="button" data-add="${slot.id}">Niente registrato — premi per aggiungere</button>`
+            : ''
         }
       </section>`;
   }).join('');
 
   // Tutto dentro un contenitore ricreato a ogni render: il listener delegato
   // vive sul contenitore, non su #view (che invece sopravvive ai cambi di view).
-  view.innerHTML = `<div id="meals-root">
-    <h2 class="sectiontitle">Riepilogo</h2>
-    <section class="card">
-      <div class="card__head">
-        <h2>Totale ${esc(formatDateLong(date).toLowerCase())}</h2>
-        <strong class="bigkcal">${fmt(totals.kcal)}<span>/ ${fmt(target)} kcal</span></strong>
-      </div>
-      ${macroBarsHTML(totals, state.targets)}
-      <button class="btn btn--ghost btn--sm" type="button" data-import style="margin-top:18px">
-        📋 Importa piano del giorno
-      </button>
-    </section>
+  const left = Math.round(target - totals.kcal);
+  view.innerHTML = `<div id="meals-root" class="diary">
+    <aside class="diary__side">
+      <section class="card">
+        <h2>Totale del giorno</h2>
+        <p class="bignum">${fmt(totals.kcal)}<span>di ${fmt(target)} kcal</span></p>
+        ${scaleHTML({ value: totals.kcal, target, unit: 'chilocalorie', label: 'Calorie' })}
+        <p class="stat__hint">${
+          left >= 0 ? `Restano ${fmt(left)} kcal` : `${fmt(-left)} kcal oltre l’obiettivo`
+        }</p>
+        ${macroBarsHTML(totals, state.targets)}
+        <button class="btn btn--ghost" type="button" data-import>
+          ${icon('calendar-check', 18)}Importa il piano
+        </button>
+      </section>
+    </aside>
 
-    <h2 class="sectiontitle">Diario dei pasti</h2>
     <div class="slots">${slotsHTML}</div>
 
-    <button class="addbtn addbtn--fab" type="button" data-fab aria-label="Aggiungi alimento">${PLUS_SVG}</button>
+    <button class="addbtn addbtn--fab" type="button" data-fab aria-label="Aggiungi alimento">${icon('plus', 28)}</button>
   </div>`;
 
   view.querySelector('#meals-root').addEventListener('click', (e) => {

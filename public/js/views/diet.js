@@ -1,6 +1,7 @@
 import { state, saveTargets, savePlan, refreshState } from '../store.js';
 import { GOALS, MEAL_SLOTS, WEEKDAYS } from '../config.js';
-import { statHTML, openSheet, confirmSheet, PLUS_SVG } from '../ui.js';
+import { statHTML, openSheet, confirmSheet, scaleHTML, stepperHTML, signed } from '../ui.js';
+import { icon } from '../icons.js';
 import { openFoodPicker } from './meals.js';
 import { parsePlan, planSummary, templateCSV } from '../planimport.js';
 import { DIETS, findDiet, targetsFromDiet } from '../diets.js';
@@ -11,7 +12,6 @@ import {
   round,
   tdee,
   suggestTargets,
-  macroKcal,
   scaleMacros,
   sumMacros,
   isoWeekday,
@@ -44,13 +44,13 @@ function importSheet(apply) {
       <header class="picker__head">
         <div><h2>Importa piano settimanale</h2>
           <p class="picker__sub">Da file, da modello o incollando il testo</p></div>
-        <button class="iconbtn" data-close type="button" aria-label="Chiudi">✕</button>
+        <button class="iconbtn" data-close type="button" aria-label="Chiudi">${icon('x')}</button>
       </header>
 
       <div data-mode="import">
-        <div class="chips" style="margin-bottom:16px">
-          <button class="chip" type="button" id="imp-template">⬇️ Scarica modello CSV</button>
-          <label class="chip" for="imp-file">📂 Carica file CSV o JSON</label>
+        <div class="chips">
+          <button class="chip" type="button" id="imp-template">${icon('download', 18)}Scarica modello CSV</button>
+          <label class="chip" for="imp-file">${icon('folder-open', 18)}Carica file CSV o JSON</label>
           <input id="imp-file" type="file" accept=".csv,.txt,.json,text/csv,application/json" hidden />
         </div>
 
@@ -63,8 +63,8 @@ lunedi,cena,Merluzzo (c),200"></textarea>
 
         <p class="stat__hint">
           Una riga per alimento: <code>giorno, pasto, alimento, grammi</code>.
-          I valori nutrizionali sono facoltativi — se li ometti vengono cercati fra i
-          186 alimenti in archivio. Da un sito web: seleziona la tabella, copiala e incollala qui
+          I valori nutrizionali sono facoltativi: se li ometti vengono cercati fra gli
+          alimenti in archivio. Da un sito web: seleziona la tabella, copiala e incollala qui
           (il browser non può scaricare direttamente le pagine di altri siti).
         </p>
 
@@ -72,8 +72,8 @@ lunedi,cena,Merluzzo (c),200"></textarea>
       </div>
 
       <footer class="picker__foot">
-        <button class="btn btn--sm" type="button" id="imp-check" style="width:auto">Analizza</button>
-        <button class="btn btn--sm" type="button" id="imp-apply" style="width:auto" disabled>Sostituisci piano</button>
+        <button class="btn btn--ghost btn--sm" type="button" id="imp-check">Analizza</button>
+        <button class="btn btn--sm" type="button" id="imp-apply" disabled>Sostituisci piano</button>
       </footer>
     </div>`,
 
@@ -108,7 +108,7 @@ lunedi,cena,Merluzzo (c),200"></textarea>
         applyBtn.disabled = totale === 0;
 
         preview.innerHTML = `
-          <p class="picker__label">Anteprima — ${fmt(parsed.aggiunti)} alimenti su ${fmt(parsed.righe)} righe</p>
+          <p class="picker__label">Anteprima: righe riconosciute ${fmt(parsed.aggiunti)} di ${fmt(parsed.righe)}</p>
           <div class="tablewrap">
             <table><thead><tr><th>Giorno</th><th>Alimenti</th><th>Calorie</th></tr></thead>
               <tbody>${rows
@@ -122,7 +122,7 @@ lunedi,cena,Merluzzo (c),200"></textarea>
           </div>
           ${
             parsed.avvisi.length
-              ? `<p class="picker__label" style="margin-top:14px">Avvisi (${parsed.avvisi.length})</p>
+              ? `<p class="picker__label">Avvisi (${parsed.avvisi.length})</p>
                  <ul class="warnlist">${parsed.avvisi
                    .slice(0, 12)
                    .map((w) => `<li>${esc(w)}</li>`)
@@ -157,14 +157,14 @@ function dietCardHTML(diet) {
     : '';
   return `
     <button class="dietcard" type="button" data-diet="${esc(diet.id)}">
-      <span class="cover cover--diet" style="background:${diet.cover}" aria-hidden="true">
-        <span class="cover__icon">${diet.icon}</span>${foto}
+      <span class="cover cover--diet" aria-hidden="true">
+        ${icon(diet.icon, 40)}${foto}
       </span>
       <span class="dietcard__body">
         <span class="dietcard__name">${esc(diet.name)}</span>
         <span class="dietcard__claim">${esc(diet.claim)}</span>
         <span class="dietcard__macro">
-          <b>${fmt(diet.media.kcal)}</b> kcal/giorno ·
+          <b>${fmt(diet.media.kcal)}</b> kcal al giorno<br />
           C ${diet.split.carbs}% · P ${diet.split.protein}% · G ${diet.split.fat}%
         </span>
       </span>
@@ -189,7 +189,7 @@ function dietGiornoHTML(diet, dayId) {
     return `
       <section class="slot">
         <div class="slot__head slot__head--statico">
-          <span class="slot__icon" aria-hidden="true">${slot.icon}</span>
+          <span class="slot__icon">${icon(slot.icon, 22)}</span>
           <span class="slot__name">${esc(slot.label)}</span>
           <span class="slot__sum">${fmt(kcal)} kcal</span>
         </div>
@@ -226,13 +226,13 @@ function dietSheet(diet, apply) {
     size: 'lg',
     html: `<div class="picker">
       <header class="picker__head picker__head--cover">
-        <span class="cover cover--sm" style="background:${diet.cover}" aria-hidden="true">
-          <span class="cover__icon">${diet.icon}</span>
+        <span class="cover cover--sm" aria-hidden="true">
+          ${icon(diet.icon, 24)}
           ${diet.photo?.url ? `<img class="cover__img" src="${esc(diet.photo.url)}" alt="" />` : ''}
         </span>
         <div><h2>Dieta ${esc(diet.name)}</h2>
           <p class="picker__sub">${fmt(diet.media.kcal)} kcal al giorno · ${diet.conteggio} alimenti</p></div>
-        <button class="iconbtn" data-close type="button" aria-label="Chiudi">✕</button>
+        <button class="iconbtn" data-close type="button" aria-label="Chiudi">${icon('x')}</button>
       </header>
 
       <div data-mode="dieta">
@@ -245,7 +245,7 @@ function dietSheet(diet, apply) {
           premerli, senza cercarli.
         </p>
 
-        <div class="chips" style="margin:14px 0">
+        <div class="chips">
           ${diet.highlights.map((h) => `<span class="chip chip--static">${esc(h)}</span>`).join('')}
         </div>
 
@@ -255,7 +255,7 @@ function dietSheet(diet, apply) {
           <span class="preview__m">P ${fmt(diet.media.protein)} · C ${fmt(diet.media.carbs)} · G ${fmt(diet.media.fat)} g</span>
         </div>
 
-        <p class="picker__label" style="margin-top:18px">La settimana</p>
+        <p class="picker__label">La settimana</p>
         <div class="chips chips--days" id="dieta-giorni">
           ${WEEKDAYS.map(
             (d) =>
@@ -269,11 +269,11 @@ function dietSheet(diet, apply) {
       </div>
 
       <footer class="picker__foot">
-        <label class="switch" style="margin:0 auto 0 0">
+        <label class="switch">
           <input type="checkbox" id="d-targets" checked />
           <span>Imposta anche gli obiettivi</span>
         </label>
-        <button class="btn btn--sm" id="d-apply" type="button" style="width:auto">Applica al piano</button>
+        <button class="btn btn--sm" id="d-apply" type="button">Applica al piano</button>
       </footer>
     </div>`,
 
@@ -299,7 +299,8 @@ function dietSheet(diet, apply) {
             (anche ? ' e gli obiettivi giornalieri verranno ricalcolati' : '') +
             '. I pasti già registrati non vengono toccati. Da qui in poi, ' +
             'aggiungendo un pasto troverai in cima gli alimenti previsti dalla dieta.',
-          confirmLabel: 'Applica'
+          confirmLabel: 'Applica',
+          danger: false
         });
         if (!ok) return;
         await apply(diet, anche);
@@ -316,7 +317,7 @@ function planItemHTML(item, index) {
         <span class="food__name">${esc(item.name)}</span>
         <span class="food__qty">${fmt(item.grams)} g</span>
         <span class="food__kcal">${fmt(m.kcal)}<small> kcal</small></span>
-        <button class="food__x" type="button" data-remove="${index}" aria-label="Rimuovi ${esc(item.name)}">✕</button>
+        <button class="food__x" type="button" data-remove="${index}" aria-label="Rimuovi ${esc(item.name)}">${icon('x', 18)}</button>
       </div>
     </li>`;
 }
@@ -325,7 +326,6 @@ function planHTML(plan, targets) {
   const items = plan[String(openDay)] || [];
   const totals = sumMacros(items, (i) => scaleMacros(i.per100, i.grams));
   const diff = round(totals.kcal - num(targets.kcal));
-  const offTarget = Math.abs(diff) > num(targets.kcal) * 0.1;
 
   const slots = MEAL_SLOTS.map((slot) => {
     const own = items
@@ -334,13 +334,14 @@ function planHTML(plan, targets) {
     const sum = sumMacros(own.map((o) => o.item), (i) => scaleMacros(i.per100, i.grams));
     return `
       <section class="slot">
-        <div class="slot__head">
-          <span class="slot__name">${slot.icon} ${slot.label}</span>
-          <span class="slot__sum">${own.length ? `${fmt(sum.kcal)} kcal` : '—'}</span>
+        <div class="slot__head slot__head--piano">
+          <span class="slot__icon">${icon(slot.icon, 22)}</span>
+          <span class="slot__name">${slot.label}</span>
+          <span class="slot__sum">${own.length ? `${fmt(sum.kcal)} kcal` : ''}</span>
           <button class="addbtn addbtn--sm" type="button" data-plan-add="${slot.id}"
-                  aria-label="Aggiungi a ${esc(slot.label)}">${PLUS_SVG}</button>
+                  aria-label="Aggiungi a ${esc(slot.label)}">${icon('plus')}</button>
         </div>
-        ${own.length ? `<ul class="list list--compact">${own.map(({ item, index }) => planItemHTML(item, index)).join('')}</ul>` : ''}
+        ${own.length ? `<ul class="slot__items">${own.map(({ item, index }) => planItemHTML(item, index)).join('')}</ul>` : ''}
       </section>`;
   }).join('');
 
@@ -352,18 +353,21 @@ function planHTML(plan, targets) {
       ).join('')}
     </div>
 
-    <div class="planbar ${offTarget ? 'planbar--off' : ''}">
+    <div class="planbar">
       <div>
         <span class="planbar__k">${fmt(totals.kcal)} kcal</span>
-        <span class="planbar__d">${diff > 0 ? '+' : ''}${fmt(diff)} vs target</span>
+        <span class="planbar__d">${
+          diff === 0 ? 'come l’obiettivo' : `${signed(diff)} rispetto all’obiettivo`
+        }</span>
       </div>
       <span class="planbar__m">P ${fmt(totals.protein)} · C ${fmt(totals.carbs)} · G ${fmt(totals.fat)} g</span>
+      ${scaleHTML({ value: totals.kcal, target: targets.kcal, unit: 'chilocalorie', label: 'Calorie del giorno pianificato' })}
     </div>
 
     <div class="slots">${slots}</div>
     ${
       items.length
-        ? `<button class="btn btn--ghost btn--sm" type="button" data-copy-day style="margin-top:12px">📄 Copia questo giorno su…</button>`
+        ? `<button class="btn btn--ghost btn--sm" type="button" data-copy-day>${icon('copy', 18)}Copia questo giorno su altri</button>`
         : ''
     }`;
 }
@@ -373,21 +377,20 @@ export async function renderDiet(view) {
   const suggested = suggestTargets(profile);
 
   view.innerHTML = `
-    <div class="grid grid--stats">
-      ${statHTML({ label: 'Fabbisogno (TDEE)', value: fmt(tdee(profile)), unit: 'kcal', hint: 'Dal profilo', tone: 'carbs' })}
+    <div class="stats">
+      ${statHTML({ label: 'Fabbisogno (TDEE)', value: fmt(tdee(profile)), unit: 'kcal', hint: 'Dal profilo' })}
       ${statHTML({
         label: 'Consigliato',
         value: fmt(suggested.kcal),
         unit: 'kcal',
-        hint: GOALS.find((g) => g.id === profile.goal)?.label || '',
-        tone: 'protein'
+        hint: GOALS.find((g) => g.id === profile.goal)?.label || ''
       })}
-      ${statHTML({ label: 'Target attivo', value: fmt(targets.kcal), unit: 'kcal', hint: targets.auto ? 'Automatico' : 'Manuale', tone: 'kcal' })}
+      ${statHTML({ label: 'Obiettivo attivo', value: fmt(targets.kcal), unit: 'kcal', hint: targets.auto ? 'Automatico' : 'Manuale' })}
       ${statHTML({
-        label: 'Split macro',
-        value: `${fmt(targets.protein)}/${fmt(targets.carbs)}/${fmt(targets.fat)}`,
-        hint: 'Proteine / carbo / grassi (g)',
-        tone: 'fat'
+        label: 'Macro al giorno',
+        value: `<span class="stat__multi">${fmt(targets.protein)} · ${fmt(targets.carbs)} · ${fmt(targets.fat)}</span>`,
+        unit: 'g',
+        hint: 'Proteine, carboidrati, grassi'
       })}
     </div>
 
@@ -399,8 +402,8 @@ export async function renderDiet(view) {
     <div class="sectionbar">
       <h2 class="sectiontitle">Piano settimanale</h2>
       <div class="sectionbar__acts">
-        <button class="btn btn--ghost btn--sm" type="button" id="plan-import">📥 Importa</button>
-        <button class="btn btn--ghost btn--sm" type="button" id="plan-export">📤 Esporta</button>
+        <button class="btn btn--ghost btn--sm" type="button" id="plan-import">${icon('upload', 18)}Importa</button>
+        <button class="btn btn--ghost btn--sm" type="button" id="plan-export">${icon('download', 18)}Esporta</button>
       </div>
     </div>
     <section class="card">
@@ -485,8 +488,7 @@ export async function renderDiet(view) {
       html: `
         <h2>${esc(food.name)}</h2>
         <p>Quantità pianificata per ${esc(MEAL_SLOTS.find((s) => s.id === slot)?.label || '')}</p>
-        <label class="field"><span>Grammi</span>
-          <input id="pl-g" type="number" inputmode="decimal" min="1" step="1" value="${food.servingG || 100}" /></label>
+        ${stepperHTML({ id: 'pl-g', value: food.servingG || 100, step: 10, unit: 'g', label: 'Grammi' })}
         <button class="btn" id="pl-ok" type="button">Aggiungi al piano</button>
         <button class="btn btn--ghost" data-close type="button">Annulla</button>`,
       onMount: (panel, close) => {

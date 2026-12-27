@@ -1,60 +1,56 @@
 /* ==========================================================================
    Simple Diet — foglio di stile unico
-   Mobile-first, ottimizzato per iPad (touch target ≥44px, safe-area insets).
+
+   Direzione: un referto chiaro. Carta bianca, inchiostro blu-grigio, un solo
+   accento verde acqua. Il segno ricorrente è la scala graduata con la fascia
+   dell'intervallo di riferimento.
+
+   Tre impaginazioni, pensate sulle misure reali dell'iPad:
+     < 744px    telefono e iPad in Split View: navigazione in basso
+     744-1099   iPad verticale: colonna compatta a sinistra
+     ≥ 1100     iPad orizzontale e desktop: colonna completa
+
+   Spazi su passo 4. Bersagli touch da 44px in su.
    ========================================================================== */
 
 :root {
-  --bg: #f4f6f9;
-  --bg-elev: #ffffff;
-  --bg-sunk: #eaeef4;
-  --line: #dfe4ec;
-  --text: #141922;
-  --text-dim: #5c6673;
-  --text-faint: #8b95a3;
-  --accent: #1f9d5c;
-  --accent-soft: #dcf5e7;
-  --kcal: #f2860f;
-  --protein: #1f9d5c;
-  --carbs: #2f7fe4;
-  --fat: #e05c3e;
-  --grape: #7b5cd6;
-  --grape-soft: #ece7fb;
-  --danger: #c23b3b;
-  --warn: #b8860b;
-  --ok: #2f7d55;
-  --radius: 16px;
-  --radius-sm: 10px;
-  --shadow: 0 1px 2px rgb(20 25 34 / 6%), 0 8px 24px rgb(20 25 34 / 6%);
+  --bg: #f4f7f8;
+  --surface: #ffffff;
+  --sunk: #edf2f3;
+  --line: #dbe4e6;
+  --line-strong: #8a9ba1;
+  --text: #13262c;
+  --text-dim: #455960;
+  --text-faint: #586b72;
+
+  --accent: #0b7a75;
+  --accent-press: #086560;
+  --accent-soft: #e1f1ef;
+  --accent-mid: #9accc7;
+  --band: #d5ebe8;
+
+  /* Macronutrienti: terna verificata per daltonismo e contrasto su bianco. */
+  --protein: #2a6fdb;
+  --carbs: #c98500;
+  --fat: #b8467a;
+
+  --warn-soft: #fbf3e0;
+  --warn-ink: #7a5200;
+  --danger: #b3362f;
+
+  --r-card: 16px;
+  --r-ctl: 10px;
+  --float: 0 1px 2px rgb(19 38 44 / 8%), 0 8px 24px rgb(19 38 44 / 14%);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
-  --nav-h: 62px;
-  color-scheme: light dark;
-}
+  --nav-h: 60px;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1115;
-    --bg-elev: #171a21;
-    --bg-sunk: #12151b;
-    --line: #262b35;
-    --text: #e8ecf2;
-    --text-dim: #a3adbb;
-    --text-faint: #6e7887;
-    --accent: #45c98a;
-    --accent-soft: #133527;
-    --kcal: #ffab45;
-    --protein: #45c98a;
-    --carbs: #5fa5ff;
-    --fat: #ff8462;
-    --grape: #9c86f0;
-    --grape-soft: #241d3d;
-    --danger: #e26060;
-    --warn: #d9a441;
-    --ok: #4bbd80;
-    --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 30%);
-  }
+  color-scheme: light;
+  accent-color: var(--accent);
 }
 
 * {
@@ -75,18 +71,52 @@ body {
 body {
   background: var(--bg);
   color: var(--text);
-  font: 400 16px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
-    sans-serif;
+  caret-color: var(--accent);
+  /* Il carattere di sistema: su iPad è San Francisco, nitido e senza download. */
+  font: 400 16px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--accent-mid);
+  color: var(--text);
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
 }
 
 h1,
 h2,
 h3 {
-  margin: 0;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 17px;
+}
+
+b,
+strong {
+  font-weight: 600;
 }
 
 button,
@@ -95,6 +125,20 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+a {
+  color: var(--accent-press);
+  text-underline-offset: 3px;
+}
+
+.ico {
+  display: block;
+  flex: none;
 }
 
 .sr-only {
@@ -118,121 +162,178 @@ textarea {
   outline-offset: 2px;
 }
 
-/* ---------- Login ---------- */
+/* ---------- Accesso ---------- */
 
 .gate {
   display: grid;
   place-items: center;
   min-height: 100dvh;
   padding: 24px;
+  background: var(--surface);
 }
 
 .gate__card {
-  width: min(420px, 100%);
-  padding: 40px 28px;
+  display: grid;
+  justify-items: center;
+  width: min(360px, 100%);
   text-align: center;
-  background: var(--bg-elev);
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  box-shadow: var(--shadow);
-}
-
-.gate__logo {
-  font-size: 56px;
-  line-height: 1;
 }
 
 .gate__card h1 {
-  margin: 16px 0 8px;
+  margin: 20px 0 8px;
   font-size: 28px;
 }
 
 .gate__sub {
-  margin: 0 0 28px;
+  margin-bottom: 32px;
   color: var(--text-dim);
+  text-wrap: pretty;
 }
 
 .gate__msg {
-  min-height: 22px;
-  margin: 16px 0 0;
+  min-height: 24px;
+  margin: 12px 0;
   font-size: 14px;
   color: var(--danger);
+}
+
+.linkbtn {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  font-weight: 500;
+  color: var(--accent-press);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--r-ctl);
 }
 
 /* ---------- Pulsanti ---------- */
 
 .btn {
   display: inline-flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
   justify-content: center;
   width: 100%;
   min-height: 48px;
   padding: 12px 20px;
   font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
   background: var(--accent);
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-ctl);
   color: #fff;
-  transition: filter 0.15s, background 0.15s;
+  transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease);
 }
 
 .btn:active {
-  filter: brightness(0.92);
+  background: var(--accent-press);
 }
 
-.btn + .btn {
-  margin-top: 10px;
+.btn:disabled {
+  color: var(--text-faint);
+  cursor: not-allowed;
+  background: var(--sunk);
 }
 
+.btn--ghost,
 .btn--google {
-  background: var(--bg-elev);
+  background: var(--surface);
   border-color: var(--line);
   color: var(--text);
 }
 
-.btn--ghost {
-  background: transparent;
-  border-color: var(--line);
-  color: var(--text);
+.btn--ghost:active,
+.btn--google:active {
+  background: var(--sunk);
 }
 
-.btn--danger {
+.btn--danger,
+.btn--danger:active {
   background: var(--danger);
+}
+
+.btn--dangertxt {
+  color: var(--danger);
 }
 
 .btn--sm {
   width: auto;
-  min-height: 38px;
-  padding: 8px 14px;
-  font-size: 14px;
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 15px;
+}
+
+.btnrow {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.btnrow .btn {
+  flex: 1;
 }
 
 .iconbtn {
   display: grid;
+  flex: none;
   place-items: center;
-  min-width: 40px;
-  height: 40px;
-  padding: 0 10px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
   cursor: pointer;
-  background: var(--bg-elev);
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  font-size: 18px;
-  line-height: 1;
+  border-radius: var(--r-ctl);
+  color: var(--text-dim);
 }
 
-.iconbtn--ghost {
-  font-size: 14px;
-  font-weight: 600;
+.iconbtn--txt {
+  padding: 0 16px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.iconbtn--txt:disabled {
+  color: var(--text-faint);
+  background: transparent;
 }
 
 .iconbtn:active {
-  background: var(--bg-sunk);
+  background: var(--sunk);
 }
 
-/* ---------- Layout applicazione ---------- */
+td .iconbtn {
+  margin: -8px 0 -8px auto;
+  background: none;
+  border: 0;
+}
+
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    background: var(--accent-press);
+  }
+
+  .btn--ghost:hover:not(:disabled),
+  .btn--google:hover:not(:disabled),
+  .iconbtn:hover:not(:disabled) {
+    background: var(--sunk);
+  }
+
+  .btn--danger:hover:not(:disabled) {
+    background: #982c26;
+  }
+}
+
+/* ---------- Struttura ---------- */
 
 .app {
   display: grid;
@@ -242,9 +343,20 @@ textarea {
 }
 
 /* Senza questo i figli della griglia hanno min-width:auto, cioè il min-content
-   dei discendenti: una riga di chip a scorrimento orizzontale allargherebbe
-   l'intera pagina invece di scorrere al proprio interno. */
-.app > * {
+   dei discendenti: una riga a scorrimento orizzontale allargherebbe la pagina
+   invece di scorrere al proprio interno. */
+.app > *,
+.stack > *,
+.grid > *,
+.grid2 > *,
+.grid3 > *,
+.today > *,
+.stats > *,
+.stat > *,
+.ideagrid > *,
+.dietgrid > *,
+.slots > *,
+.diary > * {
   min-width: 0;
 }
 
@@ -252,27 +364,15 @@ textarea {
   z-index: 20;
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 10px 14px;
+  gap: 12px 16px;
   align-items: center;
-  padding: calc(var(--safe-t) + 12px) calc(var(--safe-r) + 16px) 12px
-    calc(var(--safe-l) + 16px);
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  padding: calc(var(--safe-t) + 12px) calc(var(--safe-r) + 16px) 12px calc(var(--safe-l) + 16px);
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
-  backdrop-filter: saturate(180%) blur(14px);
 }
 
-/* Posizionamento esplicito: senza, il datenav che occupa tutta la riga spinge
-   l'avatar su una terza riga invece di tenerlo accanto al titolo. */
 .topbar__title {
   grid-area: 1 / 1;
-}
-
-.topbar .avatar {
-  grid-area: 1 / 2;
-}
-
-.topbar .datenav {
-  grid-area: 2 / 1 / 3 / 3;
 }
 
 .topbar__title h1 {
@@ -280,80 +380,48 @@ textarea {
 }
 
 .topbar__sub {
-  margin: 2px 0 0;
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--text-dim);
 }
 
-.datenav {
+.profilebtn {
+  grid-area: 1 / 2;
   display: flex;
-  grid-column: 1 / -1;
   gap: 8px;
   align-items: center;
-}
-
-.datenav__field {
-  flex: 1;
-}
-
-.datenav input[type='date'] {
-  width: 100%;
-  min-height: 40px;
-  padding: 0 12px;
-  text-align: center;
-  background: var(--bg-elev);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-
-/* Pulsante Profilo nella topbar: sezione a sé, non nel menu principale. */
-.profilebtn {
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  padding: 4px 12px 4px 4px;
-  font-size: 14px;
-  font-weight: 600;
+  min-height: 44px;
+  padding: 4px 16px 4px 4px;
+  font-size: 15px;
+  font-weight: 500;
   color: var(--text);
   text-decoration: none;
-  background: var(--bg-elev);
   border: 1px solid var(--line);
-  border-radius: 99px;
-  -webkit-tap-highlight-color: transparent;
+  border-radius: 22px;
 }
 
 .profilebtn[aria-current='page'] {
   background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-press);
 }
 
 .profilebtn__txt {
-  max-width: 9ch;
+  max-width: 10ch;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-@media (max-width: 420px) {
-  .profilebtn__txt {
-    display: none;
-  }
-
-  .profilebtn {
-    padding: 4px;
-  }
 }
 
 .avatar {
   display: grid;
   flex: none;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   overflow: hidden;
-  font-size: 16px;
-  background: var(--bg-sunk);
+  color: var(--text-dim);
+  background: var(--sunk);
   border-radius: 50%;
 }
 
@@ -364,47 +432,355 @@ textarea {
   object-fit: cover;
 }
 
-/* Titolo che separa i gruppi dentro una view. */
-.sectiontitle {
+.datenav {
+  grid-area: 2 / 1 / 3 / 3;
   display: flex;
-  gap: 9px;
+  gap: 8px;
   align-items: center;
-  margin: 26px 0 12px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+}
+
+.datenav__field {
+  flex: 1;
+}
+
+.datenav input[type='date'] {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* L'unico elemento che scorre. In fondo resta spazio per il pulsante "+". */
+.view {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px calc(var(--safe-r) + 16px) 96px calc(var(--safe-l) + 16px);
+  scrollbar-color: var(--accent-mid) transparent;
+}
+
+.view:focus {
+  outline: none;
+}
+
+/* Barra in basso: ultima riga della griglia, non fissa. */
+.nav {
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  padding: 0 var(--safe-r) var(--safe-b) var(--safe-l);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+.nav__brand,
+.nav .nav__install {
+  display: none;
+}
+
+.nav__item {
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  justify-items: center;
+  min-width: 0;
+  min-height: var(--nav-h);
+  padding: 4px 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--text-dim);
+  text-decoration: none;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.nav__item[aria-current='page'] {
+  color: var(--accent-press);
+}
+
+@media (max-width: 420px) {
+  .profilebtn__txt {
+    display: none;
+  }
+
+  .profilebtn {
+    padding: 4px;
+  }
+
+  .nav__item {
+    font-size: 11px;
+  }
+}
+
+/* iPad verticale: colonna compatta, icona sopra e nome sotto. */
+@media (min-width: 744px) {
+  .app {
+    grid-template-areas: 'nav topbar' 'nav view';
+    grid-template-columns: calc(96px + var(--safe-l)) 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .topbar {
+    grid-area: topbar;
+    grid-template-columns: 1fr auto auto;
+    min-height: 72px;
+    padding-right: calc(var(--safe-r) + 24px);
+    padding-left: 24px;
+  }
+
+  .topbar .datenav {
+    grid-area: 1 / 2;
+  }
+
+  .topbar .profilebtn {
+    grid-area: 1 / 3;
+  }
+
+  .datenav__field {
+    flex: 0 0 152px;
+  }
+
+  .view {
+    grid-area: view;
+    padding: 24px calc(var(--safe-r) + 24px) 104px 24px;
+  }
+
+  .view > * {
+    max-width: 1200px;
+  }
+
+  .nav {
+    grid-area: nav;
+    grid-template-columns: 1fr;
+    grid-auto-rows: max-content;
+    gap: 4px;
+    align-content: start;
+    height: 100%;
+    overflow-y: auto;
+    padding: calc(var(--safe-t) + 16px) 8px calc(var(--safe-b) + 16px) calc(var(--safe-l) + 8px);
+    border-top: 0;
+    border-right: 1px solid var(--line);
+  }
+
+  .nav__brand {
+    display: grid;
+    place-items: center;
+    margin-bottom: 12px;
+  }
+
+  .nav__brand span {
+    display: none;
+  }
+
+  .nav__item {
+    min-height: 64px;
+    font-size: 13px;
+    border-radius: var(--r-ctl);
+  }
+
+  .nav__item[aria-current='page'] {
+    background: var(--accent-soft);
+  }
+
+  .nav .nav__install {
+    display: grid;
+    margin-top: 12px;
+  }
+}
+
+/* iPad orizzontale: la colonna mostra i nomi accanto alle icone. */
+@media (min-width: 1100px) {
+  .app {
+    grid-template-columns: calc(224px + var(--safe-l)) 1fr;
+  }
+
+  .topbar {
+    padding-left: 32px;
+  }
+
+  .view {
+    padding-left: 32px;
+    padding-right: calc(var(--safe-r) + 32px);
+  }
+
+  .nav {
+    padding-right: 12px;
+    padding-left: calc(var(--safe-l) + 12px);
+  }
+
+  .nav__brand {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 0 8px;
+    margin-bottom: 20px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .nav__brand span {
+    display: inline;
+  }
+
+  .nav__item {
+    grid-template-columns: 24px 1fr;
+    gap: 12px;
+    align-items: center;
+    justify-items: start;
+    min-height: 48px;
+    padding: 0 12px;
+    font-size: 16px;
+    text-align: left;
+  }
+}
+
+@media (hover: hover) {
+  .nav__item:hover:not([aria-current='page']) {
+    background: var(--sunk);
+  }
+}
+
+/* ---------- Riquadri e griglie ---------- */
+
+.stack,
+.grid,
+.grid2,
+.grid3 {
+  display: grid;
+  gap: 16px;
+}
+
+.stack {
+  gap: 20px;
+}
+
+/* Peso e settimana: affiancati solo dove ci stanno senza stringersi. */
+.pair {
+  display: grid;
+  gap: 16px;
+}
+
+.pair > * {
+  min-width: 0;
+}
+
+@media (min-width: 1100px) {
+  .pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+
+@media (min-width: 744px) {
+  .grid2 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .grid3 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .grid3 > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1100px) {
+  .grid3 {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .grid3 > :last-child {
+    grid-column: auto;
+  }
+}
+
+.card {
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+
+.section {
+  margin-top: 20px;
+}
+
+.card__head {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.card__head .btn {
+  flex: none;
+}
+
+.card__sub {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--text-dim);
+  text-wrap: pretty;
+}
+
+.card__sub + .btn {
+  margin-top: 16px;
+}
+
+.card__count {
+  font-weight: 500;
   color: var(--text-dim);
 }
 
-/* Trattino colorato davanti al titolo. */
-.sectiontitle::before {
-  flex: none;
-  width: 14px;
-  height: 3px;
-  content: '';
-  background: linear-gradient(90deg, var(--accent), var(--carbs));
-  border-radius: 99px;
+.morelink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -12px 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.sectiontitle {
+  margin: 32px 0 12px;
+  font-size: 19px;
+}
+
+.sectiontitle:first-child {
+  margin-top: 0;
 }
 
 .sectionlead {
-  margin: -4px 0 14px;
-  font-size: 14px;
+  max-width: 68ch;
+  margin: -4px 0 16px;
+  font-size: 15px;
   color: var(--text-dim);
 }
 
-.view > .sectiontitle:first-child,
-#meals-root > .sectiontitle:first-child {
-  margin-top: 2px;
-}
-
-/* Titolo di sezione con azioni a destra. */
 .sectionbar {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 12px;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
+  margin: 32px 0 12px;
+}
+
+.sectionbar .sectiontitle {
+  margin: 0;
 }
 
 .sectionbar__acts {
@@ -412,446 +788,908 @@ textarea {
   gap: 8px;
 }
 
-.sectionbar__acts .btn + .btn {
-  margin-top: 0;
-}
+/* ---------- Statistiche: una striscia unica, divisa da fili ---------- */
 
-/* L'unico elemento che scorre. */
-.view {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  padding: 18px calc(var(--safe-r) + 16px) 28px calc(var(--safe-l) + 16px);
-}
-
-.view:focus {
-  outline: none;
-}
-
-/* Barra di navigazione: ultima riga della griglia su telefono (non fissa: la
-   pagina non scorre, quindi resta ferma da sola), colonna a sinistra su iPad. */
-.nav {
-  z-index: 30;
+.stats {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  padding-bottom: var(--safe-b);
-  background: var(--bg-elev);
-  border-top: 1px solid var(--line);
-}
-
-.nav__item {
-  display: grid;
-  gap: 2px;
-  place-items: center;
-  min-height: var(--nav-h);
-  padding: 8px 4px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-faint);
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.nav__icon {
-  font-size: 21px;
-  line-height: 1;
-}
-
-/* Ogni sezione ha il suo colore: si riconosce a colpo d'occhio. */
-.nav__item[aria-current='page'] {
-  color: var(--accent);
-}
-
-.nav__item[data-route='dashboard'][aria-current='page'] { color: var(--carbs); }
-.nav__item[data-route='pasti'][aria-current='page'] { color: var(--kcal); }
-.nav__item[data-route='ricette'][aria-current='page'] { color: var(--grape); }
-.nav__item[data-route='dieta'][aria-current='page'] { color: var(--protein); }
-.nav__item[data-route='misure'][aria-current='page'] { color: var(--fat); }
-
-/* Indicatore sopra la voce attiva (barra in basso su telefono). */
-.nav__item {
-  position: relative;
-}
-
-.nav__item[aria-current='page']::before {
-  position: absolute;
-  top: 0;
-  left: 22%;
-  width: 56%;
-  height: 3px;
-  content: '';
-  background: currentcolor;
-  border-radius: 0 0 99px 99px;
-}
-
-@media (min-width: 860px) {
-  .app {
-    grid-template-areas: 'nav topbar' 'nav view';
-    grid-template-columns: 232px 1fr;
-    grid-template-rows: auto 1fr;
-  }
-
-  .topbar {
-    grid-area: topbar;
-    grid-template-columns: 1fr auto auto;
-    padding-left: 24px;
-  }
-
-  /* Su schermo largo tutto sta su una riga sola. */
-  .topbar .datenav {
-    grid-area: 1 / 2;
-    max-width: 340px;
-  }
-
-  .topbar .avatar {
-    grid-area: 1 / 3;
-  }
-
-  .view {
-    grid-area: view;
-    max-width: 1180px;
-    padding: 24px 28px 48px;
-  }
-
-  .nav {
-    grid-area: nav;
-    grid-template-columns: 1fr;
-    align-content: start;
-    gap: 4px;
-    height: 100%;
-    overflow-y: auto;
-    padding: calc(var(--safe-t) + 20px) 12px 20px calc(var(--safe-l) + 12px);
-    border-top: none;
-    border-right: 1px solid var(--line);
-  }
-
-  .nav::before {
-    padding: 0 12px 18px;
-    font-size: 18px;
-    font-weight: 700;
-    content: '🥗 Simple Diet';
-  }
-
-  .nav__item {
-    grid-template-columns: 28px 1fr;
-    justify-items: start;
-    min-height: 48px;
-    padding: 10px 12px;
-    font-size: 15px;
-    border-radius: 10px;
-  }
-
-  .nav__item[aria-current='page'] {
-    background: color-mix(in srgb, currentcolor 14%, transparent);
-  }
-
-  /* Su colonna l'indicatore diventa una barretta verticale a sinistra. */
-  .nav__item[aria-current='page']::before {
-    top: 20%;
-    left: 0;
-    width: 3px;
-    height: 60%;
-    border-radius: 0 99px 99px 0;
-  }
-}
-
-/* ---------- Griglie e card ---------- */
-
-.grid {
-  display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-}
-
-/* Stessa ragione: le celle non devono allargarsi oltre la traccia. */
-.grid > *,
-.ideagrid > *,
-.slots > *,
-.stat > * {
-  min-width: 0;
-}
-
-.grid--stats {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
-}
-
-.card {
-  padding: 18px;
-  background: var(--bg-elev);
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  overflow: hidden;
+  background: var(--line);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  border-radius: var(--r-card);
 }
 
-.card + .card,
-.grid + .grid,
-.grid + .card,
-.card + .grid,
-.section + .section {
-  margin-top: 14px;
-}
-
-/* Ma non fra le celle di una griglia: lì il margine spingerebbe la card in
-   basso accorciandola, e due card affiancate risulterebbero disallineate.
-   Il selettore ripete `.card` perché deve battere `.card + .card`. */
-.grid > .card + .card,
-.dietgrid > .card + .card,
-.ideagrid > .card + .card {
-  margin-top: 0;
-}
-
-.card__head {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
-
-.card__head h2 {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-}
-
-.card--span2 {
-  grid-column: span 2;
-}
-
-@media (max-width: 700px) {
-  .card--span2 {
-    grid-column: span 1;
+@media (min-width: 744px) {
+  .stats {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
-
-/* ---------- Stat card ---------- */
 
 .stat {
-  position: relative;
   display: grid;
   gap: 4px;
-  overflow: hidden;
-  padding: 16px;
-  background: var(--bg-elev);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-
-/* Filo colorato in alto + valore in tinta: dà colore senza urlare. */
-.stat--kcal { --tone: var(--kcal); }
-.stat--protein { --tone: var(--protein); }
-.stat--carbs { --tone: var(--carbs); }
-.stat--fat { --tone: var(--fat); }
-.stat--grape { --tone: var(--grape); }
-.stat--ok { --tone: var(--ok); }
-
-.stat[class*='stat--']::before {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 3px;
-  content: '';
-  background: var(--tone);
-}
-
-.stat[class*='stat--'] .stat__value {
-  color: var(--tone);
+  align-content: start;
+  padding: 16px 20px;
+  background: var(--surface);
 }
 
 .stat__label {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-}
-
-.stat__value {
-  font-size: 26px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-}
-
-.stat__unit {
-  margin-left: 3px;
   font-size: 14px;
-  font-weight: 600;
-  color: var(--text-faint);
-}
-
-.stat__hint {
-  font-size: 13px;
+  line-height: 20px;
   color: var(--text-dim);
 }
 
-.stat__hint--up {
-  color: var(--danger);
-}
-
-.stat__hint--down {
-  color: var(--ok);
-}
-
-/* ---------- Anello calorie ---------- */
-
-.ring {
-  display: grid;
-  gap: 18px;
-  grid-template-columns: 148px 1fr;
-  align-items: center;
-}
-
-@media (max-width: 480px) {
-  .ring {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    text-align: center;
-  }
-}
-
-.ring__svg {
-  width: 148px;
-  height: 148px;
-  transform: rotate(-90deg);
-}
-
-.ring__track {
-  fill: none;
-  stroke: var(--bg-sunk);
-  stroke-width: 14;
-}
-
-.ring__bar {
-  fill: none;
-  stroke: var(--kcal);
-  stroke-width: 14;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 0.6s ease;
-}
-
-.ring__wrap {
-  position: relative;
-  width: 148px;
-  height: 148px;
-}
-
-.ring__center {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  text-align: center;
-}
-
-.ring__num {
-  font-size: 30px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-}
-
-.ring__cap {
-  font-size: 12px;
+.stat__value {
+  font-size: 24px;
   font-weight: 600;
-  text-transform: uppercase;
+  line-height: 32px;
+}
+
+.stat__multi {
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+#imp-preview {
+  margin-top: 16px;
+}
+
+.stat__unit {
+  margin-left: 4px;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+.stat__hint {
+  font-size: 14px;
+  line-height: 20px;
   color: var(--text-faint);
 }
 
-/* ---------- Barre macro ---------- */
+.stat__hint--good {
+  font-weight: 500;
+  color: var(--accent-press);
+}
+
+.formnote {
+  max-width: 68ch;
+  margin: 0 0 16px;
+}
+
+.btnrow + .formnote {
+  margin: 16px 0 0;
+}
+
+/* ---------- Riepilogo ---------- */
+
+.lead h2 {
+  font-size: 26px;
+  line-height: 32px;
+}
+
+.lead p {
+  margin-top: 4px;
+  font-size: 17px;
+  line-height: 26px;
+  color: var(--text-dim);
+  text-wrap: pretty;
+}
+
+.banner {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 16px;
+  align-items: center;
+  padding: 16px 20px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-mid);
+  border-radius: var(--r-card);
+  animation: rise 0.4s var(--ease);
+}
+
+.banner__mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.banner p {
+  font-size: 15px;
+  color: var(--text-dim);
+}
+
+.banner__acts {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+
+@media (min-width: 900px) {
+  .banner {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .banner__acts {
+    grid-column: auto;
+  }
+}
+
+.today {
+  display: grid;
+  gap: 24px;
+}
+
+@media (min-width: 744px) {
+  .today {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .today__macro {
+    padding-left: 32px;
+    border-left: 1px solid var(--line);
+  }
+}
+
+.today__macro h2 {
+  margin-bottom: 16px;
+}
+
+.bignum {
+  margin: 4px 0 16px;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 48px;
+  letter-spacing: -0.02em;
+}
+
+.bignum span {
+  margin-left: 8px;
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--text-dim);
+}
+
+.meals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  padding-top: 12px;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--text-dim);
+  border-top: 1px solid var(--line);
+}
+
+.meals b {
+  margin-left: 8px;
+  color: var(--text);
+}
+
+/* ---------- Scala graduata ---------- */
+
+.scale {
+  --tone: var(--accent);
+}
+
+.scale--protein { --tone: var(--protein); }
+.scale--carbs { --tone: var(--carbs); }
+.scale--fat { --tone: var(--fat); }
+
+.scale__track {
+  position: relative;
+  height: 16px;
+  background: var(--sunk);
+  border-radius: 4px;
+}
+
+/* L'intervallo di riferimento sporge dalla scala: si vede anche a riempimento
+   completo, quando la barra ci passa sopra. */
+.scale__band {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  background: color-mix(in srgb, var(--tone) 18%, white);
+  border-right: 2px solid var(--tone);
+  border-left: 2px solid var(--tone);
+}
+
+.scale__fill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  display: flex;
+  gap: 2px;
+}
+
+.scale__fill > span {
+  min-width: 2px;
+  background: var(--tone);
+}
+
+.scale__fill > :last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.scale--big .scale__track {
+  height: 28px;
+}
+
+.scale--big .scale__fill {
+  top: 6px;
+  bottom: 6px;
+}
+
+.scale__ticks {
+  position: relative;
+  height: 28px;
+  margin-top: 4px;
+}
+
+.scale__tick {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 4px;
+  background: var(--line-strong);
+}
+
+.scale__tick.is-major {
+  height: 8px;
+}
+
+.scale__tick i {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  font-size: 12px;
+  font-style: normal;
+  line-height: 20px;
+  color: var(--text-faint);
+  transform: translateX(-50%);
+}
+
+.scale__tick:first-child i {
+  transform: none;
+}
+
+.scale__key {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-dim);
+}
+
+.scale__key i {
+  display: inline-block;
+  width: 16px;
+  height: 12px;
+  margin-right: 8px;
+  vertical-align: -1px;
+  background: color-mix(in srgb, var(--accent) 18%, white);
+  border-right: 2px solid var(--accent);
+  border-left: 2px solid var(--accent);
+}
 
 .macros {
   display: grid;
-  gap: 14px;
+  gap: 20px;
 }
 
 .macro__top {
   display: flex;
+  gap: 8px;
   justify-content: space-between;
-  margin-bottom: 6px;
-  font-size: 14px;
+  margin-bottom: 8px;
+  font-size: 15px;
 }
 
 .macro__name {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .macro__val {
-  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.macro__val b {
+  color: var(--text);
+}
+
+/* ---------- Percorso del peso ---------- */
+
+/* Spazio sopra per il cartellino "ora", sotto per i valori delle tappe. */
+.path {
+  padding: 44px 20px 32px 16px;
+}
+
+.path + .chartbox,
+.path + .empty {
+  margin-top: 20px;
+}
+
+.path__rail {
+  position: relative;
+  height: 4px;
+  background: var(--line);
+}
+
+.path__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--accent);
+}
+
+.path__stop {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--text-dim);
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.path__stop.is-done {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.path__stop.is-next {
+  border-color: var(--accent);
+}
+
+.path__stop.is-end {
+  width: 28px;
+  height: 28px;
+}
+
+.path__stop i {
+  position: absolute;
+  top: calc(100% + 4px);
+  font-size: 13px;
+  font-style: normal;
+  line-height: 20px;
   color: var(--text-dim);
 }
 
-.bar {
-  height: 9px;
-  overflow: hidden;
-  background: var(--bg-sunk);
-  border-radius: 99px;
+.path__stop.is-end i {
+  top: 100%;
+  font-weight: 600;
+  color: var(--text);
 }
 
-.bar__fill {
+.path__now {
+  position: absolute;
+  bottom: 16px;
+  transform: translateX(-50%);
+}
+
+.path__now b {
+  display: block;
+  padding: 0 8px;
+  font-size: 14px;
+  line-height: 24px;
+  color: #fff;
+  background: var(--text);
+  border-radius: 6px;
+}
+
+.path__now::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  border: 5px solid transparent;
+  border-top-color: var(--text);
+  content: '';
+  transform: translateX(-50%);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+}
+
+.facts dt {
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+.facts dd {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.facts small {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+.starter {
+  display: grid;
+  gap: 20px;
+}
+
+.starter p {
+  max-width: 60ch;
+  margin-top: 4px;
+  color: var(--text-dim);
+}
+
+.starter h2 {
+  font-size: 22px;
+}
+
+@media (min-width: 744px) {
+  .starter {
+    grid-template-columns: 1fr auto;
+    gap: 32px;
+    align-items: center;
+    padding: 28px 24px;
+  }
+}
+
+/* ---------- Obiettivi settimanali ---------- */
+
+.habit {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px 16px;
+  align-items: center;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.habit:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.habit:last-child {
+  padding-bottom: 0;
+}
+
+.habit__txt b {
+  display: block;
+}
+
+.habit__txt span {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-dim);
+}
+
+.habit.is-off .days {
+  opacity: 0.5;
+}
+
+.days {
+  display: flex;
+  gap: 4px;
+}
+
+.days__d {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-dim);
+  background: var(--sunk);
+  border: 1px solid transparent;
+  border-radius: 50%;
+}
+
+.days__d.is-logged {
+  background: var(--surface);
+  border-color: var(--line-strong);
+}
+
+.days__d.is-met {
+  color: #fff;
+  background: var(--accent);
+}
+
+.days__d.is-future {
+  background: none;
+}
+
+.habit__set {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 4px;
+  align-items: center;
+}
+
+.habit__n {
+  min-width: 72px;
+  font-size: 15px;
+  text-align: center;
+  color: var(--text-dim);
+}
+
+.habit__n b {
+  color: var(--text);
+}
+
+.datatable .miles {
+  padding-top: 8px;
+}
+
+.habit__txt .habit__ok {
+  font-weight: 500;
+  color: var(--accent-press);
+}
+
+.stepbtn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--accent-press);
+  cursor: pointer;
+  background: var(--accent-soft);
+  border: 0;
+  border-radius: var(--r-ctl);
+}
+
+.stepbtn:active {
+  background: var(--accent-mid);
+}
+
+.stepbtn:disabled {
+  color: var(--text-faint);
+  cursor: default;
+  background: var(--sunk);
+}
+
+@media (max-width: 480px) {
+  .habit {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 744px) {
+  .habits:not(.habits--sm) .habit {
+    grid-template-columns: 1fr auto auto;
+    gap: 24px;
+  }
+
+  .habits:not(.habits--sm) .days__d {
+    width: 32px;
+    height: 32px;
+  }
+
+  .habit__set {
+    grid-column: auto;
+  }
+}
+
+/* ---------- Traguardi ---------- */
+
+.mile {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 0 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.mile:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.mile:last-child {
+  padding-bottom: 0;
+}
+
+.mile__mark {
+  display: grid;
+  grid-row: 1 / 3;
+  align-self: start;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--text-faint);
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+}
+
+.mile.is-done .mile__mark {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.mile__txt b {
+  display: block;
+}
+
+.mile__txt span {
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--text-dim);
+}
+
+.mile__txt .mile__bar {
+  display: block;
+  height: 4px;
+  margin: 8px 0 4px;
+  background: var(--sunk);
+}
+
+.mile__bar i {
+  display: block;
   height: 100%;
-  border-radius: 99px;
-  transition: width 0.5s ease;
+  background: var(--accent);
 }
 
-.bar__fill--protein { background: var(--protein); }
-.bar__fill--carbs   { background: var(--carbs); }
-.bar__fill--fat     { background: var(--fat); }
-.bar__fill--kcal    { background: var(--kcal); }
-.bar__fill--over    { background: var(--danger); }
+.mile__meta {
+  grid-column: 2;
+  font-size: 14px;
+  color: var(--text-faint);
+}
 
-/* ---------- Avvisi ---------- */
+/* ---------- Avvisi e note ---------- */
 
 .alerts {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 .alert {
   display: grid;
-  gap: 10px;
-  grid-template-columns: 24px 1fr;
-  padding: 12px 14px;
-  font-size: 14px;
-  background: var(--bg-elev);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--text-faint);
-  border-radius: var(--radius-sm);
+  grid-template-columns: 20px 1fr;
+  gap: 12px;
+  padding: 16px 20px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--warn-ink);
+  background: var(--warn-soft);
+  border-radius: var(--r-card);
 }
 
-.alert--warn { border-left-color: var(--warn); }
-.alert--bad  { border-left-color: var(--danger); }
-.alert--ok   { border-left-color: var(--ok); }
-
-.alert strong {
-  display: block;
+.alert .ico {
+  margin-top: 1px;
 }
 
-.alert span:last-child {
+.alert p {
   color: var(--text-dim);
 }
 
-/* ---------- Liste ---------- */
-
-.list {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.alert--ok {
+  color: var(--accent-press);
+  background: var(--accent-soft);
 }
 
-/* Elenco compatto: un solo contenitore, righe separate da un filo. */
-.list--compact {
-  display: block;
+.note,
+.dietnota {
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--text-dim);
+  background: var(--accent-soft);
+  border-radius: var(--r-ctl);
+}
+
+.dietnota {
+  margin-top: 16px;
+}
+
+.note b,
+.dietnota b {
+  color: var(--text);
+}
+
+.note--warn {
+  color: var(--warn-ink);
+  background: var(--warn-soft);
+}
+
+.empty {
+  padding: 20px 16px;
+  font-size: 15px;
+  line-height: 22px;
+  text-align: center;
+  color: var(--text-dim);
+  text-wrap: balance;
+  background: var(--sunk);
+  border-radius: var(--r-ctl);
+}
+
+.loading {
+  padding: 48px;
+  text-align: center;
+  color: var(--text-faint);
+}
+
+/* ---------- Installazione ---------- */
+
+.installcard {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 16px;
+  align-items: center;
+  margin-top: 20px;
+  background: var(--accent-soft);
+  border-color: var(--accent-mid);
+}
+
+.installcard > .ico {
+  color: var(--accent-press);
+}
+
+.installcard p {
+  font-size: 15px;
+  color: var(--text-dim);
+}
+
+.installcard .btn {
+  grid-column: 2;
+  justify-self: start;
+}
+
+@media (min-width: 744px) {
+  .installcard {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .installcard .btn {
+    grid-column: auto;
+  }
+}
+
+.steps {
+  margin: 4px 0 16px;
+}
+
+.steps__item {
+  display: grid;
+  grid-template-columns: 28px 1fr 44px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.steps__n {
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--accent-press);
+}
+
+.steps__ico {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--sunk);
+  border-radius: var(--r-ctl);
+}
+
+.steps + .stat__hint {
+  margin-bottom: 16px;
+}
+
+/* ---------- Diario: pasti a sinistra, totale sempre in vista a destra ---------- */
+
+.diary {
+  display: grid;
+  gap: 20px;
+}
+
+.diary__side .stat__hint {
+  margin: 12px 0 20px;
+}
+
+.diary__side .btn {
+  margin-top: 24px;
+}
+
+@media (min-width: 1000px) {
+  .diary {
+    grid-template-columns: minmax(0, 1fr) 304px;
+    align-items: start;
+  }
+
+  .diary__side {
+    position: sticky;
+    top: 0;
+    order: 2;
+  }
+}
+
+.slots {
+  display: grid;
+  gap: 12px;
+}
+
+.slot {
   overflow: hidden;
-  background: var(--bg-elev);
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-card);
+}
+
+/* Tutta l'intestazione è cliccabile per aggiungere. */
+.slot__head {
+  display: grid;
+  grid-template-columns: 24px 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 12px 8px 16px;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+button.slot__head:active {
+  background: var(--sunk);
+}
+
+.slot__head--statico {
+  grid-template-columns: 24px 1fr auto;
+  padding-right: 16px;
+  cursor: default;
+}
+
+.slot__head--piano,
+.slot__head--nudo {
+  cursor: default;
+}
+
+.slot__head--nudo {
+  grid-template-columns: 1fr auto auto;
+  padding: 0 0 8px;
+}
+
+.slot__icon {
+  color: var(--accent);
+}
+
+.slot__name {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.slot__sum {
+  font-size: 15px;
+  color: var(--text-dim);
+}
+
+.slot__items {
+  border-top: 1px solid var(--line);
+}
+
+.list--compact {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
 }
 
 .food + .food {
@@ -860,12 +1698,12 @@ textarea {
 
 .food__row {
   display: grid;
+  grid-template-columns: 1fr auto 84px;
   gap: 12px;
-  grid-template-columns: 1fr auto auto;
   align-items: center;
   width: 100%;
-  min-height: 46px;
-  padding: 10px 14px;
+  min-height: 48px;
+  padding: 8px 16px;
   text-align: left;
   cursor: pointer;
   background: none;
@@ -873,336 +1711,390 @@ textarea {
 }
 
 .food__row--x {
-  grid-template-columns: 1fr auto auto auto;
+  grid-template-columns: 1fr auto 84px 44px;
+  padding-right: 4px;
   cursor: default;
 }
 
-.food__row:active {
-  background: var(--bg-sunk);
+button.food__row:active {
+  background: var(--sunk);
+}
+
+.food__row--static {
+  cursor: default;
 }
 
 .food__name {
   overflow: hidden;
-  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .food__qty {
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-faint);
+  font-size: 15px;
+  color: var(--text-dim);
   white-space: nowrap;
 }
 
 .food__kcal {
-  min-width: 5.5ch;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  font-weight: 600;
   text-align: right;
-  color: var(--kcal);
   white-space: nowrap;
 }
 
 .food__kcal small {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-faint);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-dim);
 }
 
 .food__x {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
+  color: var(--text-dim);
   cursor: pointer;
   background: none;
   border: 0;
   border-radius: 50%;
-  color: var(--text-faint);
 }
 
 .food__x:active {
-  background: var(--bg-sunk);
   color: var(--danger);
+  background: var(--sunk);
 }
 
-/* Pulsante tondo "+" — piccolo nell'intestazione slot, flottante nella view. */
+@media (hover: hover) {
+  button.slot__head:hover,
+  button.food__row:hover {
+    background: var(--bg);
+  }
+}
+
 .addbtn {
   display: grid;
   place-items: center;
+  color: #fff;
   cursor: pointer;
   background: var(--accent);
   border: 0;
   border-radius: 50%;
-  color: #fff;
-  line-height: 1;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .addbtn:active {
-  filter: brightness(0.92);
-}
-
-/* L'SVG è quadrato e centrato dal grid: nessuna deriva di baseline. */
-.addbtn svg {
-  display: block;
+  background: var(--accent-press);
 }
 
 .addbtn--sm {
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
+  color: var(--accent-press);
   background: var(--accent-soft);
-  color: var(--accent);
 }
 
-.addbtn--sm svg {
-  width: 16px;
-  height: 16px;
+.addbtn--sm:active {
+  background: var(--accent-mid);
 }
 
 .addbtn--fab {
   position: fixed;
-  right: calc(var(--safe-r) + 18px);
-  bottom: calc(var(--nav-h) + var(--safe-b) + 18px);
-  z-index: 40;
+  right: calc(var(--safe-r) + 16px);
+  bottom: calc(var(--nav-h) + var(--safe-b) + 16px);
+  z-index: 25;
   width: 60px;
   height: 60px;
-  box-shadow: 0 6px 20px rgb(0 0 0 / 28%);
+  box-shadow: var(--float);
 }
 
-.addbtn--fab svg {
-  width: 28px;
-  height: 28px;
-}
-
-@media (min-width: 860px) {
+@media (min-width: 744px) {
   .addbtn--fab {
-    right: 32px;
-    bottom: 32px;
+    right: calc(var(--safe-r) + 24px);
+    bottom: calc(var(--safe-b) + 24px);
   }
 }
 
-/* Una colonna sola: i pasti si leggono in sequenza, come il diario di una
-   giornata. Su schermo largo si limita la riga invece di affiancare. */
-.slots {
+/* ---------- Campi ---------- */
+
+.formgrid {
   display: grid;
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 0 16px;
 }
 
-/* Ogni pasto è un pannello unico che contiene i suoi alimenti: intestazione
-   e voci stanno dentro lo stesso riquadro, così non si confondono fra loro. */
-.slot {
-  overflow: hidden;
-  background: var(--bg-elev);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--accent);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+.formgrid--wide {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
 }
 
-/* Tutta l'intestazione è cliccabile per aggiungere. */
-.slot__head {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: auto 1fr auto auto;
-  align-items: center;
-  width: 100%;
-  padding: 13px 14px;
-  text-align: left;
-  cursor: pointer;
-  background: none;
-  border: 0;
-  -webkit-tap-highlight-color: transparent;
+.formgrid--name {
+  grid-template-columns: minmax(0, 1fr) 112px;
 }
-
-.slot__head:active {
-  background: var(--bg-sunk);
-}
-
-/* Nella scheda della dieta i pannelli sono di sola lettura. */
-.slot__head--statico {
-  grid-template-columns: auto 1fr auto;
-  cursor: default;
-}
-
-.slot__head--statico:active {
-  background: none;
-}
-
-.slot__icon {
-  font-size: 20px;
-  line-height: 1;
-}
-
-.slot__name {
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.slot__sum {
-  font-size: 13px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--kcal);
-}
-
-/* Le voci sono dentro il pannello: separate da un filo, non da spazi. */
-.slot__items {
-  display: block;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--line);
-  background: var(--bg-sunk);
-}
-
-.slot__items .food + .food {
-  border-top: 1px solid var(--line);
-}
-
-.slot__empty {
-  display: block;
-  width: 100%;
-  margin: 0;
-  padding: 13px;
-  font-size: 13px;
-  text-align: center;
-  cursor: pointer;
-  color: var(--text-faint);
-  background: var(--bg-sunk);
-  border: 0;
-  border-top: 1px solid var(--line);
-}
-
-.slot__empty:active {
-  color: var(--accent);
-}
-
-.empty {
-  padding: 22px 16px;
-  font-size: 14px;
-  text-align: center;
-  color: var(--text-faint);
-  background: var(--bg-sunk);
-  border: 1px dashed var(--line);
-  border-radius: var(--radius-sm);
-}
-
-/* ---------- Form ---------- */
 
 .field {
   display: grid;
-  gap: 6px;
-  margin-bottom: 14px;
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+  margin-bottom: 16px;
+}
+
+.field--full {
+  grid-column: 1 / -1;
 }
 
 .field > span {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 15px;
   color: var(--text-dim);
-}
-
-.field textarea {
-  min-height: 140px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 13px;
-  line-height: 1.5;
-  resize: vertical;
 }
 
 .field input,
 .field select,
 .field textarea {
   width: 100%;
-  min-height: 46px;
-  padding: 10px 12px;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 12px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
   -webkit-appearance: none;
   appearance: none;
 }
 
+.field input:focus,
+.field select:focus,
+.field textarea:focus,
+.search input:focus {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+::placeholder {
+  color: var(--text-faint);
+  opacity: 1;
+}
+
+.field textarea {
+  min-height: 160px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  resize: vertical;
+}
+
 .field input:disabled,
 .field select:disabled {
-  color: var(--text-faint);
-  background: var(--bg-sunk);
+  color: var(--text-dim);
   cursor: not-allowed;
+  background: var(--sunk);
+  border-color: var(--line);
   opacity: 1; /* iOS sbiadisce troppo i campi disabilitati */
 }
 
 .field select {
-  background-image: linear-gradient(45deg, transparent 50%, var(--text-dim) 50%),
-    linear-gradient(135deg, var(--text-dim) 50%, transparent 50%);
-  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
-  background-size: 5px 5px;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23455960' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  padding-right: 36px;
-}
-
-.field--inline {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-}
-
-.formgrid {
-  display: grid;
-  gap: 0 14px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  background-position: right 12px center;
 }
 
 .switch {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
-  margin-bottom: 14px;
-  font-size: 14px;
+  min-height: 44px;
+  margin-bottom: 12px;
+  font-size: 15px;
+  cursor: pointer;
 }
 
 .switch input {
-  width: 22px;
-  height: 22px;
-  accent-color: var(--accent);
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: 56px 1fr 56px;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.stepper__btn {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  color: var(--accent-press);
+  cursor: pointer;
+  background: var(--accent-soft);
+  border: 0;
+  border-radius: var(--r-ctl);
+}
+
+.stepper__btn:active {
+  background: var(--accent-mid);
+}
+
+.stepper__field {
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+  justify-content: center;
+  height: 56px;
+  font-size: 17px;
+  line-height: 54px;
+  color: var(--text-dim);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+}
+
+.stepper__field:focus-within {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.stepper__field input {
+  width: 4.5ch;
+  padding: 0;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 54px;
+  text-align: right;
+  color: var(--text);
+  background: none;
+  border: 0;
+  outline: 0;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.stepper__field input::-webkit-inner-spin-button {
+  display: none;
+}
+
+/* ---------- Scelte: pastiglie e selettore a segmenti ---------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.chip {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+}
+
+.chip[aria-pressed='true'] {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.chip--static {
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: 14px;
+  color: var(--text-dim);
+  cursor: default;
+  background: var(--sunk);
+  border-color: transparent;
+}
+
+.chips--days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(48px, 1fr));
+  overflow-x: auto;
+}
+
+.chips--days .chip {
+  padding: 8px 4px;
+}
+
+.seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--sunk);
+  border-radius: 14px;
+}
+
+.seg__btn {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-dim);
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+}
+
+.seg__btn[aria-pressed='true'] {
+  color: var(--accent-press);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(19 38 44 / 12%);
+}
+
+#rec-tabs {
+  max-width: 420px;
+  margin-bottom: 16px;
 }
 
 /* ---------- Ricerca alimenti ---------- */
 
 .search {
   position: relative;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
+}
+
+.search .ico {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  color: var(--text-dim);
+  pointer-events: none;
 }
 
 .search input {
   width: 100%;
-  min-height: 50px;
-  padding: 12px 44px 12px 14px;
-  font-size: 16px; /* sotto i 16px iOS ingrandisce la pagina al focus */
-  background: var(--bg-elev);
-  /* Verde sempre: è il campo su cui si agisce appena la modale si apre. */
-  border: 2px solid var(--accent);
-  border-radius: var(--radius-sm);
-  transition: box-shadow 0.15s;
-}
-
-/* Scrivendoci si accende anche l'alone. */
-.search input:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
-}
-
-.search input::placeholder {
-  color: var(--text-faint);
+  min-height: 52px;
+  padding: 12px 48px;
+  font-size: 17px; /* sotto i 16px iOS ingrandisce la pagina al focus */
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .search__spin {
   position: absolute;
-  top: 50%;
-  right: 14px;
-  width: 18px;
-  height: 18px;
-  margin-top: -9px;
+  top: 16px;
+  right: 16px;
+  width: 20px;
+  height: 20px;
   border: 2px solid var(--line);
   border-top-color: var(--accent);
   border-radius: 50%;
@@ -1215,66 +2107,67 @@ textarea {
   }
 }
 
-/* Suggerimenti nella modale: recenti quando la ricerca è vuota. */
 .sugglist {
-  display: grid;
-  gap: 6px;
-  min-height: 120px;
+  overflow: hidden;
+  border-radius: var(--r-ctl);
 }
 
-/* Righe basse: con la tastiera aperta ne stanno molte più a schermo.
-   Le altezze di riga sono esplicite, altrimenti il blocco delle calorie
-   (due righe: numero e "kcal/100g") detta l'altezza di tutta la voce. */
+.sugglist:has(.sugg) {
+  margin-bottom: 20px;
+  border: 1px solid var(--line);
+}
+
 .sugg {
   display: grid;
-  gap: 0 10px;
-  grid-template-columns: 30px 1fr auto;
-  grid-template-rows: 19px 15px;
+  grid-template: 20px 18px / 36px 1fr auto;
+  gap: 0 12px;
+  align-content: center;
   align-items: center;
   width: 100%;
-  min-height: 46px;
-  padding: 5px 10px;
+  min-height: 56px;
+  padding: 8px 12px;
   text-align: left;
   cursor: pointer;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 0;
+}
+
+.sugg + .sugg {
+  border-top: 1px solid var(--line);
 }
 
 .sugg:active {
-  background: var(--bg-sunk);
+  background: var(--sunk);
 }
 
-/* Posizione esplicita per ognuno: con il solo `grid-row: span 2` il blocco
-   delle calorie finiva in una TERZA riga, perché `.sugg__meta` ha la colonna
-   esplicita e sposta in avanti il cursore dell'auto-posizionamento. */
+/* Posizioni esplicite: con il solo `grid-row: span 2` le calorie finivano in
+   una terza riga. */
 .sugg__img {
   display: grid;
-  place-items: center;
   grid-area: 1 / 1 / 3 / 2;
-  width: 30px;
-  height: 30px;
-  font-size: 15px;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--accent);
   object-fit: contain;
-  background: var(--bg-sunk);
-  border-radius: 7px;
+  background: var(--sunk);
+  border-radius: 8px;
 }
 
 .sugg__name {
-  grid-area: 1 / 2 / 2 / 3;
+  grid-area: 1 / 2;
   overflow: hidden;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.35;
+  font-size: 16px;
+  line-height: 20px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .sugg__meta {
-  grid-area: 2 / 2 / 3 / 3;
+  grid-area: 2 / 2;
   overflow: hidden;
-  font-size: 11px;
-  line-height: 1.3;
+  font-size: 13px;
+  line-height: 18px;
   color: var(--text-faint);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1283,28 +2176,19 @@ textarea {
 .sugg__kcal {
   display: grid;
   grid-area: 1 / 3 / 3 / 4;
-  align-content: center;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 20px;
   text-align: right;
-  color: var(--kcal);
-  white-space: nowrap;
 }
 
 .sugg__kcal small {
-  font-size: 9px;
-  font-weight: 600;
-  line-height: 1.2;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
   color: var(--text-faint);
 }
 
-.sugglist {
-  gap: 4px;
-}
-
-/* Modale di ricerca: intestazione e piedi fissi, elenco che scorre. */
+/* Modale alta: intestazione e piede fermi, in mezzo scorre. */
 .picker {
   display: flex;
   flex-direction: column;
@@ -1312,157 +2196,148 @@ textarea {
   min-height: 0;
 }
 
-.picker__head,
-.picker__slot,
-.picker__foot {
-  flex: none;
-}
-
 .picker__head {
   display: flex;
-  gap: 12px;
-  align-items: start;
+  flex: none;
+  gap: 16px;
+  align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
+}
+
+/* Senza questo space-between centra il titolo fra copertina e chiusura. */
+.picker__head > div {
+  flex: 1;
+  min-width: 0;
 }
 
 .picker__sub {
-  margin: 2px 0 0;
-  font-size: 13px;
+  font-size: 15px;
+  line-height: 20px;
   color: var(--text-dim);
-}
-
-.picker__slot {
-  margin-bottom: 10px;
 }
 
 .picker__label {
-  margin: 4px 0 8px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-faint);
+  margin: 20px 0 8px;
+  font-size: 15px;
+  font-weight: 600;
 }
 
-/* Cosa prevede la dieta: viene per prima e si distingue. */
-.picker__label--dieta {
-  display: flex;
-  gap: 7px;
-  align-items: center;
+.search + .picker__label,
+.picker__label:first-child {
   margin-top: 0;
-  color: var(--accent);
 }
 
-.picker__label--dieta::before {
-  width: 12px;
-  height: 3px;
-  content: '';
-  background: var(--accent);
-  border-radius: 99px;
-}
-
-.dietnota {
-  margin: 14px 0 0;
-  padding: 13px 15px;
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--text-dim);
-  background: var(--accent-soft);
-  border-left: 3px solid var(--accent);
-  border-radius: var(--radius-sm);
-}
-
-.dietnota b {
-  color: var(--accent);
+.picker__label--dieta {
+  color: var(--accent-press);
 }
 
 .picker [data-mode] {
   flex: 1 1 auto;
   min-height: 0;
+  padding: 2px;
+  margin: -2px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
 
 .picker__foot {
   display: flex;
-  gap: 8px;
-  padding-top: 14px;
-  margin-top: 14px;
-  overflow-x: auto;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: 12px;
+  margin-top: 12px;
   border-top: 1px solid var(--line);
 }
 
-.picker__foot .chip {
-  flex: none;
-}
-
-/* Aggiungendo un alimento si resta qui: da questa modale si esce con "Fine". */
-.picker__fine {
-  display: grid;
-  flex: none;
-  place-items: center;
-  padding-top: 12px;
+.picker__foot .seg {
+  flex: 1 1 300px;
 }
 
 .btn--fine {
-  width: min(320px, 100%);
+  flex: 1 1 120px;
+  width: auto;
   min-height: 52px;
-  font-size: 17px;
-  letter-spacing: 0.01em;
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 14px;
+.picker__foot .btn--sm {
+  flex: none;
 }
 
-.chip {
-  padding: 8px 14px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  background: var(--bg-elev);
-  border: 1px solid var(--line);
-  border-radius: 99px;
+.picker__foot .switch {
+  flex: 1;
+  margin: 0;
 }
 
-.chip[aria-pressed='true'] {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-/* ---------- Grafici ---------- */
-
-.chartbox {
-  position: relative;
-  height: 260px;
-}
-
-.chartbox--sm {
-  height: 200px;
-}
-
-/* ---------- Sheet / modale ---------- */
+/* ---------- Finestre ----------
+   --vv-h e --vv-top arrivano da visualViewport (vedi ui.js): sono l'area
+   davvero libera, perché iOS non rimpicciolisce la pagina quando compare la
+   tastiera. La finestra si colloca sempre lì dentro. */
 
 .sheet {
   position: fixed;
-  inset: 0;
+  top: var(--vv-top, 0);
+  right: 0;
+  left: 0;
   z-index: 60;
   display: grid;
   align-items: end;
-  background: rgb(0 0 0 / 45%);
-  animation: fade 0.15s ease;
+  height: var(--vv-h, 100dvh);
 }
 
-@media (min-width: 700px) {
+.sheet::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgb(19 38 44 / 45%);
+  animation: fade 0.18s var(--ease);
+  content: '';
+}
+
+.sheet__panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(var(--vv-h, 100dvh) - 24px);
+  padding: 20px 20px calc(20px + var(--safe-b));
+  overflow-y: auto;
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  animation: rise 0.3s var(--ease);
+}
+
+.sheet__panel--lg {
+  height: var(--vv-h, 100dvh);
+  max-height: none;
+  padding: calc(var(--safe-t) + 16px) 16px calc(12px + var(--safe-b));
+  overflow: hidden;
+  border-radius: 0;
+}
+
+@media (min-width: 744px) {
   .sheet {
     align-items: center;
     justify-items: center;
+  }
+
+  .sheet__panel {
+    width: 520px;
+    padding: 24px;
+    border-radius: 20px;
+  }
+
+  .sheet__panel--sm {
+    width: 420px;
+  }
+
+  .sheet__panel--lg {
+    width: min(720px, calc(100vw - 48px));
+    height: min(920px, calc(var(--vv-h, 100dvh) - 32px));
+    padding: 20px 24px 16px;
   }
 }
 
@@ -1472,227 +2347,109 @@ textarea {
   }
 }
 
-.sheet__panel {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-height: 88dvh;
-  padding: 20px 20px calc(20px + var(--safe-b));
-  overflow-y: auto;
-  background: var(--bg-elev);
-  border-radius: 22px 22px 0 0;
-  animation: rise 0.2s ease;
-}
-
-/* La modale di ricerca occupa tutto lo schermo su telefono e iPad: con la
-   tastiera aperta lo spazio è poco e i risultati devono restare visibili.
-   --vv-h arriva da visualViewport (vedi ui.js): è l'altezza davvero libera,
-   perché iOS non rimpicciolisce la finestra quando compare la tastiera. */
-@media (min-width: 700px) {
-  .sheet__panel {
-    width: min(560px, 92vw);
-    padding-bottom: 20px;
-    border-radius: 22px;
-  }
-
-  .sheet__panel--sm {
-    width: min(440px, 92vw);
-  }
-}
-
-/* Fino a 900px la modale di ricerca prende tutto lo schermo: con la tastiera
-   aperta lo spazio è poco e i risultati devono restare visibili.
-   La media query sta DOPO quella a 700px, altrimenti quella vincerebbe. */
-@media (max-width: 899px) {
-  .sheet__panel--lg {
-    width: 100%;
-    max-width: none;
-    height: var(--vv-h, 100dvh);
-    max-height: none;
-    padding: calc(var(--safe-t) + 14px) 14px calc(14px + var(--safe-b));
-    overflow: hidden;
-    border-radius: 0;
-  }
-
-  .sheet:has(.sheet__panel--lg) {
-    align-items: start;
-    padding-top: var(--vv-top, 0px);
-  }
-}
-
-/* Da schermo largo resta una finestra: lì la tastiera non copre nulla. */
-@media (min-width: 900px) {
-  .sheet__panel--lg {
-    width: min(760px, 94vw);
-    height: min(820px, 88dvh);
-    max-height: none;
-    padding: 20px;
-    overflow: hidden;
-    border-radius: 22px;
-  }
-}
-
 @keyframes rise {
   from {
-    transform: translateY(18px);
     opacity: 0;
+    transform: translateY(12px);
   }
 }
 
 .sheet__panel h2 {
-  margin-bottom: 4px;
-  font-size: 19px;
+  font-size: 20px;
 }
 
-.sheet__panel > p {
-  margin: 0 0 18px;
-  font-size: 14px;
+.sheet__panel > h2 + p {
+  margin: 4px 0 20px;
   color: var(--text-dim);
 }
 
-/* Scheda porzione: nome a sinistra, valori nutrizionali in alto a destra,
-   aggiornati mentre si scrivono i grammi. */
+/* Scheda porzione: nome a sinistra, valori aggiornati a destra. */
 .porzione__head {
   display: flex;
   gap: 16px;
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .porzione__who {
   min-width: 0;
 }
 
-.porzione__who h2 {
-  margin-bottom: 3px;
-  font-size: 19px;
-}
-
 .porzione__who p {
-  margin: 0;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--text-dim);
 }
 
-.porzione__slot {
-  margin-top: 4px !important;
-  font-weight: 600;
-  color: var(--accent) !important;
+.porzione__who .porzione__slot {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 4px;
+  font-weight: 500;
+  color: var(--accent-press);
 }
 
 .porzione__valori {
   display: grid;
   flex: none;
-  gap: 1px;
-  padding: 10px 14px;
   text-align: right;
-  background: var(--bg-sunk);
-  border-radius: var(--radius-sm);
 }
 
 .porzione__kcal {
-  font-size: 24px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.15;
-  color: var(--kcal);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 32px;
 }
 
 .porzione__kcal small {
-  margin-left: 3px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-faint);
+  margin-left: 4px;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text-dim);
 }
 
 .porzione__macro {
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
+  font-size: 14px;
   color: var(--text-dim);
   white-space: nowrap;
 }
 
-.porzione__macro b {
-  margin-right: 3px;
-  font-weight: 700;
-  color: var(--text-faint);
-}
-
-/* Anteprima macro (idee ricette e editor). */
-.preview {
+.preview,
+.planbar {
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 4px 16px;
   align-items: baseline;
   justify-content: space-between;
-  flex-wrap: wrap;
-  padding: 14px 16px;
+  padding: 12px 16px;
   margin-bottom: 16px;
-  background: var(--bg-sunk);
-  border-radius: var(--radius-sm);
+  background: var(--sunk);
+  border-radius: var(--r-ctl);
 }
 
-.preview__k {
-  font-size: 26px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--kcal);
+.list--compact + .preview,
+.empty + .preview {
+  margin-top: 16px;
+}
+
+.preview__k,
+.planbar__k {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
 }
 
 .preview__k small {
-  font-size: 14px;
-  color: var(--text-faint);
-}
-
-.preview__m {
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 400;
   color: var(--text-dim);
 }
 
-/* Totale calorie nell'intestazione di una card. */
-.bigkcal {
-  font-size: 20px;
-  font-variant-numeric: tabular-nums;
-  color: var(--kcal);
-  white-space: nowrap;
-}
-
-.bigkcal span {
-  margin-left: 4px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-faint);
-}
-
-/* Riepilogo del giorno pianificato. */
-.planbar {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  padding: 12px 14px;
-  margin-bottom: 18px;
-  background: var(--bg-sunk);
-  border-left: 4px solid var(--ok);
-  border-radius: var(--radius-sm);
-}
-
-.planbar--off {
-  border-left-color: var(--danger);
-}
-
-.planbar__k {
-  font-size: 19px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
+.preview__m,
 .planbar__d,
 .planbar__m {
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
+  font-size: 15px;
   color: var(--text-dim);
 }
 
@@ -1700,92 +2457,93 @@ textarea {
   margin-left: 8px;
 }
 
-.chips--days {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  -webkit-overflow-scrolling: touch;
+/* Nel piano la barra sta su carta bianca: la scala ha bisogno di contrasto. */
+.planbar:has(.scale) {
+  padding: 0;
+  margin-bottom: 24px;
+  background: none;
 }
 
-.chips--days .chip {
-  flex: none;
+.planbar .scale {
+  flex: 1 0 100%;
+  margin-top: 8px;
 }
 
-/* Card account nella sezione Profilo. */
+#plan > .slots + .btn {
+  margin-top: 16px;
+}
+
+/* ---------- Account ---------- */
+
 .account {
   display: grid;
-  gap: 4px 16px;
   grid-template-columns: auto 1fr;
+  gap: 0 16px;
   align-items: center;
 }
 
 .account__pic {
-  width: 56px;
-  height: 56px;
-  grid-row: span 2;
   display: grid;
   place-items: center;
-  overflow: hidden;
-  font-size: 26px;
+  width: 56px;
+  height: 56px;
   object-fit: cover;
-  background: var(--bg-sunk);
+  color: var(--text-dim);
+  background: var(--sunk);
   border-radius: 50%;
 }
 
 .account__name {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 600;
 }
 
 .account__mail {
-  margin: 0;
-  font-size: 14px;
+  overflow: hidden;
+  font-size: 15px;
   color: var(--text-dim);
+  text-overflow: ellipsis;
 }
 
 .account__acts {
   display: flex;
-  gap: 8px;
   flex-wrap: wrap;
   grid-column: 1 / -1;
-  margin-top: 14px;
+  gap: 8px;
+  margin-top: 16px;
 }
 
-.account__acts .btn + .btn {
-  margin-top: 0;
-}
-
-@media (min-width: 620px) {
-  .account__acts {
-    grid-column: 3;
-    grid-row: 1 / span 2;
-    margin-top: 0;
-  }
-
+@media (min-width: 744px) {
   .account {
     grid-template-columns: auto 1fr auto;
   }
+
+  .account__acts {
+    grid-column: auto;
+    margin-top: 0;
+  }
 }
 
-/* ---------- Toast ---------- */
+/* ---------- Messaggi brevi ---------- */
 
 .toast {
   position: fixed;
   bottom: calc(var(--nav-h) + var(--safe-b) + 16px);
   left: 50%;
   z-index: 80;
-  max-width: min(420px, 92vw);
-  padding: 12px 18px;
-  font-size: 14px;
+  width: max-content;
+  max-width: min(440px, 92vw);
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: 500;
   color: #fff;
   pointer-events: none;
-  background: #23272f;
-  border-radius: 99px;
-  box-shadow: var(--shadow);
+  background: var(--text);
+  border-radius: 12px;
+  box-shadow: var(--float);
   opacity: 0;
   transform: translate(-50%, 12px);
-  transition: opacity 0.2s, transform 0.2s;
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
 }
 
 .toast.is-visible {
@@ -1798,16 +2556,97 @@ textarea {
 }
 
 .toast[data-kind='ok'] {
-  background: var(--accent);
+  background: var(--accent-press);
 }
 
-@media (min-width: 860px) {
+@media (min-width: 744px) {
   .toast {
-    bottom: 24px;
+    bottom: calc(var(--safe-b) + 24px);
   }
 }
 
-/* ---------- Tabelle (piano settimanale, storico misure) ---------- */
+/* ---------- Grafici, legende, tabelle ---------- */
+
+.chartbox {
+  position: relative;
+  height: 220px;
+}
+
+.chartbox--lg {
+  height: 280px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+.dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  vertical-align: -1px;
+  border-radius: 3px;
+}
+
+.dot--protein,
+.split__protein { background: var(--protein); }
+.dot--carbs,
+.split__carbs { background: var(--carbs); }
+.dot--fat,
+.split__fat { background: var(--fat); }
+
+.split {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.legend--col {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  font-size: 15px;
+}
+
+.legend--col li {
+  display: grid;
+  grid-template-columns: auto 1fr auto 48px;
+  align-items: center;
+  min-height: 40px;
+  border-top: 1px solid var(--line);
+}
+
+.legend--col li:first-child {
+  border-top: 0;
+}
+
+.legend--col b {
+  text-align: right;
+  color: var(--text);
+}
+
+.datatable {
+  margin-top: 12px;
+}
+
+.datatable summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--accent-press);
+  cursor: pointer;
+}
 
 .tablewrap {
   overflow-x: auto;
@@ -1817,13 +2656,12 @@ textarea {
 table {
   width: 100%;
   border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
 }
 
 th,
 td {
-  padding: 10px 12px;
-  font-size: 14px;
+  padding: 12px;
+  font-size: 15px;
   text-align: right;
   white-space: nowrap;
   border-bottom: 1px solid var(--line);
@@ -1831,61 +2669,33 @@ td {
 
 th:first-child,
 td:first-child {
+  padding-left: 0;
   text-align: left;
 }
 
-thead th {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+td:first-child::first-letter {
   text-transform: uppercase;
-  color: var(--text-faint);
+}
+
+thead th {
+  font-weight: 500;
+  color: var(--text-dim);
 }
 
 tbody tr:last-child td {
-  border-bottom: none;
+  border-bottom: 0;
 }
 
-.loading {
-  padding: 40px;
-  text-align: center;
-  color: var(--text-faint);
-}
+/* ---------- Ricette e diete ---------- */
 
-/* Card ricetta: il nome è un titolo vero, non un'etichetta di sezione. */
-.recipe .card__head h2 {
-  font-size: 17px;
-  letter-spacing: -0.01em;
-  text-transform: none;
-  color: var(--text);
-}
-
-.recipe__ing {
-  margin: 0 0 14px;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  font-size: 13px;
-  color: var(--text-faint);
-}
-
-.recipe__acts {
-  display: flex;
-  gap: 8px;
-}
-
-.recipe__acts .btn + .btn {
-  margin-top: 0;
-}
-
-/* Diete mensili. */
+.ideagrid,
 .dietgrid {
   display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 264px), 1fr));
+  gap: 16px;
 }
 
+.ideacard,
 .dietcard {
   display: grid;
   align-content: start;
@@ -1893,150 +2703,120 @@ tbody tr:last-child td {
   padding: 0;
   text-align: left;
   cursor: pointer;
-  background: var(--bg-elev);
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  transition: transform 0.15s;
+  border-radius: var(--r-card);
+  transition: border-color 0.15s var(--ease);
 }
 
+.ideacard:active,
 .dietcard:active {
-  transform: scale(0.985);
+  border-color: var(--accent);
 }
 
-.cover--diet {
-  height: 118px;
+@media (hover: hover) {
+  .ideacard:hover,
+  .dietcard:hover {
+    border-color: var(--line-strong);
+  }
 }
 
-.cover--diet .cover__icon {
-  font-size: 46px;
-}
-
+.ideacard__body,
 .dietcard__body {
   display: grid;
-  gap: 5px;
-  padding: 14px 16px 16px;
+  gap: 4px;
+  padding: 16px;
 }
 
-.dietcard__name {
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.dietcard__claim {
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--text-dim);
-}
-
-.dietcard__macro {
-  margin-top: 3px;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-faint);
-}
-
-.dietcard__macro b {
-  font-size: 15px;
-  color: var(--kcal);
-}
-
-/* Pannello Idee. */
-.ideagrid {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
-}
-
-.ideacard {
-  display: grid;
-  align-content: start;
-  overflow: hidden;
-  padding: 0;
-  text-align: left;
-  cursor: pointer;
-  background: var(--bg-elev);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-
-.ideacard:active {
-  background: var(--bg-sunk);
-}
-
-.ideacard__body {
-  display: grid;
-  gap: 7px;
-  padding: 13px 16px 15px;
-}
-
-/* Copertina generata: gradiente per momento del pasto + emoji del piatto.
-   Il velo radiale evita che il colore risulti piatto. */
+/* Copertina: icona su fondo neutro, la foto la copre quando c'è. */
 .cover {
   position: relative;
   display: grid;
   place-items: center;
-  height: 88px;
+  height: 128px;
   overflow: hidden;
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
-.cover::after {
-  position: absolute;
-  inset: 0;
-  content: '';
-  background: radial-gradient(120% 90% at 22% 12%, rgb(255 255 255 / 26%), transparent 62%);
-}
-
-.cover__icon {
-  position: relative;
-  z-index: 1;
-  font-size: 40px;
-  line-height: 1;
-  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 28%));
-}
-
-/* La foto copre gradiente ed emoji. Se non carica non si vede nulla di rotto:
-   sotto c'è già la copertina generata. */
 .cover__img {
   position: absolute;
   inset: 0;
-  z-index: 2;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-/* La copertina tocca i bordi della card: serve annullare il padding. */
-.card--flush {
-  padding: 0 18px 18px;
-  overflow: hidden;
-}
-
-.cover--wide {
-  height: 96px;
-  margin: 0 -18px;
+.cover--diet {
+  height: 144px;
 }
 
 .cover--sm {
   flex: none;
-  width: 54px;
-  height: 54px;
-  border-radius: 14px;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
 }
 
-.cover--sm .cover__icon {
-  font-size: 26px;
+.card--flush {
+  padding: 0 20px 20px;
+  overflow: hidden;
 }
 
-.picker__head--cover {
-  align-items: center;
+.cover--wide {
+  height: 112px;
+  margin: 0 -20px 16px;
 }
 
-/* Senza questo space-between centra il blocco del titolo fra copertina e X. */
-.picker__head > div {
+.recipe__preview .cover--wide {
+  margin: 0 0 16px;
+  border-radius: var(--r-ctl);
+}
+
+.recipe {
+  display: flex;
+  flex-direction: column;
+}
+
+.recipe .card__head {
+  margin-bottom: 4px;
+}
+
+.recipe__ing {
+  margin: 12px 0 16px;
+}
+
+.recipe__ing,
+.ideacard__ing {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-faint);
+}
+
+.recipe__acts {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.recipe__acts .btn {
   flex: 1;
-  min-width: 0;
+}
+
+.bigkcal {
+  font-size: 19px;
+  white-space: nowrap;
+}
+
+.bigkcal span {
+  margin-left: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-dim);
 }
 
 .ideacard__top {
@@ -2046,99 +2826,59 @@ tbody tr:last-child td {
   justify-content: space-between;
 }
 
-.ideacard__name {
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.3;
+.ideacard__name,
+.dietcard__name {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
 }
 
 .ideacard__kcal {
-  font-size: 19px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--kcal);
+  font-size: 17px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
 .ideacard__kcal small {
-  margin-left: 2px;
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--text-faint);
-}
-
-.ideacard__macro {
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
+  margin-left: 4px;
+  font-size: 13px;
+  font-weight: 400;
   color: var(--text-dim);
 }
 
-.ideacard__ing {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  font-size: 12px;
-  color: var(--text-faint);
+.ideacard__macro,
+.dietcard__claim,
+.dietcard__macro {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-dim);
 }
 
-.ideacard__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 2px;
+.dietcard__macro {
+  margin-top: 4px;
 }
 
-.tagpill {
-  padding: 2px 8px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-radius: 99px;
-}
-
-.chip--static {
-  cursor: default;
-  background: var(--accent-soft);
-  border-color: transparent;
-  color: var(--accent);
-}
-
-.chip small {
-  margin-left: 4px;
-  font-size: 11px;
-  opacity: 0.65;
-}
-
-.food__row--static {
-  cursor: default;
-}
-
-.idea__credit {
-  margin: 10px 0 0;
-  font-size: 12px;
-  color: var(--text-faint);
+.dietcard__macro b {
+  color: var(--text);
 }
 
 .idea__steps {
-  margin: 0;
-  padding: 14px 16px;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--text-dim);
-  background: var(--bg-sunk);
-  border-radius: var(--radius-sm);
+  max-width: 68ch;
+  line-height: 26px;
 }
 
-/* Avvisi dell'import piano. */
-.warnlist {
-  margin: 0;
-  padding: 12px 14px 12px 30px;
+.idea__credit {
+  margin-top: 8px;
   font-size: 13px;
-  color: var(--text-dim);
-  background: var(--bg-sunk);
-  border-radius: var(--radius-sm);
+  color: var(--text-faint);
+}
+
+.warnlist {
+  padding: 12px 16px;
+  font-size: 14px;
+  color: var(--warn-ink);
+  background: var(--warn-soft);
+  border-radius: var(--r-ctl);
 }
 
 .warnlist li + li {
@@ -2146,10 +2886,10 @@ tbody tr:last-child td {
 }
 
 code {
-  padding: 1px 5px;
+  padding: 0 4px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.9em;
-  background: var(--bg-sunk);
+  background: var(--sunk);
   border-radius: 4px;
 }
 

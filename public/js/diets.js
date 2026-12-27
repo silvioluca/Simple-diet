@@ -44,7 +44,6 @@ export function hydrateDiet(diet) {
       }
     : { ...EMPTY_MACROS };
 
-  const [c1, c2] = diet.color;
   return {
     ...diet,
     plan,
@@ -52,7 +51,6 @@ export function hydrateDiet(diet) {
     media,
     mancanti,
     photo: DIET_PHOTOS[diet.id] || null,
-    cover: `linear-gradient(135deg, ${c1}, ${c2})`,
     // Quanti alimenti in tutta la settimana
     conteggio: Object.values(plan).reduce((a, v) => a + v.length, 0)
   };

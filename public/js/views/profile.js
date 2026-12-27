@@ -1,13 +1,15 @@
 import { state, saveProfile, saveTargets, refreshState, latestMeasure } from '../store.js';
 import { ACTIVITY_LEVELS, GOALS } from '../config.js';
-import { statHTML, confirmSheet } from '../ui.js';
+import { statHTML, confirmSheet, signed } from '../ui.js';
+import { icon } from '../icons.js';
+import { isInstalled } from '../install.js';
 import { logout } from '../auth.js';
 import { esc, fmt, num, bmr, tdee, age, suggestTargets, macroKcal, toast } from '../utils.js';
 import { render } from '../router.js';
 
 function formHTML(p) {
   return `
-    <div class="formgrid">
+    <div class="formgrid formgrid--wide">
       <label class="field"><span>Sesso</span>
         <select id="f-sex">
           <option value="m" ${p.sex === 'm' ? 'selected' : ''}>Uomo</option>
@@ -27,7 +29,7 @@ function formHTML(p) {
           ).join('')}
         </select>
       </label>
-      <label class="field"><span>Obiettivo</span>
+      <label class="field"><span>Tipo di percorso</span>
         <select id="f-goal">
           ${GOALS.map(
             (g) => `<option value="${g.id}" ${p.goal === g.id ? 'selected' : ''}>${g.label}</option>`
@@ -47,7 +49,7 @@ export async function renderProfile(view) {
 
   view.innerHTML = `
     <section class="card account">
-      ${user.photoURL ? `<img class="account__pic" src="${esc(user.photoURL)}" alt="" />` : '<span class="account__pic account__pic--none">👤</span>'}
+      ${user.photoURL ? `<img class="account__pic" src="${esc(user.photoURL)}" alt="" />` : `<span class="account__pic account__pic--none">${icon('user', 26)}</span>`}
       <div class="account__who">
         <p class="account__name">${esc(user.displayName || 'Account')}</p>
         <p class="account__mail">${esc(user.email || '')}</p>
@@ -58,14 +60,24 @@ export async function renderProfile(view) {
       </div>
     </section>
 
+    ${
+      isInstalled()
+        ? ''
+        : `<section class="card installcard">
+            ${icon('tablet', 28)}
+            <div><h2>Tieni Simple Diet sull’iPad</h2>
+              <p>Icona nella schermata Home, schermo intero e consultazione anche senza rete.</p></div>
+            <button class="btn btn--sm" type="button" data-install>Installa</button>
+          </section>`
+    }
+
     <h2 class="sectiontitle">Dati personali</h2>
-    <div class="grid grid--stats">
-      ${statHTML({ label: 'Età', value: fmt(age(p.birthDate)), unit: 'anni', tone: 'grape' })}
-      ${statHTML({ label: 'Metabolismo basale', value: fmt(bmr(p)), unit: 'kcal', hint: 'Mifflin-St Jeor', tone: 'protein' })}
-      ${statHTML({ label: 'Fabbisogno (TDEE)', value: fmt(tdee(p)), unit: 'kcal', hint: 'Basale × attività', tone: 'carbs' })}
+    <div class="stats">
+      ${statHTML({ label: 'Età', value: fmt(age(p.birthDate)), unit: 'anni' })}
+      ${statHTML({ label: 'Metabolismo basale', value: fmt(bmr(p)), unit: 'kcal', hint: 'Mifflin-St Jeor' })}
+      ${statHTML({ label: 'Fabbisogno (TDEE)', value: fmt(tdee(p)), unit: 'kcal', hint: 'Basale × attività' })}
       ${statHTML({
-        label: 'Target consigliato',
-        tone: 'kcal',
+        label: 'Obiettivo consigliato',
         value: fmt(suggestTargets(p).kcal),
         unit: 'kcal',
         hint: GOALS.find((g) => g.id === p.goal)?.label || ''
@@ -74,17 +86,18 @@ export async function renderProfile(view) {
 
     <section class="card section">
       <div class="card__head">
-        <h2>Misure e obiettivo</h2>
+        <h2>Corpo e attività</h2>
         <button class="btn btn--ghost btn--sm" type="button" id="sync-weight">Usa ultimo peso</button>
       </div>
       ${formHTML(p)}
-      <p class="stat__hint" style="margin:0 0 14px">
-        Questi valori alimentano il calcolo del fabbisogno usato qui sotto.
+      <p class="stat__hint formnote">
+        Questi valori alimentano il calcolo del fabbisogno usato qui sotto. Il peso da
+        raggiungere e le tappe si scelgono in <a href="#/obiettivi">Obiettivi</a>.
       </p>
       <button class="btn" id="save-profile" type="button">Salva profilo</button>
     </section>
 
-    <h2 class="sectiontitle">Obiettivi giornalieri</h2>
+    <h2 class="sectiontitle">Calorie e macro al giorno</h2>
     <section class="card">
       <label class="switch">
         <input type="checkbox" id="t-auto" ${state.targets.auto ? 'checked' : ''} />
@@ -104,7 +117,7 @@ export async function renderProfile(view) {
           <input id="t-fat" type="number" inputmode="numeric" min="0" step="1"
                  value="${num(state.targets.fat)}" ${state.targets.auto ? 'disabled' : ''} /></label>
       </div>
-      <p class="stat__hint" id="t-check"></p>
+      <p class="stat__hint formnote" id="t-check"></p>
       <button class="btn" id="save-targets" type="button">Salva obiettivi</button>
     </section>`;
 
@@ -134,7 +147,7 @@ export async function renderProfile(view) {
     const m = await latestMeasure();
     if (!m?.weight) return toast('Nessuna pesata registrata nelle Misure', 'error');
     view.querySelector('#f-weight').value = m.weight;
-    toast(`Peso aggiornato a ${fmt(m.weight, 1)} kg — ricorda di salvare`);
+    toast(`Peso aggiornato a ${fmt(m.weight, 1)} kg: ricorda di salvare`);
   });
 
   // ---- obiettivi giornalieri ----
@@ -150,7 +163,7 @@ export async function renderProfile(view) {
     });
     const delta = Math.round(daMacro - num(macroInputs[0].value));
     check.textContent = `I macro impostati valgono ${fmt(daMacro)} kcal (${
-      delta === 0 ? 'coerente' : `${delta > 0 ? '+' : ''}${fmt(delta)} rispetto al target`
+      delta === 0 ? 'coerente' : `${signed(delta)} rispetto all’obiettivo`
     }).`;
   };
   macroInputs.forEach((i) => i.addEventListener('input', paintCheck));
@@ -174,7 +187,7 @@ export async function renderProfile(view) {
       carbs: num(macroInputs[2].value),
       fat: num(macroInputs[3].value)
     };
-    if (t.kcal < 800) return toast('Target calorico troppo basso (minimo 800 kcal)', 'error');
+    if (t.kcal < 800) return toast('Obiettivo calorico troppo basso: il minimo è 800 kcal', 'error');
     await saveTargets(t);
     await refreshState();
     toast('Obiettivi salvati', 'ok');
@@ -191,7 +204,8 @@ export async function renderProfile(view) {
     const ok = await confirmSheet({
       title: 'Uscire dall’account?',
       text: 'Dovrai accedere di nuovo con Google alla prossima apertura.',
-      confirmLabel: 'Esci'
+      confirmLabel: 'Esci',
+      danger: false
     });
     if (ok) await logout();
   });

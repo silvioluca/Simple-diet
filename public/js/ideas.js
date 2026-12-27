@@ -1,8 +1,11 @@
 // Logica delle Idee ricette: risolve gli ingredienti sulla tabella alimenti,
 // calcola le macro e filtra per ingrediente o per tag.
-import { RECIPE_IDEAS, IDEA_ICONS, IDEA_TONES, IDEA_PHOTOS } from './data/recipe-ideas.js';
+import { RECIPE_IDEAS, IDEA_PHOTOS } from './data/recipe-ideas.js';
 import { findBaseFood, normalize } from './data/foods-base.js';
 import { recipeTotals, recipePer100, num, round } from './utils.js';
+
+/** Icona della copertina quando la foto manca o non carica. */
+const MOMENT_ICON = { colazione: 'coffee', pranzo: 'utensils', cena: 'cooking-pot', contorno: 'salad' };
 
 /**
  * Da idea a ricetta completa: ogni ingrediente prende le macro dalla tabella.
@@ -28,12 +31,10 @@ export function hydrateIdea(idea) {
   const servings = Math.max(1, num(idea.servings, 1));
 
   const momento = ['colazione', 'pranzo', 'cena', 'contorno'].find((t) => idea.tags.includes(t));
-  const [c1, c2] = IDEA_TONES[momento] || IDEA_TONES.default;
 
   return {
     ...idea,
-    icon: IDEA_ICONS[idea.id] || '🍽️',
-    cover: `linear-gradient(135deg, ${c1}, ${c2})`,
+    icon: MOMENT_ICON[momento] || 'utensils',
     photo: IDEA_PHOTOS[idea.id] || null,
     momento: momento || 'piatto',
     ingredients,
@@ -59,50 +60,34 @@ export const IDEAS = RECIPE_IDEAS.map(hydrateIdea);
 // Copertine per le ricette dell'utente
 // ---------------------------------------------------------------------------
 
-/** Emoji per categoria della tabella alimenti. */
+/** Icona per categoria della tabella alimenti. */
 const CATEGORY_ICON = {
-  Frutta: '🍎',
-  Verdura: '🥬',
-  Carne: '🍗',
-  Pesce: '🐟',
-  'Uova e latticini': '🧀',
-  'Cereali e pane': '🍞',
-  Legumi: '🫘',
-  'Frutta secca e semi': '🥜',
-  'Primi piatti': '🍝',
-  'Secondi e piatti unici': '🍲',
-  'Contorni e piatti freddi': '🥗',
-  'Colazione e snack': '🥐',
-  'Condimenti e salse': '🫙',
-  Dolci: '🍰',
-  Bevande: '🥤',
-  'Integratori e dietetici': '💪',
-  'Spezie ed erbe': '🌿',
-  'Fast food e da asporto': '🍔'
+  Frutta: 'apple',
+  Verdura: 'carrot',
+  Carne: 'beef',
+  Pesce: 'fish',
+  'Uova e latticini': 'egg',
+  'Cereali e pane': 'wheat',
+  Legumi: 'bean',
+  'Frutta secca e semi': 'nut',
+  'Primi piatti': 'utensils',
+  'Secondi e piatti unici': 'cooking-pot',
+  'Contorni e piatti freddi': 'salad',
+  'Colazione e snack': 'croissant',
+  'Condimenti e salse': 'soup',
+  Dolci: 'cake-slice',
+  Bevande: 'glass-water',
+  'Integratori e dietetici': 'dumbbell',
+  'Spezie ed erbe': 'leaf',
+  'Fast food e da asporto': 'sandwich'
 };
 
 // Categorie che non caratterizzano il piatto: l'olio è in quasi tutte le ricette.
 const CATEGORIE_DEBOLI = new Set(['Condimenti e salse', 'Spezie ed erbe', 'Bevande']);
 
-const TONI = [
-  ['#4a9fd8', '#2f6aa8'],
-  ['#7a6cd6', '#524aad'],
-  ['#5ec27a', '#358a55'],
-  ['#f0a94b', '#dd7a2e'],
-  ['#5aa9a0', '#37776f'],
-  ['#d8687f', '#a8405a']
-];
-
-/** Somma stabile dei caratteri: stesso nome, stesso colore, sempre. */
-function hash(text) {
-  let h = 0;
-  for (let i = 0; i < String(text).length; i++) h = (h * 31 + String(text).charCodeAt(i)) >>> 0;
-  return h;
-}
-
 /**
- * Copertina per una ricetta creata dall'utente: emoji dedotta dall'ingrediente
- * che pesa di più (ignorando olio e spezie) e colore stabile dal nome.
+ * Copertina per una ricetta creata dall'utente: icona dedotta dall'ingrediente
+ * che pesa di più (ignorando olio e spezie).
  * Se la ricetta ha `photo` quella vince, come per le idee.
  */
 export function coverForRecipe(recipe) {
@@ -112,10 +97,8 @@ export function coverForRecipe(recipe) {
     .filter((x) => x.food && !CATEGORIE_DEBOLI.has(x.food.category))
     .sort((a, b) => num(b.i.grams) - num(a.i.grams))[0];
 
-  const [c1, c2] = TONI[hash(recipe?.name || '') % TONI.length];
   return {
-    icon: CATEGORY_ICON[principale?.food.category] || '📖',
-    cover: `linear-gradient(135deg, ${c1}, ${c2})`,
+    icon: CATEGORY_ICON[principale?.food.category] || 'book-open',
     photo: recipe?.photo?.url ? recipe.photo : null
   };
 }

@@ -6,23 +6,45 @@ giorno per giorno, più ricette, piano alimentare settimanale e misure corporee.
 - **Zero build step** — HTML + CSS + JavaScript ES module serviti così come sono.
 - **Firebase** — Auth con Google (accesso limitato a email autorizzate) + Firestore.
 - **Ricerca alimenti** — tabella locale di alimenti sfusi + Open Food Facts per i confezionati.
-- **Mobile / iPad first** — nav a schede in basso su telefono, colonna laterale su iPad,
-  safe-area insets, swipe orizzontale per cambiare giorno, tema chiaro e scuro.
+- **iPad first** — barra laterale su iPad, schede in basso su telefono, bersagli di almeno
+  44 px, safe-area insets, swipe orizzontale per cambiare giorno. Il tema è sempre chiaro.
 
 ## Sezioni
 
 | Sezione | Contenuto |
 |---|---|
-| **Dashboard** | Anello calorie rimanenti, barre macro, stat card (assunte, media 7 gg, peso, variazione 30 gg), avvisi automatici, grafici kcal e macro a 14 giorni, ripartizione calorica del giorno, trend peso. Pulsante `+` per registrare subito un pasto |
+| **Riepilogo** | Frase del giorno, calorie e macro su scala con intervallo di riferimento (±10%), percorso del peso, obiettivi della settimana, avvisi, grafici kcal e macro a 14 giorni, trend peso. Pulsante `+` per registrare subito un pasto |
 | **Pasti** | Diario per 6 slot (colazione → dopo cena). Pulsante `+` flottante che indovina il pasto dall'ora. Ricerca unificata, barcode, inserimento manuale, import del piano del giorno |
-| **Ricette** | Due pannelli. *Le mie ricette*: ingredienti + porzioni → kcal e macro per porzione, riutilizzabili nei suggerimenti. *Idee*: 51 ricette dietetiche pronte, filtrabili per ingrediente e per tipo, da aggiungere al diario regolando la grammatura |
-| **Dieta** | Tre diete mensili pronte (mediterranea, vegetariana, proteica) con foto, applicabili al piano; piano settimanale per giorno, copia su altri giorni, import/export |
+| **Ricette** | Due pannelli. *Le mie ricette*: ingredienti + porzioni → kcal e macro per porzione, riutilizzabili nei suggerimenti. *Idee*: 71 ricette dietetiche pronte, filtrabili per ingrediente e per tipo, da aggiungere al diario regolando la grammatura |
+| **Dieta** | Sei diete mensili pronte con foto, applicabili al piano; piano settimanale per giorno, copia su altri giorni, import/export |
 | **Misure** | Peso, massa grassa, petto, vita, fianchi, braccio, coscia, collo. BMI, rapporto vita/fianchi, delta 7 e 30 giorni, grafico per metrica, storico |
+| **Obiettivi** | Peso obiettivo diviso in tappe, obiettivi settimanali regolabili (diario, proteine, calorie), prossimi traguardi e traguardi raggiunti |
 | **Profilo** (topbar) | Dati personali (BMR Mifflin-St Jeor → TDEE), obiettivi giornalieri automatici o manuali, account Google, uscita |
+
+## Obiettivi e traguardi
+
+La logica sta in [progress.js](public/js/progress.js), senza accesso a rete o DOM; le frasi
+in [encourage.js](public/js/encourage.js). Regole:
+
+- tutto si ricava da diario e pesate, niente punti o livelli;
+- per le calorie conta stare **dentro** l'intervallo, mai "meno è meglio";
+- un traguardo raggiunto resta raggiunto, anche se poi il peso oscilla;
+- in discesa non si può scegliere un peso obiettivo sotto un BMI di 18,5;
+- le frasi riconoscono quello che è stato fatto e non rimproverano.
+
+## Installazione su iPad
+
+Pulsante **Installa** nell'app, oppure in Safari: **Condividi → Aggiungi alla schermata
+Home**. L'app si apre a schermo intero e parte anche senza rete, se è già stata aperta una
+volta online.
+
+Per l'app installata va usato **Firebase Hosting**: da GitHub Pages il login con Google
+funziona solo nella scheda di Safari (vedi il commento su `authDomain` in
+[config.js](public/js/config.js)).
 
 ## Diete mensili
 
-[monthly-diets.js](public/js/data/monthly-diets.js) definisce tre impostazioni alimentari.
+[monthly-diets.js](public/js/data/monthly-diets.js) definisce sei impostazioni alimentari.
 Ognuna è una **settimana tipo** che si ripete per il mese, con la ripartizione dei
 macronutrienti consigliata:
 
@@ -50,6 +72,12 @@ La pagina non scorre mai: scorre solo `<main>`. Serve a tenere ferma la barra di
 navigazione in basso — su Safari mobile un elemento `position: fixed` si sposta quando la
 barra degli strumenti del browser si comprime allo scroll.
 
+| Larghezza | Navigazione |
+|---|---|
+| fino a 743 px | schede in basso |
+| 744–1099 px (iPad verticale) | colonna di 96 px, icona e nome |
+| da 1100 px (iPad orizzontale) | colonna di 224 px |
+
 ## Ricerca alimenti
 
 Tre sorgenti, interrogate insieme:
@@ -70,7 +98,7 @@ tutta la ricerca.
 
 ## Idee ricette
 
-[recipe-ideas.js](public/js/data/recipe-ideas.js) contiene 51 ricette dietetiche italiane
+[recipe-ideas.js](public/js/data/recipe-ideas.js) contiene 71 ricette dietetiche italiane
 con grammature esatte. **Gli ingredienti citano i nomi della tabella alimenti e le macro
 non sono duplicate**: vengono calcolate da lì, quindi non possono divergere. Un test
 verifica che ogni ingrediente sia risolvibile.
@@ -90,8 +118,7 @@ e regolando i grammi, con scorciatoie da ½ a 2 porzioni.
 
 ### Copertine e foto
 
-Ogni idea ha una **copertina generata**: emoji del piatto su un gradiente che indica il
-momento del pasto (colazione arancio, pranzo blu, cena viola, contorno verde).
+Ogni idea ha una **copertina generata**: un'icona al tratto su fondo chiaro.
 
 Sopra può esserci una **foto vera**. Le foto non si scaricano a runtime: si risolvono una
 volta sola con [scripts/fetch-pexels.mjs](scripts/fetch-pexels.mjs) e finiscono in
@@ -110,9 +137,8 @@ Se una foto manca o smette di rispondere, l'immagine viene rimossa e riaffiora l
 copertina generata: nessun riquadro rotto.
 
 Le ricette create dall'utente non passano da Pexels — servirebbe la chiave nel browser.
-Hanno una **copertina dedotta automaticamente**: emoji della categoria dell'ingrediente
-che pesa di più (ignorando olio e spezie, presenti quasi ovunque) e colore stabile
-derivato dal nome. In alternativa si incolla l'indirizzo di un'immagine nell'editor.
+Hanno una **copertina dedotta automaticamente**: l'icona della categoria dell'ingrediente
+che pesa di più (ignorando olio e spezie, presenti quasi ovunque). In alternativa si incolla l'indirizzo di un'immagine nell'editor.
 
 **Perché non Google Immagini:** non esiste un'API pubblica. Lo scraping è bloccato da CORS
 e vietato dai termini d'uso; *Custom Search JSON API* richiede una chiave che nel JS di
@@ -226,6 +252,8 @@ esistere, altrimenti il deploy fallisce.
 users/{uid}
   profile  { sex, birthDate, heightCm, weightKg, activity, goal, proteinPerKg, fatPercent }
   targets  { kcal, protein, carbs, fat, auto }
+  goals    { weight: { id, start, startDate, target } | null, weekly: { diary, protein, kcal } }
+  milestones { id: { d: data, t: titolo, s: visto } }
   plan     { "1".."7": [ { slot, name, grams, per100 } ] }     // 1 = lunedì
 
 users/{uid}/entries/{id}

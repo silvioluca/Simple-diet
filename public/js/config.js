@@ -34,14 +34,14 @@ export const ALLOWED_EMAILS = ['silvio.phy@gmail.com', 'sara.scavo63@gmail.com',
 export const OFF_COUNTRY = 'it';
 
 // Slot pasto disponibili, in ordine di visualizzazione.
-// `fromHour` serve a indovinare lo slot quando si apre il pulsante + globale.
+// `icon` è un nome di icons.js. `fromHour` serve a indovinare lo slot quando si apre il pulsante + globale.
 export const MEAL_SLOTS = [
-  { id: 'colazione', label: 'Colazione', icon: '☕', fromHour: 5 },
-  { id: 'spuntino1', label: 'Spuntino mattina', icon: '🍎', fromHour: 10 },
-  { id: 'pranzo', label: 'Pranzo', icon: '🍝', fromHour: 12 },
-  { id: 'spuntino2', label: 'Spuntino pomeriggio', icon: '🥜', fromHour: 15 },
-  { id: 'cena', label: 'Cena', icon: '🍗', fromHour: 18 },
-  { id: 'spuntino3', label: 'Dopo cena', icon: '🍫', fromHour: 21 }
+  { id: 'colazione', label: 'Colazione', icon: 'coffee', fromHour: 5 },
+  { id: 'spuntino1', label: 'Spuntino mattina', icon: 'apple', fromHour: 10 },
+  { id: 'pranzo', label: 'Pranzo', icon: 'utensils', fromHour: 12 },
+  { id: 'spuntino2', label: 'Spuntino pomeriggio', icon: 'nut', fromHour: 15 },
+  { id: 'cena', label: 'Cena', icon: 'cooking-pot', fromHour: 18 },
+  { id: 'spuntino3', label: 'Dopo cena', icon: 'moon', fromHour: 21 }
 ];
 
 /** Slot più probabile per l'ora corrente. */

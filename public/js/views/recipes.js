@@ -1,7 +1,9 @@
 import { listRecipes, saveRecipe, deleteRecipe, addEntry, rememberFood, state } from '../store.js';
 import { filterIdeas, ideaToFood, coverForRecipe } from '../ideas.js';
 import { MEAL_SLOTS, slotForNow } from '../config.js';
-import { openSheet, confirmSheet, PLUS_SVG } from '../ui.js';
+import { openSheet, confirmSheet, stepperHTML } from '../ui.js';
+import { icon } from '../icons.js';
+import { celebrateNew } from '../milestones.js';
 import { openFoodPicker } from './meals.js';
 import { invalidateLocalIndex } from '../foodsearch.js';
 import {
@@ -31,7 +33,7 @@ function ingredientHTML(item, index) {
         <span class="food__name">${esc(item.name)}</span>
         <span class="food__qty">${fmt(item.grams)} g</span>
         <span class="food__kcal">${fmt(m.kcal)}<small> kcal</small></span>
-        <button class="food__x" type="button" data-drop="${index}" aria-label="Togli ${esc(item.name)}">✕</button>
+        <button class="food__x" type="button" data-drop="${index}" aria-label="Togli ${esc(item.name)}">${icon('x', 18)}</button>
       </div>
     </li>`;
 }
@@ -56,12 +58,12 @@ function recipeEditor(recipe, onSaved) {
       fat: totals.fat / servings
     };
     return `
-      <div class="formgrid">
+      <div class="formgrid formgrid--name">
         <label class="field"><span>Nome della ricetta</span>
           <input id="r-name" type="text" value="${esc(draft.name)}" placeholder="Es. Pasta al tonno" /></label>
         <label class="field"><span>Porzioni</span>
           <input id="r-serv" type="number" inputmode="numeric" min="1" step="1" value="${servings}" /></label>
-        <label class="field" style="grid-column:1/-1"><span>Foto (indirizzo immagine, facoltativo)</span>
+        <label class="field field--full"><span>Foto (indirizzo immagine, facoltativo)</span>
           <input id="r-photo" type="url" inputmode="url" placeholder="https://…  lascia vuoto per la copertina automatica"
                  value="${esc(draft.photoUrl)}" /></label>
       </div>
@@ -74,22 +76,22 @@ function recipeEditor(recipe, onSaved) {
         )}
       </div>
 
-      <div class="slot__head" style="padding-left:0">
+      <div class="slot__head slot__head--nudo">
         <span class="slot__name">Ingredienti</span>
         <span class="slot__sum">${draft.ingredients.length ? `${fmt(totalGrams)} g totali` : ''}</span>
-        <button class="addbtn addbtn--sm" type="button" id="r-add" aria-label="Aggiungi ingrediente">${PLUS_SVG}</button>
+        <button class="addbtn addbtn--sm" type="button" id="r-add" aria-label="Aggiungi ingrediente">${icon('plus')}</button>
       </div>
       ${
         draft.ingredients.length
           ? `<ul class="list list--compact" id="r-list">${draft.ingredients.map(ingredientHTML).join('')}</ul>`
-          : '<p class="slot__empty">Nessun ingrediente. Premi + per aggiungerne uno.</p>'
+          : '<p class="empty">Aggiungi gli ingredienti con il pulsante +: calorie e macro si calcolano da soli.</p>'
       }
 
-      <div class="preview" style="margin-top:16px">
+      <div class="preview">
         <span class="preview__k">${fmt(perServing.kcal)}<small> kcal/porzione</small></span>
         <span class="preview__m">P ${fmt(perServing.protein, 1)} · C ${fmt(perServing.carbs, 1)} · G ${fmt(perServing.fat, 1)} g</span>
       </div>
-      <p class="stat__hint" style="margin:0 0 16px">
+      <p class="stat__hint formnote">
         Totale ricetta: ${fmt(totals.kcal)} kcal su ${fmt(totalGrams)} g.
         I valori si riferiscono al peso degli ingredienti crudi.
       </p>
@@ -104,7 +106,7 @@ function recipeEditor(recipe, onSaved) {
       <header class="picker__head">
         <div><h2>${recipe ? 'Modifica ricetta' : 'Nuova ricetta'}</h2>
           <p class="picker__sub">Gli ingredienti diventano un alimento riutilizzabile</p></div>
-        <button class="iconbtn" data-close type="button" aria-label="Chiudi">✕</button>
+        <button class="iconbtn" data-close type="button" aria-label="Chiudi">${icon('x')}</button>
       </header>
       <div data-mode="edit" id="r-body">${body()}</div>
     </div>`,
@@ -199,8 +201,7 @@ function recipeEditor(recipe, onSaved) {
           html: `
             <h2>${esc(food.name)}</h2>
             <p>${fmt(food.per100.kcal)} kcal per 100 g</p>
-            <label class="field"><span>Grammi</span>
-              <input id="ig-g" type="number" inputmode="decimal" min="1" step="1" value="${food.servingG || 100}" /></label>
+            ${stepperHTML({ id: 'ig-g', value: food.servingG || 100, step: 10, unit: 'g', label: 'Grammi' })}
             <button class="btn" id="ig-ok" type="button">Aggiungi alla ricetta</button>
             <button class="btn btn--ghost" data-close type="button">Annulla</button>`,
           onMount: (p2, close2) => {
@@ -243,11 +244,11 @@ function ideaSheet(idea) {
         ${coverHTML(idea, 'cover--sm')}
         <div><h2>${esc(idea.name)}</h2>
           <p class="picker__sub">${idea.minutes} min · ${idea.servings} porzioni · ${fmt(idea.totalGrams)} g totali</p></div>
-        <button class="iconbtn" data-close type="button" aria-label="Chiudi">✕</button>
+        <button class="iconbtn" data-close type="button" aria-label="Chiudi">${icon('x')}</button>
       </header>
 
       <div data-mode="idea">
-        <div class="chips" style="margin-bottom:14px">
+        <div class="chips">
           ${idea.tags.map((t) => `<span class="chip chip--static">${esc(t)}</span>`).join('')}
         </div>
 
@@ -265,7 +266,7 @@ function ideaSheet(idea) {
             .join('')}
         </ul>
 
-        <p class="picker__label" style="margin-top:16px">Procedimento</p>
+        <p class="picker__label">Procedimento</p>
         <p class="idea__steps">${esc(idea.steps)}</p>
         ${
           idea.photo?.credit
@@ -273,7 +274,7 @@ function ideaSheet(idea) {
             : ''
         }
 
-        <p class="picker__label" style="margin-top:16px">Aggiungi al diario</p>
+        <p class="picker__label">Aggiungi al diario</p>
         <div class="formgrid">
           <label class="field"><span>Quantità in grammi</span>
             <input id="id-g" type="number" inputmode="decimal" min="1" step="5" value="${start}" /></label>
@@ -281,7 +282,7 @@ function ideaSheet(idea) {
             <select id="id-slot">
               ${MEAL_SLOTS.map(
                 (s) =>
-                  `<option value="${s.id}" ${s.id === slotForNow() ? 'selected' : ''}>${s.icon} ${s.label}</option>`
+                  `<option value="${s.id}" ${s.id === slotForNow() ? 'selected' : ''}>${s.label}</option>`
               ).join('')}
             </select></label>
         </div>
@@ -301,7 +302,7 @@ function ideaSheet(idea) {
       </div>
 
       <footer class="picker__foot">
-        <button class="btn btn--sm" type="button" id="id-add" style="width:auto">Aggiungi a ${esc(formatDateLong(state.selectedDate).toLowerCase())}</button>
+        <button class="btn" type="button" id="id-add">Aggiungi a ${esc(formatDateLong(state.selectedDate).toLowerCase())}</button>
       </footer>
     </div>`,
 
@@ -358,7 +359,8 @@ function ideaSheet(idea) {
           });
           invalidateLocalIndex();
           close();
-          toast(`"${idea.name}" aggiunto al diario`, 'ok');
+          toast(`${idea.name}: aggiunto al diario`, 'ok');
+          celebrateNew();
         } catch (err) {
           toast(`Aggiunta fallita: ${err.message}`, 'error');
         }
@@ -368,16 +370,16 @@ function ideaSheet(idea) {
 }
 
 /**
- * Copertina: gradiente + emoji sempre presenti, foto sovrapposta se c'è.
- * Se la foto non carica l'immagine resta invisibile e riaffiora il gradiente:
+ * Copertina: icona sempre presente, foto sovrapposta se c'è.
+ * Se la foto non carica l'immagine viene tolta e riaffiora l'icona:
  * nessun riquadro rotto, nessun handler onerror.
  */
 function coverHTML(idea, extraClass = '') {
   const photo = idea.photo?.url
     ? `<img class="cover__img" src="${esc(idea.photo.url)}" alt="" loading="lazy" decoding="async" />`
     : '';
-  return `<span class="cover ${extraClass}" style="background:${idea.cover}" aria-hidden="true">
-            <span class="cover__icon">${idea.icon}</span>${photo}
+  return `<span class="cover ${extraClass}" aria-hidden="true">
+            ${icon(idea.icon, extraClass === 'cover--sm' ? 24 : 36)}${photo}
           </span>`;
 }
 
@@ -406,22 +408,23 @@ function ideasPanelHTML() {
   const shown = filterIdeas(ideaFilters);
 
   return `
-    <div class="search" style="margin-bottom:12px">
+    <div class="search">
+      ${icon('search')}
       <input id="idea-q" type="search" value="${esc(ideaFilters.text)}" autocomplete="off"
-             placeholder="Cerca per nome o ingrediente: pollo, ceci, avena…" />
+             placeholder="Cerca per nome o ingrediente" aria-label="Cerca fra le idee" />
     </div>
 
-    <div class="chips" id="idea-tag" style="margin-bottom:16px">
+    <div class="chips" id="idea-tag">
       <button class="chip" type="button" data-tag="" aria-pressed="${!ideaFilters.tag}">Tutte</button>
       ${QUICK_TAGS.map(
         (t) =>
           `<button class="chip" type="button" data-tag="${esc(t)}" aria-pressed="${
             ideaFilters.tag === t
-          }">${esc(t)}</button>`
+          }">${esc(t.charAt(0).toUpperCase() + t.slice(1))}</button>`
       ).join('')}
     </div>
 
-    <p class="picker__label">${shown.length} idee</p>
+    <p class="picker__label">${shown.length} ${shown.length === 1 ? 'idea' : 'idee'}</p>
     ${
       shown.length
         ? `<div class="ideagrid">${shown.map(ideaCardHTML).join('')}</div>`
@@ -441,11 +444,11 @@ function recipeCardHTML(recipe) {
   return `
     <section class="card card--flush recipe">
       ${coverHTML(coverForRecipe(recipe), 'cover--wide')}
-      <div class="card__head" style="margin-top:14px">
+      <div class="card__head">
         <h2>${esc(recipe.name)}</h2>
         <strong class="bigkcal">${fmt(per.kcal)}<span>kcal/porz.</span></strong>
       </div>
-      <p class="stat__hint" style="margin:0 0 12px">
+      <p class="stat__hint">
         ${fmt(servings)} porzioni · ${fmt(recipe.totalGrams)} g · ${recipe.ingredients?.length || 0} ingredienti<br />
         P ${fmt(per.protein, 1)} · C ${fmt(per.carbs, 1)} · G ${fmt(per.fat, 1)} g a porzione
       </p>
@@ -460,24 +463,25 @@ function recipeCardHTML(recipe) {
 function mineePanelHTML(recipes) {
   return recipes.length
     ? `<div class="grid">${recipes.map(recipeCardHTML).join('')}</div>`
-    : `<p class="empty">Nessuna ricetta tua. Creane una con il pulsante +, oppure parti
-         dal pannello Idee. Le ricette diventano alimenti riutilizzabili nei pasti.</p>`;
+    : `<p class="empty">Qui trovi le ricette che crei con il pulsante +. Una volta salvate
+         si aggiungono ai pasti come un alimento qualsiasi.</p>`;
 }
 
-export async function renderRecipes(view) {
+export async function renderRecipes(view, alive = () => true) {
   const recipes = await listRecipes();
+  if (!alive()) return;
 
   view.innerHTML = `<div id="recipes-root">
-    <div class="chips" style="margin:0 0 14px" id="rec-tabs" role="tablist">
-      <button class="chip" type="button" data-panel="idee" aria-pressed="${panelOpen === 'idee'}">💡 Idee</button>
-      <button class="chip" type="button" data-panel="mie" aria-pressed="${panelOpen === 'mie'}">📒 Le mie ricette</button>
+    <div class="seg" id="rec-tabs">
+      <button class="seg__btn" type="button" data-panel="idee" aria-pressed="${panelOpen === 'idee'}">${icon('cooking-pot', 18)}Idee</button>
+      <button class="seg__btn" type="button" data-panel="mie" aria-pressed="${panelOpen === 'mie'}">${icon('book-open', 18)}Le mie ricette</button>
     </div>
 
     <div id="rec-panel">${
       panelOpen === 'idee' ? ideasPanelHTML() : mineePanelHTML(recipes)
     }</div>
 
-    <button class="addbtn addbtn--fab" type="button" id="new-recipe" aria-label="Nuova ricetta">${PLUS_SVG}</button>
+    <button class="addbtn addbtn--fab" type="button" id="new-recipe" aria-label="Nuova ricetta">${icon('plus', 28)}</button>
   </div>`;
 
   const panelBox = view.querySelector('#rec-panel');

@@ -1175,83 +1175,9 @@ export const RECIPE_IDEAS = [
 // rispondono 503; Unsplash e le banche foto richiedono chiave e licenza.
 // Un'immagine sbagliata è peggio di nessuna immagine.
 //
-// Quindi copertina generata: emoji scelta a mano per ogni ricetta + gradiente
-// per momento del pasto. Offline, immediata, nessuna licenza, sempre coerente.
+// Quindi, quando manca la foto, copertina neutra con l'icona del momento del
+// pasto (vedi ideas.js). Offline, immediata, sempre coerente.
 // ---------------------------------------------------------------------------
-
-export const IDEA_ICONS = {
-  'porridge-mirtilli': '🫐',
-  'yogurt-bowl-proteica': '🍓',
-  'pancake-proteici-banana': '🥞',
-  'toast-avocado-uovo': '🥑',
-  'overnight-oats': '🥣',
-  'pasta-integrale-zucchine-gamberi': '🍤',
-  'pasta-pomodorini-ricotta': '🍅',
-  'farro-verdure': '🥗',
-  'quinoa-ceci-curry': '🍛',
-  'zuppa-lenticchie': '🍲',
-  'risotto-zucca-leggero': '🎃',
-  'pasta-legumi-pomodoro': '🍝',
-  'merluzzo-forno-patate': '🐟',
-  'salmone-asparagi': '🍣',
-  'insalata-tonno-fagioli': '🥫',
-  'orata-verdure': '🐠',
-  'polpette-tonno-forno': '🍡',
-  'pollo-limone-rosmarino': '🍋',
-  'pollo-verdure-wok': '🥘',
-  'tacchino-insalata': '🥙',
-  'polpette-manzo-sugo': '🧆',
-  'bresaola-rucola-grana': '🥩',
-  'frittata-zucchine-forno': '🍳',
-  'tofu-verdure': '🥦',
-  'burger-lenticchie': '🍔',
-  'parmigiana-leggera': '🍆',
-  'ceci-spinaci': '🌿',
-  'vellutata-zucca-zenzero': '🥕',
-  'insalata-quinoa-avocado': '🥑',
-  'peperoni-ripieni-riso': '🫑',
-  'insalata-finocchi-arance': '🍊',
-  'verdure-grigliate': '🔥',
-  'patate-forno-rosmarino': '🥔',
-  'caponata-leggera': '🍆',
-  'hummus-casalingo': '🫓',
-  'poke-salmone': '🍱',
-  'buddha-bowl': '🫕',
-  'chili-vegetariano': '🌶️',
-  'cous-cous-pollo-verdure': '🍗',
-  'uova-pomodoro-shakshuka': '🍳',
-  'insalata-riso-integrale': '🍚',
-  'zuppa-ceci-rosmarino': '🥣',
-  'omelette-spinaci-feta': '🧀',
-  'seitan-peperoni': '🫑',
-  'frittata-albumi-verdure': '🥚',
-  'pollo-patate-dolci': '🍠',
-  'insalata-greca': '🫒',
-  'crema-funghi-orzo': '🍄',
-  'gamberi-zucchine-limone': '🦐',
-  'sformato-broccoli': '🥦',
-  'tempeh-verdure': '🥬',
-  'yogurt-cacao-banana': '🍫',
-  'pane-ricotta-miele': '🍯',
-  'crema-zucchine-menta': '🌱',
-  'pollo-broccoli-riso': '🍚',
-  'insalata-farro-tonno': '🐟',
-  'uova-avocado-pomodorini': '🍳',
-  'salmone-quinoa-asparagi': '🐠',
-  'zuppa-orzo-verdure': '🍲',
-  'spiedini-pollo-peperoni': '🍢',
-  'melanzane-ripiene-quinoa': '🍆',
-  'pasta-fredda-mozzarella': '🧀',
-  'frittata-spinaci-patate': '🥔',
-  'bowl-ceci-tahina': '🥣',
-  'merluzzo-zucchine-limone': '🍋',
-  'riso-venere-gamberi': '🦐',
-  'tacos-fagioli': '🌮',
-  'crema-piselli-menta': '🫛',
-  'tacchino-funghi': '🍄',
-  'insalata-polpo-patate': '🐙',
-  'lenticchie-riso-curry': '🍛'
-};
 
 /**
  * Foto dei piatti, risolte una volta sola e incorporate qui: nessuna chiave API
@@ -1332,15 +1258,6 @@ export const IDEA_PHOTOS = {
   'zuppa-ceci-rosmarino': { url: 'https://images.pexels.com/photos/33597401/pexels-photo-33597401.jpeg?auto=compress&cs=tinysrgb&h=350', credit: "Brad Hines / Pexels" },
   'zuppa-lenticchie': { url: 'https://images.pexels.com/photos/20004800/pexels-photo-20004800.jpeg?auto=compress&cs=tinysrgb&h=350', credit: "Rahul Sonawane / Pexels" },
   'zuppa-orzo-verdure': { url: 'https://images.pexels.com/photos/17312402/pexels-photo-17312402.jpeg?auto=compress&cs=tinysrgb&h=350', credit: "Victor Cayke / Pexels" }
-};
-
-/** Gradiente per momento del pasto: dà un colpo d'occhio alla griglia. */
-export const IDEA_TONES = {
-  colazione: ['#f0a94b', '#dd7a2e'],
-  pranzo: ['#4a9fd8', '#2f6aa8'],
-  cena: ['#7a6cd6', '#524aad'],
-  contorno: ['#5ec27a', '#358a55'],
-  default: ['#5aa9a0', '#37776f']
 };
 
 export const IDEA_COUNT = RECIPE_IDEAS.length;

@@ -1,88 +1,110 @@
-// Componenti riusabili: anello calorie, barre macro, sheet modale.
+// Componenti riusabili: scala graduata, statistiche, avvisi, sheet modale.
 import { esc, fmt, clamp, num } from './utils.js';
+import { icon } from './icons.js';
+import { TOLERANCE } from './progress.js';
 
-/** Icona "+" come SVG: il glifo di testo non si centra mai nel cerchio,
- *  perché la sua altezza dipende dalle metriche del font. */
-export const PLUS_SVG =
-  '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-  '<path d="M12 5.5v13M5.5 12h13" fill="none" stroke="currentColor" ' +
-  'stroke-width="2.6" stroke-linecap="round"/></svg>';
+const pct = (value, max) => `${round2(clamp((value / max) * 100, 0, 100))}%`;
+const round2 = (n) => Math.round(n * 100) / 100;
 
-const RING_R = 62;
-const RING_C = 2 * Math.PI * RING_R;
-
-/** Anello di progresso calorie + numero di kcal rimanenti al centro. */
-export function ringHTML(consumed, target) {
+/**
+ * Scala graduata con intervallo di riferimento, come nei referti di laboratorio:
+ * la fascia chiara è "dove stare" (±10%), non un tetto da non superare.
+ *
+ * `parts`: [{ label, value }] divide il riempimento (es. un tratto per pasto).
+ * `ticks`: passo delle tacche; se manca, la scala è quella compatta dei macro.
+ */
+export function scaleHTML({ value, target, unit, tone = 'kcal', parts = null, ticks = 0, label }) {
   const t = Math.max(1, num(target));
-  const pct = clamp(consumed / t, 0, 1);
-  const offset = RING_C * (1 - pct);
-  const left = Math.round(t - consumed);
-  const over = left < 0;
+  const v = Math.max(0, num(value));
+  const max = Math.max(t * 1.25, v * 1.04);
+  const lo = t * (1 - TOLERANCE);
+  const hi = t * (1 + TOLERANCE);
+
+  const fill = (parts || [{ value: v }])
+    .filter((p) => p.value > 0)
+    .map((p) => `<span style="flex-grow:${round2(p.value)}"></span>`)
+    .join('');
+
+  let marks = '';
+  if (ticks) {
+    // Un'etichetta ogni quattro tacche, o più rade se la scala è lunga.
+    const major = ticks * (max > 3600 ? 4 : 2);
+    for (let x = 0; x <= max; x += ticks) {
+      const isMajor = x % major === 0;
+      marks += `<span class="scale__tick${isMajor ? ' is-major' : ''}" style="left:${pct(x, max)}">${
+        isMajor ? `<i>${fmt(x)}</i>` : ''
+      }</span>`;
+    }
+  }
+
   return `
-    <div class="ring">
-      <div class="ring__wrap">
-        <svg class="ring__svg" viewBox="0 0 148 148" aria-hidden="true">
-          <circle class="ring__track" cx="74" cy="74" r="${RING_R}"></circle>
-          <circle class="ring__bar" cx="74" cy="74" r="${RING_R}"
-                  stroke="${over ? 'var(--danger)' : 'var(--kcal)'}"
-                  stroke-dasharray="${RING_C.toFixed(1)}"
-                  stroke-dashoffset="${offset.toFixed(1)}"></circle>
-        </svg>
-        <div class="ring__center">
-          <span class="ring__num">${fmt(Math.abs(left))}</span>
-          <span class="ring__cap">${over ? 'kcal oltre' : 'kcal rimaste'}</span>
-        </div>
+    <div class="scale scale--${tone}${ticks ? ' scale--big' : ''}" role="img"
+         aria-label="${esc(label)}: ${fmt(v)} ${unit}, intervallo di riferimento da ${fmt(lo)} a ${fmt(hi)}">
+      <div class="scale__track">
+        <span class="scale__band" style="left:${pct(lo, max)};width:${pct(hi - lo, max)}"></span>
+        <span class="scale__fill" style="width:${pct(v, max)}">${fill}</span>
       </div>
-      <div>
-        <p class="stat__label">Calorie</p>
-        <p class="stat__value">${fmt(consumed)}<span class="stat__unit">/ ${fmt(t)} kcal</span></p>
-        <p class="stat__hint">${Math.round(pct * 100)}% del fabbisogno giornaliero</p>
-      </div>
+      ${ticks ? `<div class="scale__ticks" aria-hidden="true">${marks}</div>` : ''}
     </div>`;
 }
 
 const MACRO_META = [
-  { key: 'protein', name: 'Proteine', cls: 'protein' },
-  { key: 'carbs', name: 'Carboidrati', cls: 'carbs' },
-  { key: 'fat', name: 'Grassi', cls: 'fat' }
+  { key: 'protein', name: 'Proteine' },
+  { key: 'carbs', name: 'Carboidrati' },
+  { key: 'fat', name: 'Grassi' }
 ];
 
-/** Tre barre proteine/carboidrati/grassi con valore su target. */
+/** Tre scale compatte proteine/carboidrati/grassi con valore su obiettivo. */
 export function macroBarsHTML(totals, targets) {
-  return `<div class="macros">${MACRO_META.map(({ key, name, cls }) => {
+  return `<div class="macros">${MACRO_META.map(({ key, name }) => {
     const value = num(totals[key]);
-    const target = Math.max(1, num(targets[key]));
-    const pct = clamp((value / target) * 100, 0, 100);
-    const over = value > target * 1.05;
+    const target = num(targets[key]);
     return `
       <div>
         <div class="macro__top">
           <span class="macro__name">${name}</span>
-          <span class="macro__val">${fmt(value)} / ${fmt(target)} g</span>
+          <span class="macro__val"><b>${fmt(value)}</b> / ${fmt(target)} g</span>
         </div>
-        <div class="bar">
-          <div class="bar__fill bar__fill--${over ? 'over' : cls}" style="width:${pct}%"></div>
-        </div>
+        ${scaleHTML({ value, target, unit: 'grammi', tone: key, label: name })}
       </div>`;
   }).join('')}</div>`;
 }
 
-/** `tone`: kcal | protein | carbs | fat | ok — colora bordo e valore. */
-export function statHTML({ label, value, unit = '', hint = '', hintClass = '', tone = '' }) {
+export function statHTML({ label, value, unit = '', hint = '', hintClass = '' }) {
   return `
-    <div class="stat${tone ? ` stat--${tone}` : ''}">
+    <div class="stat">
       <span class="stat__label">${esc(label)}</span>
       <span class="stat__value">${value}${unit ? `<span class="stat__unit">${esc(unit)}</span>` : ''}</span>
       ${hint ? `<span class="stat__hint ${hintClass}">${hint}</span>` : ''}
     </div>`;
 }
 
-export function alertHTML({ kind = 'warn', icon = '⚠️', title, text }) {
+const ALERT_ICON = { warn: 'info', ok: 'circle-check' };
+
+export function alertHTML({ kind = 'warn', title, text }) {
   return `
     <div class="alert alert--${kind}">
-      <span aria-hidden="true">${icon}</span>
-      <span><strong>${esc(title)}</strong><span>${esc(text)}</span></span>
+      ${icon(ALERT_ICON[kind] || 'info')}
+      <div><strong>${esc(title)}</strong><p>${esc(text)}</p></div>
     </div>`;
+}
+
+/** Numero con segno, per le variazioni: il meno è quello tipografico. */
+export function signed(value, decimals = 0) {
+  const n = num(value);
+  return `${n > 0 ? '+' : n < 0 ? '−' : ''}${fmt(Math.abs(n), decimals)}`;
+}
+
+/**
+ * Una variazione di peso si colora solo quando va nella direzione scelta.
+ * Mai in rosso: il peso oscilla e un rialzo non è un errore.
+ */
+export function deltaClass(delta, { goals, profile }) {
+  if (!delta) return '';
+  const w = goals?.weight;
+  const wantsLess = w ? w.target < w.start : String(profile?.goal).startsWith('cut');
+  const wantsMore = w ? w.target > w.start : String(profile?.goal).startsWith('bulk');
+  return (delta < 0 && wantsLess) || (delta > 0 && wantsMore) ? 'stat__hint--good' : '';
 }
 
 // ---------- Sheet modale ----------
@@ -91,9 +113,9 @@ let activeSheet = null;
 
 /**
  * Su iOS la comparsa della tastiera NON riduce l'altezza della finestra: una
- * modale alta 100dvh resterebbe per metà nascosta dietro la tastiera, ed è
- * proprio la parte con l'elenco dei risultati. `visualViewport` dà l'altezza
- * realmente visibile, e la si riporta al pannello.
+ * modale centrata sullo schermo resterebbe per metà dietro la tastiera.
+ * `visualViewport` dà l'area realmente visibile e la modale si adatta a quella,
+ * sia in verticale sia in orizzontale.
  * Ritorna la funzione per smettere di ascoltare.
  */
 function adattaAllaTastiera(wrap) {
@@ -115,32 +137,42 @@ function adattaAllaTastiera(wrap) {
 
 /**
  * Apre un pannello modale. `onMount(panel, close)` riceve il nodo per attaccare
- * gli handler. `size`: 'sm' | 'md' (default) | 'lg'.
+ * gli handler. `size`: 'sm' | 'md' (default) | 'lg'. `label`: nome accessibile,
+ * se manca si usa il primo titolo del pannello.
  * Ritorna la funzione di chiusura.
  */
-export function openSheet({ html, onMount, onClose, size = 'md' }) {
+export function openSheet({ html, onMount, onClose, size = 'md', label = '' }) {
   closeSheet();
   const root = document.getElementById('modal-root');
+  const app = document.getElementById('app');
+  const opener = document.activeElement;
   const wrap = document.createElement('div');
-  wrap.className = 'sheet';
+  wrap.className = `sheet sheet--${size}`;
   wrap.innerHTML = `<div class="sheet__panel sheet__panel--${size}" role="dialog" aria-modal="true"></div>`;
   const panel = wrap.firstElementChild;
   panel.innerHTML = html;
+  panel.setAttribute('aria-label', label || panel.querySelector('h2')?.textContent || 'Finestra');
   root.appendChild(wrap);
+  // Quello che sta sotto non è raggiungibile né da tastiera né da VoiceOver.
+  if (app) app.inert = true;
 
-  const smettiAdattare = size === 'lg' ? adattaAllaTastiera(wrap) : () => {};
-  wrap.cleanup = smettiAdattare;
+  const smettiAdattare = adattaAllaTastiera(wrap);
+  const onKey = (e) => {
+    if (e.key === 'Escape') close();
+  };
+  wrap.cleanup = () => {
+    smettiAdattare();
+    document.removeEventListener('keydown', onKey);
+    if (app) app.inert = false;
+  };
 
   const close = () => {
     if (activeSheet !== wrap) return;
-    smettiAdattare();
+    wrap.cleanup();
     wrap.remove();
-    document.removeEventListener('keydown', onKey);
     activeSheet = null;
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
     onClose?.();
-  };
-  const onKey = (e) => {
-    if (e.key === 'Escape') close();
   };
 
   wrap.addEventListener('click', (e) => {
@@ -155,37 +187,63 @@ export function openSheet({ html, onMount, onClose, size = 'md' }) {
 }
 
 export function closeSheet() {
-  // Anche la chiusura "dall'esterno" deve smettere di ascoltare il viewport.
+  // Anche la chiusura "dall'esterno" deve liberare listener e pagina sotto.
   activeSheet?.cleanup?.();
   activeSheet?.remove();
   activeSheet = null;
 }
 
 /** Conferma bloccante per le azioni distruttive. */
-export function confirmSheet({ title, text, confirmLabel = 'Elimina' }) {
+export function confirmSheet({ title, text, confirmLabel = 'Elimina', danger = true }) {
   return new Promise((resolve) => {
     let answered = false;
-    const done = (value) => {
-      answered = true;
-      resolve(value);
-    };
-    const close = openSheet({
+    openSheet({
       size: 'sm',
       html: `
         <h2>${esc(title)}</h2>
         <p>${esc(text)}</p>
-        <button class="btn btn--danger" data-yes type="button">${esc(confirmLabel)}</button>
-        <button class="btn btn--ghost" data-close type="button">Annulla</button>`,
-      onMount: (panel, closeFn) => {
+        <div class="btnrow">
+          <button class="btn btn--ghost" data-close type="button">Annulla</button>
+          <button class="btn ${danger ? 'btn--danger' : ''}" data-yes type="button">${esc(confirmLabel)}</button>
+        </div>`,
+      onMount: (panel, close) => {
         panel.querySelector('[data-yes]').addEventListener('click', () => {
-          done(true);
-          closeFn();
+          answered = true;
+          resolve(true);
+          close();
         });
       },
       onClose: () => {
         if (!answered) resolve(false);
       }
     });
-    void close;
   });
 }
+
+// ---------- Quantità con − e + ----------
+
+/** Campo numerico con pulsanti grandi: su iPad evita di aprire la tastiera. */
+export function stepperHTML({ id, value, step = 10, min = 0, unit = '', label }) {
+  return `
+    <div class="stepper" data-stepper data-step="${step}" data-min="${min}">
+      <button class="stepper__btn" type="button" data-dir="-1" aria-label="Diminuisci">${icon('minus', 22)}</button>
+      <label class="stepper__field">
+        <span class="sr-only">${esc(label)}</span>
+        <input type="number" id="${id}" inputmode="decimal" min="${min}" step="any" value="${value}" />
+        ${unit ? `<span aria-hidden="true">${esc(unit)}</span>` : ''}
+      </label>
+      <button class="stepper__btn" type="button" data-dir="1" aria-label="Aumenta">${icon('plus', 22)}</button>
+    </div>`;
+}
+
+// Un solo ascoltatore per tutti gli stepper: avvisa con un normale evento input.
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest?.('.stepper__btn');
+  if (!btn) return;
+  const box = btn.closest('[data-stepper]');
+  const input = box.querySelector('input');
+  const step = num(box.dataset.step, 1);
+  const next = num(input.value) + Number(btn.dataset.dir) * step;
+  input.value = Math.max(num(box.dataset.min), Math.round(next * 10) / 10);
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+});

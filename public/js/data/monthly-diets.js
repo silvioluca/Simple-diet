@@ -19,8 +19,7 @@ export const MONTHLY_DIETS = [
       'L’impostazione più studiata al mondo. Carboidrati integrali come base, pesce ' +
       'due o tre volte a settimana, legumi al posto della carne rossa, olio ' +
       'extravergine come unico grasso da condimento e verdura a ogni pasto.',
-    color: ['#3d8bcd', '#2b5f91'],
-    icon: '🫒',
+    icon: 'fish',
     // Ripartizione calorica indicativa: 50% carboidrati, 20% proteine, 30% grassi
     split: { carbs: 50, protein: 20, fat: 30 },
     highlights: ['Pesce 3 volte a settimana', 'Legumi 3 volte', 'Carne rossa una volta'],
@@ -90,9 +89,8 @@ export const MONTHLY_DIETS = [
       'Nessuna carne né pesce. Le proteine arrivano da legumi, uova, latticini, ' +
       'tofu e tempeh, abbinati a cereali per completare gli aminoacidi. Attenzione ' +
       'a ferro e vitamina B12: la vitamina C dei vegetali aiuta ad assorbire il ferro.',
-    color: ['#4faa63', '#2f7845'],
     split: { carbs: 50, protein: 20, fat: 30 },
-    icon: '🥬',
+    icon: 'carrot',
     highlights: ['Legumi ogni giorno', 'Uova 4 a settimana', 'Cereali integrali'],
     meals: {
       1: [
@@ -161,9 +159,8 @@ export const MONTHLY_DIETS = [
       'Pensata per chi si allena o è in deficit calorico: circa 2 g di proteine per ' +
       'chilo di peso, carboidrati concentrati attorno all’allenamento, grassi ' +
       'moderati. In deficit le proteine alte proteggono la massa magra e saziano di più.',
-    color: ['#c9543f', '#9a3a2a'],
     split: { carbs: 35, protein: 35, fat: 30 },
-    icon: '🍗',
+    icon: 'egg',
     highlights: ['~2 g proteine per kg', 'Fonti magre', 'Carboidrati sui pasti principali'],
     meals: {
       1: [
@@ -234,8 +231,7 @@ export const MONTHLY_DIETS = [
       'tempeh e seitan, abbinati ai cereali per completare gli aminoacidi. ' +
       'La vitamina B12 va integrata: non esiste in forma affidabile nei vegetali. ' +
       'Semi di lino e noci coprono gli omega-3.',
-    color: ['#3fae86', '#26775a'],
-    icon: '🌱',
+    icon: 'sprout',
     split: { carbs: 50, protein: 18, fat: 32 },
     highlights: ['Legumi ogni giorno', 'B12 da integrare', 'Semi e frutta secca'],
     meals: {
@@ -310,8 +306,7 @@ export const MONTHLY_DIETS = [
       'legumi e frutta zuccherina. L’energia viene dai grassi, le proteine restano ' +
       'moderate. È un’impostazione impegnativa e non adatta a tutti: parlane con ' +
       'un medico prima di seguirla a lungo, specie se assumi farmaci.',
-    color: ['#8a5cd6', '#5f3ea3'],
-    icon: '🥑',
+    icon: 'nut',
     split: { carbs: 8, protein: 22, fat: 70 },
     highlights: ['Sotto i 50 g di carboidrati', 'Verdure a foglia', 'Niente cereali né legumi'],
     meals: {
@@ -385,8 +380,7 @@ export const MONTHLY_DIETS = [
       'una porzione di frutta, qualche legume e piccole quantità di cereali integrali. ' +
       'Proteine alte per la sazietà e la massa magra. Più sostenibile della ' +
       'chetogenica e adatta a chi si allena.',
-    color: ['#e0913a', '#b06a20'],
-    icon: '🥩',
+    icon: 'beef',
     split: { carbs: 22, protein: 32, fat: 46 },
     highlights: ['Carboidrati ~20%', 'Proteine a ogni pasto', 'Frutta una volta al giorno'],
     meals: {

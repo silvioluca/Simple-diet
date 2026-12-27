@@ -1,6 +1,6 @@
 import { destroyAllCharts } from './charts.js';
 import { closeSheet } from './ui.js';
-import { $, $$ } from './utils.js';
+import { $, $$, esc } from './utils.js';
 
 const routes = new Map();
 let current = null;
@@ -30,9 +30,13 @@ export async function render() {
   if (!def) return;
 
   const token = ++running;
+  // Ridisegnando la stessa sezione (un pasto aggiunto, un altro giorno) il
+  // contenuto resta visibile finché i dati nuovi non sono pronti, e la pagina
+  // non torna in cima.
+  const same = current === name;
   current = name;
   closeSheet();
-  destroyAllCharts();
+  if (!same) destroyAllCharts();
 
   // Vale sia per la nav principale sia per il pulsante Profilo nella topbar.
   $$('[data-route]').forEach((a) =>
@@ -43,15 +47,26 @@ export async function render() {
   $('#datenav').hidden = !def.usesDate;
 
   const view = $('#view');
-  view.innerHTML = '<p class="loading">Caricamento…</p>';
-  view.scrollTop = 0; // è <main> a scorrere, non la pagina
+  view.setAttribute('aria-busy', 'true');
+  if (!same) {
+    view.innerHTML = '<p class="loading">Caricamento…</p>';
+    view.scrollTop = 0; // è <main> a scorrere, non la pagina
+  }
+  // Le view lo controllano dopo ogni attesa: se nel frattempo si è navigato
+  // altrove, una risposta lenta non deve sovrascrivere la pagina nuova.
+  const alive = () => token === running;
 
   try {
-    await def.render(view);
+    await def.render(view, alive);
   } catch (err) {
     if (token !== running) return; // una navigazione più recente ha già preso il controllo
     console.error(err);
-    view.innerHTML = `<div class="card"><h2>Errore</h2><p>${err.message}</p></div>`;
+    view.innerHTML = `<div class="card"><h2>Non riesco a caricare questa pagina</h2>
+      <p>${esc(err.message)}</p>
+      <button class="btn btn--sm" type="button" data-retry>Riprova</button></div>`;
+    view.querySelector('[data-retry]').addEventListener('click', render);
+  } finally {
+    if (alive()) view.removeAttribute('aria-busy');
   }
 }
 
