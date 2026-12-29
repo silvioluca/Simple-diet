@@ -23,9 +23,11 @@ export async function loadLocalIndex({ force = false } = {}) {
     listRecipes().catch(() => []),
     listRecentFoods().catch(() => [])
   ]);
+  const used = uniqueByName(recents.filter((f) => f?.per100).map(asEaten));
   cache = {
     recipes: recipes.map(recipeToFood),
-    recents: uniqueByName(recents.filter((f) => f?.per100).map(asEaten))
+    recents: used,
+    recentByKey: new Map(used.map((f) => [f.code || normalize(f.name), f]))
   };
   return cache;
 }
@@ -50,6 +52,11 @@ export function searchLocal(term, index = cache) {
   const recipes = (index?.recipes || []).filter((f) => matches(f, words));
   const base = searchBaseFoods(term, 60);
   return [...recipes, ...base];
+}
+
+/** Scheda dell'ultimo uso di un alimento: porzione e quantità per momento della giornata. */
+export function recentOf(food, index = cache) {
+  return index?.recentByKey.get(food.code || normalize(food.name)) || null;
 }
 
 /** Suggerimenti a ricerca vuota: prima i recenti, poi le ricette. */

@@ -214,7 +214,7 @@ export function stepperHTML({ id, value, step = 10, min = 0, unit = '', label })
       <label class="stepper__field">
         <span class="sr-only">${esc(label)}</span>
         <input type="number" id="${id}" inputmode="decimal" min="${min}" step="any" value="${value}" />
-        ${unit ? `<span aria-hidden="true">${esc(unit)}</span>` : ''}
+        ${unit ? `<span class="stepper__unit" aria-hidden="true">${esc(unit)}</span>` : ''}
       </label>
       <button class="stepper__btn" type="button" data-dir="1" aria-label="Aumenta">${icon('plus', 22)}</button>
     </div>`;

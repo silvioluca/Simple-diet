@@ -145,6 +145,25 @@ sovraccarico e l'endpoint `search.openfoodfacts.org` non esiste più): quando su
 risultati locali restano visibili e compare un avviso discreto, invece di far fallire
 tutta la ricerca.
 
+## Aggiunta e quantità
+
+Dall'elenco si aggiunge in due modi: **+** registra subito la quantità proposta, il nome apre
+la scelta. La finestra resta aperta fino a *Fine*, con il conto di ciò che si è aggiunto e
+*Annulla l'ultimo*. Se il pasto è vuoto, *Come ieri* ripete quello del giorno prima.
+
+Oltre ai grammi un alimento si misura in **pezzi**, **porzioni**, **tazze** (250 ml),
+**bicchieri** (200 ml), tazzine e bicchierini. Il latte si propone in tazza a colazione e nel
+bicchiere negli altri pasti; i prodotti di Open Food Facts venduti a ml si leggono in ml.
+
+- [measures.js](public/js/data/measures.js): peso di un pezzo e recipiente delle bevande, in
+  gran parte dal progetto Fit-with-science. Sono pesi medi.
+- [portions.js](public/js/portions.js): quali misure ha un alimento, quale proporre, i testi.
+- [amount.js](public/js/amount.js): il selettore, usato anche da piano, ricette e idee.
+- [foodpicker.js](public/js/foodpicker.js): la finestra di ricerca.
+
+Si salvano sempre i **grammi**; la misura (`measure: { k, g }`) serve solo a riscriverla. Le voci
+senza misura restano in grammi. L'ultima quantità usata si ripropone la volta dopo.
+
 ## Idee ricette
 
 [recipe-ideas.js](public/js/data/recipe-ideas.js) contiene 71 ricette dietetiche italiane
@@ -163,7 +182,7 @@ Perché una collezione locale e non un sito:
 La ricerca copre nome, ingredienti e tag, quindi i filtri restano pochi: sei tagli
 rapidi (proteica, vegetariana, vegana, low carb, veloce, meal prep). Aprendo una scheda
 si vedono ingredienti, procedimento e macro; la si aggiunge al diario scegliendo il pasto
-e regolando i grammi, con scorciatoie da ½ a 2 porzioni.
+e regolando porzioni o grammi, con scorciatoie da ½ a 2 porzioni.
 
 ### Copertine e foto
 
@@ -307,7 +326,7 @@ users/{uid}
   plan     { "1".."7": [ { slot, name, grams, per100 } ] }     // 1 = lunedì
 
 users/{uid}/entries/{id}
-  { date: "YYYY-MM-DD", slot, name, brand, code, grams,
+  { date: "YYYY-MM-DD", slot, name, brand, code, grams, measure: { k, g },
     per100: { kcal, protein, carbs, fat },
     totals: { kcal, protein, carbs, fat }, createdAt }
 
@@ -322,7 +341,8 @@ users/{uid}/workouts/{YYYY-MM-DD}
   { date, session, items: { id: fatto }, type, title, minutes, steps, mobility, updatedAt }
 
 users/{uid}/foods/{barcode|slug}
-  { name, brand, code, image, servingG, per100, lastUsed }     // alimenti recenti
+  { name, brand, code, image, servingG, liquid, per100, lastUsed,   // alimenti recenti
+    last: { giorno|mattina: { g, k, u } } }                         // ultima quantità: grammi, misura, grammi per unità
 ```
 
 Serve un indice composto su `entries` (`date` + `createdAt`): è dichiarato in

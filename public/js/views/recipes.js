@@ -1,10 +1,12 @@
-import { listRecipes, saveRecipe, deleteRecipe, addEntry, rememberFood, state } from '../store.js';
+import { listRecipes, saveRecipe, deleteRecipe, state } from '../store.js';
 import { filterIdeas, ideaToFood, coverForRecipe } from '../ideas.js';
 import { MEAL_SLOTS, slotForNow } from '../config.js';
-import { openSheet, confirmSheet, stepperHTML } from '../ui.js';
+import { openSheet, confirmSheet } from '../ui.js';
 import { icon } from '../icons.js';
 import { celebrateNew } from '../milestones.js';
-import { openFoodPicker } from './meals.js';
+import { openFoodPicker, logFood } from '../foodpicker.js';
+import { mountAmount } from '../amount.js';
+import { quantityText } from '../portions.js';
 import { invalidateLocalIndex } from '../foodsearch.js';
 import {
   esc,
@@ -32,7 +34,7 @@ function ingredientHTML(item, index) {
     <li class="food">
       <div class="food__row food__row--x">
         <span class="food__name">${esc(item.name)}</span>
-        <span class="food__qty">${fmt(item.grams)} g</span>
+        <span class="food__qty">${esc(quantityText(item.grams, item.measure))}</span>
         <span class="food__kcal">${fmt(m.kcal)}<small> kcal</small></span>
         <button class="food__x" type="button" data-drop="${index}" aria-label="Togli ${esc(item.name)}">${icon('x', 18)}</button>
       </div>
@@ -157,8 +159,22 @@ function recipeEditor(recipe, onSaved) {
         if (e.target.closest('#r-add')) {
           readFields();
           // Il picker sostituisce questa sheet: la riapro dopo la scelta.
+          const back = () => recipeEditor({ ...draft, id: recipe?.id }, onSaved);
           return openFoodPicker('pranzo', {
-            onPick: (food) => askGrams(food)
+            sub: draft.name ? `Ingrediente di ${draft.name}` : 'Ingrediente della ricetta',
+            action: 'Aggiungi alla ricetta',
+            onCancel: back,
+            onPick: (food, { grams, measure }) => {
+              draft.ingredients.push({
+                name: food.name,
+                brand: food.brand || '',
+                code: food.code || '',
+                grams: round(grams, 1),
+                measure,
+                per100: food.per100
+              });
+              back();
+            }
           });
         }
 
@@ -195,39 +211,6 @@ function recipeEditor(recipe, onSaved) {
           }
         }
       });
-
-      /** Quantità dell'ingrediente, poi si riapre l'editor con lo stato attuale. */
-      function askGrams(food) {
-        openSheet({
-          size: 'sm',
-          html: `
-            <h2>${esc(food.name)}</h2>
-            <p>${fmt(food.per100.kcal)} kcal per 100 g</p>
-            ${stepperHTML({ id: 'ig-g', value: food.servingG || 100, step: 10, unit: 'g', label: 'Grammi' })}
-            <button class="btn" id="ig-ok" type="button">Aggiungi alla ricetta</button>
-            <button class="btn btn--ghost" data-close type="button">Annulla</button>`,
-          onMount: (p2, close2) => {
-            const done = () => {
-              const g = num(p2.querySelector('#ig-g').value);
-              if (g <= 0) return toast('Quantità non valida', 'error');
-              draft.ingredients.push({
-                name: food.name,
-                brand: food.brand || '',
-                code: food.code || '',
-                grams: round(g, 1),
-                per100: food.per100
-              });
-              close2();
-              recipeEditor({ ...draft, id: recipe?.id }, onSaved);
-            };
-            p2.querySelector('#ig-ok').addEventListener('click', done);
-          },
-          onClose: () => {
-            // Chiusa senza aggiungere: torno comunque all'editor.
-            if (!document.querySelector('#r-body')) recipeEditor({ ...draft, id: recipe?.id }, onSaved);
-          }
-        });
-      }
     }
   });
 }
@@ -237,8 +220,6 @@ function recipeEditor(recipe, onSaved) {
  * la grammatura regolabile (di default una porzione).
  */
 function ideaSheet(idea) {
-  const start = idea.servingG;
-
   openSheet({
     size: 'lg',
     html: `<div class="picker">
@@ -277,30 +258,14 @@ function ideaSheet(idea) {
         }
 
         <p class="picker__label">Aggiungi al diario</p>
-        <div class="formgrid">
-          <label class="field"><span>Quantità in grammi</span>
-            <input id="id-g" type="number" inputmode="decimal" min="1" step="5" value="${start}" /></label>
-          <label class="field"><span>Pasto</span>
-            <select id="id-slot">
-              ${MEAL_SLOTS.map(
-                (s) =>
-                  `<option value="${s.id}" ${s.id === slotForNow() ? 'selected' : ''}>${s.label}</option>`
-              ).join('')}
-            </select></label>
-        </div>
-
-        <div class="chips" id="id-quick">
-          ${[
-            ['½ porzione', Math.round(start / 2)],
-            ['1 porzione', start],
-            ['1½ porzioni', Math.round(start * 1.5)],
-            ['2 porzioni', start * 2]
-          ]
-            .map(([label, g]) => `<button class="chip" type="button" data-g="${g}">${label}</button>`)
-            .join('')}
-        </div>
-
-        <div class="preview" id="id-preview"></div>
+        <div id="id-amount"></div>
+        <label class="field"><span>Pasto</span>
+          <select id="id-slot">
+            ${MEAL_SLOTS.map(
+              (s) =>
+                `<option value="${s.id}" ${s.id === slotForNow() ? 'selected' : ''}>${s.label}</option>`
+            ).join('')}
+          </select></label>
       </div>
 
       <footer class="picker__foot">
@@ -309,57 +274,18 @@ function ideaSheet(idea) {
     </div>`,
 
     onMount: (panel, close) => {
-      const gInput = panel.querySelector('#id-g');
-      const preview = panel.querySelector('#id-preview');
-
-      const paint = () => {
-        const g = num(gInput.value);
-        const m = scaleMacros(idea.per100, g);
-        const porzioni = idea.servingG > 0 ? g / idea.servingG : 0;
-        preview.innerHTML = `
-          <span class="preview__k">${fmt(m.kcal)}<small> kcal</small></span>
-          <span class="preview__m">P ${fmt(m.protein, 1)} · C ${fmt(m.carbs, 1)} · G ${fmt(m.fat, 1)} g
-            &nbsp;·&nbsp; ${fmt(porzioni, 1)} porzioni</span>`;
-        panel
-          .querySelectorAll('#id-quick .chip')
-          .forEach((c) => c.setAttribute('aria-pressed', String(num(c.dataset.g) === g)));
-      };
-      paint();
-
-      gInput.addEventListener('input', paint);
-      panel.querySelector('#id-quick').addEventListener('click', (e) => {
-        const b = e.target.closest('[data-g]');
-        if (!b) return;
-        gInput.value = b.dataset.g;
-        paint();
+      const food = ideaToFood(idea);
+      const amount = mountAmount(panel.querySelector('#id-amount'), {
+        food,
+        grams: idea.servingG,
+        measure: { k: 'portion', g: idea.servingG }
       });
 
       panel.querySelector('#id-add').addEventListener('click', async () => {
-        const g = num(gInput.value);
-        if (g <= 0) return toast('Quantità non valida', 'error');
-        const food = ideaToFood(idea);
+        const quantity = amount.get();
+        if (quantity.grams <= 0) return toast('Quantità non valida', 'error');
         try {
-          await addEntry({
-            date: state.selectedDate,
-            slot: panel.querySelector('#id-slot').value,
-            name: idea.name,
-            brand: 'Idea ricetta',
-            code: '',
-            image: '',
-            grams: round(g, 1),
-            per100: idea.per100,
-            totals: scaleMacros(idea.per100, g)
-          });
-          await rememberFood({
-            name: food.name,
-            brand: food.brand,
-            code: '',
-            image: '',
-            servingG: food.servingG,
-            per100: food.per100,
-            source: 'recipe'
-          });
-          invalidateLocalIndex();
+          await logFood(food, quantity, panel.querySelector('#id-slot').value);
           close();
           toast(`${idea.name}: aggiunto al diario`, 'ok');
           react('pasto');

@@ -2183,26 +2183,52 @@ button.food__row:active {
   border: 1px solid var(--line);
 }
 
+/* Due pulsanti per riga: il nome apre la quantità, il "+" aggiunge subito. */
 .sugg {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  width: 100%;
+  padding: 0 8px 0 0;
+  background: var(--surface);
+  border: 0;
+}
+
+.sugg__open {
   display: grid;
-  grid-template: 20px 18px / 36px 1fr auto;
+  flex: 1;
+  grid-template: 20px 18px / 36px minmax(0, 1fr) auto;
   gap: 0 12px;
   align-content: center;
   align-items: center;
-  width: 100%;
-  min-height: 56px;
-  padding: 8px 12px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 8px 8px 8px 12px;
   text-align: left;
   cursor: pointer;
-  background: var(--surface);
+  background: none;
   border: 0;
+}
+
+.sugg--all {
+  cursor: pointer;
+}
+
+.sugg .addbtn {
+  flex: none;
+}
+
+.sugg .addbtn.is-done {
+  color: #fff;
+  background: var(--accent);
 }
 
 .sugg + .sugg {
   border-top: 1px solid var(--line);
 }
 
-.sugg:active {
+.sugg__open:active,
+.sugg--all:active {
   background: var(--sunk);
 }
 
@@ -2290,6 +2316,7 @@ button.food__row:active {
 }
 
 .search + .picker__label,
+.sugglist:empty + .picker__label,
 .picker__label:first-child {
   margin-top: 0;
 }
@@ -2306,6 +2333,43 @@ button.food__row:active {
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+}
+
+.picker__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 2px;
+  margin: -2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#amount-name {
+  outline: 0; /* riceve il fuoco solo per farsi leggere */
+}
+
+/* Riepilogo di ciò che si è appena aggiunto, sopra il piede. */
+.picker__added {
+  display: flex;
+  flex: none;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 4px 4px 16px;
+  margin-top: 12px;
+  font-weight: 500;
+  color: var(--accent-press);
+  background: var(--accent-soft);
+  border-radius: var(--r-ctl);
+}
+
+.picker__added .iconbtn {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--accent-press);
+  background: none;
+  border: 0;
 }
 
 .picker__foot {
@@ -2429,56 +2493,78 @@ button.food__row:active {
   color: var(--text-dim);
 }
 
-/* Scheda porzione: nome a sinistra, valori aggiornati a destra. */
+/* Modifica di una voce del diario. */
 .porzione__head {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  justify-content: space-between;
   margin-bottom: 20px;
 }
 
-.porzione__who {
-  min-width: 0;
-}
-
-.porzione__who p {
-  font-size: 15px;
-  color: var(--text-dim);
-}
-
-.porzione__who .porzione__slot {
+.porzione__slot {
   display: flex;
   gap: 8px;
   align-items: center;
   margin-top: 4px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--accent-press);
 }
 
-.porzione__valori {
-  display: grid;
-  flex: none;
-  text-align: right;
+/* ---------- Quantità: misura, numero, scorciatoie, valori ---------- */
+
+.amount__modes {
+  margin-bottom: 16px;
 }
 
-.porzione__kcal {
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 32px;
+[data-stepper-host] .stepper {
+  margin-bottom: 8px;
 }
 
-.porzione__kcal small {
-  margin-left: 4px;
+.amount__eq {
+  margin-bottom: 16px;
   font-size: 15px;
-  font-weight: 400;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+.amount__chips {
+  justify-content: center;
+}
+
+.amount__values {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 12px 16px;
+  margin: 0 0 16px;
+  background: var(--sunk);
+  border-radius: var(--r-ctl);
+}
+
+.amount__values dt {
+  font-size: 13px;
+  line-height: 18px;
   color: var(--text-dim);
 }
 
-.porzione__macro {
-  font-size: 14px;
-  color: var(--text-dim);
+.amount__values dd {
+  margin: 0;
+  font-weight: 600;
   white-space: nowrap;
+}
+
+@media (max-width: 479px) {
+  .amount__values {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .amount__kcal {
+    grid-column: 1 / -1;
+  }
+
+  /* Quattro scorciatoie: due e due, senza l'ultima da sola. */
+  .amount__chips:not(:has(> :nth-child(5))) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .preview,
@@ -3286,6 +3372,7 @@ code {
 /* iPad orizzontale: restano circa 300 px, si tiene solo ciò che serve a scrivere. */
 .kb-low .topbar,
 .kb-low .picker__foot,
+.kb-low .picker__added,
 .kb-low .picker__sub {
   display: none;
 }

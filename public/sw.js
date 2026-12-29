@@ -9,7 +9,7 @@
 // I dati Firestore hanno già la loro persistenza offline nell'SDK. L'SDK stesso e
 // la libreria dei grafici arrivano però da CDN: i loro indirizzi contengono la
 // versione, quindi non cambiano mai e si possono tenere per sempre.
-const VERSION = 'v21';
+const VERSION = 'v22';
 const SHELL = `simple-diet-shell-${VERSION}`;
 
 // La cartella in cui vive il service worker: '/' su Firebase Hosting,
@@ -29,6 +29,9 @@ const SHELL_FILES = [
   './js/config.js',
   './js/firebase-init.js',
   './js/foodsearch.js',
+  './js/foodpicker.js',
+  './js/portions.js',
+  './js/amount.js',
   './js/ideas.js',
   './js/icons.js',
   './js/progress.js',
@@ -43,6 +46,7 @@ const SHELL_FILES = [
   './js/data/dishes.js',
   './js/data/combos.js',
   './js/data/cooked.js',
+  './js/data/measures.js',
   './js/data/recipe-ideas.js',
   './js/data/monthly-diets.js',
   './js/off.js',

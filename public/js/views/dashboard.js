@@ -6,7 +6,7 @@ import {
 } from '../store.js';
 import { macroBarsHTML, statHTML, alertHTML, scaleHTML, signed, deltaClass } from '../ui.js';
 import { icon } from '../icons.js';
-import { openFoodPicker } from './meals.js';
+import { openFoodPicker } from '../foodpicker.js';
 import { MEAL_SLOTS, slotForNow } from '../config.js';
 import { kcalHistoryChart, macroHistoryChart, trendChart } from '../charts.js';
 import { syncMilestones, markSeen } from '../milestones.js';

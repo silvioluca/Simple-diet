@@ -1,8 +1,9 @@
 import { state, saveTargets, savePlan, refreshState } from '../store.js';
 import { GOALS, MEAL_SLOTS, WEEKDAYS } from '../config.js';
-import { statHTML, openSheet, confirmSheet, scaleHTML, stepperHTML, signed } from '../ui.js';
+import { statHTML, openSheet, confirmSheet, scaleHTML, signed } from '../ui.js';
 import { icon } from '../icons.js';
-import { openFoodPicker } from './meals.js';
+import { openFoodPicker } from '../foodpicker.js';
+import { plannedText } from '../portions.js';
 import { parsePlan, planSummary, templateCSV } from '../planimport.js';
 import { DIETS, findDiet, targetsFromDiet } from '../diets.js';
 import {
@@ -201,7 +202,7 @@ function dietGiornoHTML(diet, dayId) {
               const m = scaleMacros(i.per100, i.grams);
               return `<li class="food"><div class="food__row food__row--static">
                 <span class="food__name">${esc(i.name)}</span>
-                <span class="food__qty">${fmt(i.grams)} g</span>
+                <span class="food__qty">${esc(plannedText(i))}</span>
                 <span class="food__kcal">${fmt(m.kcal)}<small> kcal</small></span>
               </div></li>`;
             })
@@ -317,7 +318,7 @@ function planItemHTML(item, index) {
     <li class="food">
       <div class="food__row food__row--x">
         <span class="food__name">${esc(item.name)}</span>
-        <span class="food__qty">${fmt(item.grams)} g</span>
+        <span class="food__qty">${esc(plannedText(item))}</span>
         <span class="food__kcal">${fmt(m.kcal)}<small> kcal</small></span>
         <button class="food__x" type="button" data-remove="${index}" aria-label="Rimuovi ${esc(item.name)}">${icon('x', 18)}</button>
       </div>
@@ -438,7 +439,12 @@ export async function renderDiet(view) {
     const addBtn = e.target.closest('[data-plan-add]');
     if (addBtn) {
       const slot = addBtn.dataset.planAdd;
-      return openFoodPicker(slot, { onPick: (food) => askGrams(food, slot) });
+      const where = `${MEAL_SLOTS.find((s) => s.id === slot).label}, ${WEEKDAYS.find((d) => d.id === openDay).label.toLowerCase()}`;
+      return openFoodPicker(slot, {
+        sub: where,
+        action: 'Aggiungi al piano',
+        onPick: (food, quantity) => addToPlan(food, quantity, slot)
+      });
     }
 
     const removeBtn = e.target.closest('[data-remove]');
@@ -485,35 +491,20 @@ export async function renderDiet(view) {
     toast('Piano esportato', 'ok');
   });
 
-  function askGrams(food, slot) {
-    openSheet({
-      size: 'sm',
-      html: `
-        <h2>${esc(food.name)}</h2>
-        <p>Quantità pianificata per ${esc(MEAL_SLOTS.find((s) => s.id === slot)?.label || '')}</p>
-        ${stepperHTML({ id: 'pl-g', value: food.servingG || 100, step: 10, unit: 'g', label: 'Grammi' })}
-        <button class="btn" id="pl-ok" type="button">Aggiungi al piano</button>
-        <button class="btn btn--ghost" data-close type="button">Annulla</button>`,
-      onMount: (panel, close) => {
-        panel.querySelector('#pl-ok').addEventListener('click', () => {
-          const grams = num(panel.querySelector('#pl-g').value);
-          if (grams <= 0) return toast('Quantità non valida', 'error');
-          const key = String(openDay);
-          const item = {
-            slot,
-            name: food.name,
-            brand: food.brand || '',
-            code: food.code || '',
-            grams: round(grams, 1),
-            per100: food.per100
-          };
-          close();
-          persistPlan({ ...state.plan, [key]: [...(state.plan[key] || []), item] });
-          toast('Aggiunto al piano', 'ok');
-          react('piano');
-        });
-      }
-    });
+  function addToPlan(food, { grams, measure }, slot) {
+    const key = String(openDay);
+    const item = {
+      slot,
+      name: food.name,
+      brand: food.brand || '',
+      code: food.code || '',
+      grams: round(grams, 1),
+      measure,
+      per100: food.per100
+    };
+    persistPlan({ ...state.plan, [key]: [...(state.plan[key] || []), item] });
+    toast('Aggiunto al piano', 'ok');
+    react('piano');
   }
 
   function copyDaySheet() {

@@ -56,6 +56,8 @@ function normalize(product) {
     quantity: product.quantity || '',
     servingSize: product.serving_size || '',
     servingG: servingG > 0 ? round(servingG, 0) : null,
+    // Venduto a millilitri: si beve (tranne oli e panne).
+    ...(/\d\s*(ml|cl|dl|l)\b/i.test(product.quantity || '') && per100.fat < 12 ? { liquid: true } : {}),
     image: product.image_front_small_url || '',
     nutriscore: (product.nutriscore_grade || '').toUpperCase(),
     per100,
