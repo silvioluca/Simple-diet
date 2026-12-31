@@ -1,5 +1,5 @@
 // Logica delle diete mensili: risolve gli alimenti sulla tabella, calcola le
-// medie giornaliere e converte una dieta nel formato del piano settimanale.
+// medie giornaliere e converte una dieta in una settimana di "La mia dieta".
 import { MONTHLY_DIETS, DIET_PHOTOS } from './data/monthly-diets.js';
 import { findBaseFood } from './data/foods-base.js';
 import { WEEKDAYS } from './config.js';
@@ -15,7 +15,7 @@ function toPlanItem([slot, name, grams], mancanti) {
   return { slot, name: food.name, brand: '', code: '', grams: num(grams), per100: food.per100 };
 }
 
-/** Dieta completa: piano nel formato di `state.plan` più le medie giornaliere. */
+/** Dieta completa: una settimana nel formato di `state.diet.weeks` più le medie giornaliere. */
 export function hydrateDiet(diet) {
   const mancanti = [];
   const plan = {};

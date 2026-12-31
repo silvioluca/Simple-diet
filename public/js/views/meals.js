@@ -8,6 +8,7 @@ import {
 } from '../store.js';
 import { loadLocalIndex, recentOf } from '../foodsearch.js';
 import { openFoodPicker, entryData, plannedEntry, rememberUse } from '../foodpicker.js';
+import { itemsAt, weekAt } from '../weeks.js';
 import { mountAmount } from '../amount.js';
 import { quantityText } from '../portions.js';
 import { MEAL_SLOTS, slotForNow } from '../config.js';
@@ -22,7 +23,6 @@ import {
   num,
   sumMacros,
   toast,
-  isoWeekday,
   toISODate,
   formatDateLong
 } from '../utils.js';
@@ -63,7 +63,6 @@ async function entrySheet(entry) {
     onMount: (panel, close) => {
       const amount = mountAmount(panel.querySelector('#amount'), {
         food,
-        slot: entry.slot,
         grams: entry.grams,
         measure: entry.measure
       });
@@ -111,16 +110,16 @@ function entryHTML(entry) {
     </li>`;
 }
 
-/** Copia nel diario i pasti pianificati per il giorno della settimana scelto. */
+/** Copia nel diario i pasti che la dieta prevede in quel giorno. */
 async function importPlan(date) {
-  const items = state.plan?.[String(isoWeekday(date))] || [];
+  const items = itemsAt(state.diet, date);
   if (!items.length) {
-    return toast('Nessun pasto pianificato per questo giorno. Impostalo in Dieta.', 'error');
+    return toast('La tua dieta non ha pasti per questo giorno. Aggiungili nella sezione Dieta.', 'error');
   }
   const ok = await confirmSheet({
-    title: 'Importare il piano del giorno?',
+    title: 'Aggiungere i pasti della dieta?',
     text: `${items.length} alimenti verranno aggiunti al diario di ${formatDateLong(date).toLowerCase()}.`,
-    confirmLabel: 'Importa',
+    confirmLabel: 'Aggiungi',
     danger: false
   });
   if (!ok) return;
@@ -128,7 +127,7 @@ async function importPlan(date) {
   await Promise.all(
     items.map((item) => addEntry(plannedEntry(item, date)))
   );
-  toast(`${items.length} alimenti importati dal piano`, 'ok');
+  toast(`${items.length} alimenti aggiunti dalla dieta`, 'ok');
   react('pasto');
   await render();
   celebrateNew();
@@ -150,7 +149,7 @@ function tipsHTML(tips) {
       <details id="more-tips"${moreOpen ? ' open' : ''}>
         <summary>${icon('chevron-right', 18)}${more.length ? `${more.length === 1 ? 'Un altro consiglio' : `Altri ${more.length} consigli`}` : 'Come nascono'}</summary>
         ${more.length ? `<ul class="tips">${more.map(tipHTML).join('')}</ul>` : ''}
-        <p class="stat__hint">L’app li ricava da diario, piano settimanale e obiettivi. Non sostituiscono la visita di un dietologo, soprattutto con patologie, allergie o in gravidanza.</p>
+        <p class="stat__hint">L’app li ricava da diario, dieta e obiettivi. Non sostituiscono la visita di un dietologo, soprattutto con patologie, allergie o in gravidanza.</p>
       </details>
     </section>`;
 }
@@ -165,7 +164,7 @@ function adviceFor(date, entries, measures) {
     nowSlot: slotForNow(),
     entries,
     targets: state.targets,
-    plan: state.plan,
+    plan: weekAt(state.diet, date),
     ctx,
     session: sessionFor(date, ctx, trainingSettings(state.training, ctx))
   });
@@ -217,7 +216,7 @@ export async function renderMeals(view, alive = () => true) {
         }</p>
         ${macroBarsHTML(totals, state.targets)}
         <button class="btn btn--ghost" type="button" data-import>
-          ${icon('calendar-check', 18)}Importa il piano
+          ${icon('calendar-check', 18)}Importa dalla mia dieta
         </button>
       </section>
     </aside>

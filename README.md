@@ -1,7 +1,7 @@
 # Simple Diet
 
 Web app (PWA installabile) per tracciare **calorie, proteine, carboidrati e grassi**
-giorno per giorno, più ricette, piano alimentare settimanale e misure corporee.
+giorno per giorno, più ricette, la propria dieta su una o più settimane e misure corporee.
 
 - **Zero build step** — HTML + CSS + JavaScript ES module serviti così come sono.
 - **Firebase** — Auth con Google (accesso limitato a email autorizzate) + Firestore.
@@ -16,7 +16,7 @@ giorno per giorno, più ricette, piano alimentare settimanale e misure corporee.
 | **Riepilogo** | Frase del giorno, calorie e macro su scala con intervallo di riferimento (±10%), percorso del peso, obiettivi della settimana, avvisi, grafici kcal e macro a 14 giorni, trend peso. Pulsante `+` per registrare subito un pasto |
 | **Pasti** | Diario per 6 slot (colazione → dopo cena). Pulsante `+` flottante che indovina il pasto dall'ora. Ricerca unificata, barcode, inserimento manuale, import del piano del giorno |
 | **Ricette** | Due pannelli. *Le mie ricette*: ingredienti + porzioni → kcal e macro per porzione, riutilizzabili nei suggerimenti. *Idee*: 71 ricette dietetiche pronte, filtrabili per ingrediente e per tipo, da aggiungere al diario regolando la grammatura |
-| **Dieta** | Sei diete mensili pronte con foto, applicabili al piano; piano settimanale per giorno, copia su altri giorni, import/export |
+| **Dieta** | *La mia dieta*: una o più settimane che si alternano, copia di giorni e settimane, import/export. Sotto, sei diete mensili pronte con foto |
 | **Allenamento** | Seduta del giorno ricavata dall'obiettivo (forza, resistenza o recupero), obiettivi giornalieri (allenamento, passi, mobilità), settimana, consigli legati ai dati, livello, luogo e giorni |
 | **Misure** | Peso, massa grassa, petto, vita, fianchi, braccio, coscia, collo. BMI, rapporto vita/fianchi, delta 7 e 30 giorni, grafico per metrica, storico |
 | **Obiettivi** | Peso obiettivo diviso in tappe, obiettivi settimanali regolabili (diario, proteine, calorie), prossimi traguardi e traguardi raggiunti |
@@ -43,7 +43,7 @@ aggiungono al diario: sono già nel fabbisogno.
 
 ## Consigli in Pasti
 
-[nutrition.js](public/js/nutrition.js) confronta diario, piano settimanale e obiettivi: il
+[nutrition.js](public/js/nutrition.js) confronta diario, dieta e obiettivi: il
 prossimo pasto previsto e a quante calorie porta, proteine e verdura che mancano, equilibrio
 della settimana (pesce, legumi, carni rosse, salumi). Riconosce i piani vegetariani, vegani e
 chetogenici e non propone alimenti che escludono. Sono indicazioni automatiche, non una visita.
@@ -90,8 +90,8 @@ macronutrienti effettivi della settimana e segnala gli scostamenti oltre pochi p
 perché è la ripartizione dichiarata a generare gli obiettivi quando si applica la dieta.
 
 Come per le idee ricette, **gli alimenti citano i nomi della tabella e le macro non sono
-duplicate**: si calcolano da `foods-base.js`. Applicandone una si sostituisce il piano
-settimanale e, opzionalmente, si ricalcolano gli obiettivi mantenendo le *proprie* calorie:
+duplicate**: si calcolano da `foods-base.js`. Applicandone una si aggiunge o si sostituisce una
+settimana di *La mia dieta* e, opzionalmente, si ricalcolano gli obiettivi mantenendo le *proprie* calorie:
 il piano è un modello, il fabbisogno resta personale.
 
 ## Layout
@@ -152,8 +152,8 @@ la scelta. La finestra resta aperta fino a *Fine*, con il conto di ciò che si �
 *Annulla l'ultimo*. Se il pasto è vuoto, *Come ieri* ripete quello del giorno prima.
 
 Oltre ai grammi un alimento si misura in **pezzi**, **porzioni**, **tazze** (250 ml),
-**bicchieri** (200 ml), tazzine e bicchierini. Il latte si propone in tazza a colazione e nel
-bicchiere negli altri pasti; i prodotti di Open Food Facts venduti a ml si leggono in ml.
+**bicchieri** (200 ml), tazzine e bicchierini. Mandorle e olive si contano
+a pezzi, il latte si propone in tazza, acqua e succhi nel bicchiere; i prodotti di Open Food Facts venduti a ml si leggono in ml.
 
 - [measures.js](public/js/data/measures.js): peso di un pezzo e recipiente delle bevande, in
   gran parte dal progetto Fit-with-science. Sono pesi medi.
@@ -214,14 +214,26 @@ una PWA sarebbe pubblica, ha 100 query al giorno gratis e restituisce hotlink a 
 protette di siti terzi. Le fonti CC senza chiave (Openverse, Wikimedia) sono state
 provate: su 51 piatti ne risolvono 24 e la metà sono immagini sbagliate.
 
-## Import del piano settimanale
+## La mia dieta: una o più settimane
 
-**Dieta → Importa** accetta CSV, JSON o testo incollato. Una riga per alimento:
+La sezione Dieta si apre con *La mia dieta*, fino a 12 settimane. Si alternano: ogni lunedì
+tocca alla successiva, finite tutte si ricomincia. *Usala adesso* mette in corso quella aperta.
+Pasti e consigli usano sempre la settimana in corso nella data scelta. La logica sta in
+[weeks.js](public/js/weeks.js).
+
+Una settimana si aggiunge copiando quella aperta, vuota, da file o da una dieta mensile. Quando
+la dieta non è vuota, import e diete mensili chiedono se aggiungere in coda o sostituire.
+
+### Import
+
+**Dieta → Importa** accetta CSV, JSON o testo incollato, anche più file insieme (uno per
+settimana, in ordine di nome). Una riga per alimento:
 
 ```
-giorno, pasto, alimento, grammi [, kcal_100g, proteine_100g, carboidrati_100g, grassi_100g]
+[settimana,] giorno, pasto, alimento, grammi [, kcal_100g, proteine_100g, carboidrati_100g, grassi_100g]
 ```
 
+La settimana può stare nella prima colonna (`2`, `sett. 2`) o su una riga a sé (`Settimana 2`).
 Le colonne nutrizionali sono facoltative: se mancano, i valori vengono cercati per nome
 nella tabella alimenti base. Giorni e pasti sono riconosciuti anche abbreviati
 (`lun`, `martedi`, `merenda`…) e i separatori ammessi sono `,` `;` `|` e tab.
@@ -323,7 +335,8 @@ users/{uid}
   goals    { weight: { id, start, startDate, target } | null, weekly: { diary, protein, kcal } }
   milestones { id: { d: data, t: titolo, s: visto } }
   training { level: 1-3, place: "casa" | "palestra", days: [1..7] }
-  plan     { "1".."7": [ { slot, name, grams, per100 } ] }     // 1 = lunedì
+  diet     { weeks: [ { "1".."7": [ { slot, name, grams, measure, per100 } ] } ],   // 1 = lunedì
+             start }                        // lunedì della settimana 1; `plan` è il formato precedente
 
 users/{uid}/entries/{id}
   { date: "YYYY-MM-DD", slot, name, brand, code, grams, measure: { k, g },

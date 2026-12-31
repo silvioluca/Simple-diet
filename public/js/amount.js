@@ -10,6 +10,7 @@ import {
   shortcuts,
   convert,
   countText,
+  countOf,
   isCount,
   weightText,
   plainUnit
@@ -20,9 +21,9 @@ import {
  * il peso di un pezzo nel frattempo è cambiato, resta quello con cui è stata scritta.
  * Ritorna `get()` → { grams, measure }.
  */
-export function mountAmount(host, { food, slot = '', grams, measure = null }) {
+export function mountAmount(host, { food, grams, measure = null }) {
   const unit = plainUnit(food);
-  const measures = measuresOf(food, slot).map((m) => (measure && m.k === measure.k ? { ...m, g: measure.g } : m));
+  const measures = measuresOf(food).map((m) => (measure && m.k === measure.k ? { ...m, g: measure.g } : m));
   const plain = measures[measures.length - 1];
   let mode = measures.find((m) => m.k === measure?.k) || plain;
   let g = num(grams);
@@ -47,10 +48,10 @@ export function mountAmount(host, { food, slot = '', grams, measure = null }) {
 
   const stepBox = host.querySelector('[data-stepper-host]');
   const chipBox = host.querySelector('.amount__chips');
-  const count = () => round(g / mode.g, 2);
+  const count = () => countOf(g, mode);
 
-  const paint = () => {
-    const n = count();
+  const paint = (typed = null) => {
+    const n = typed ?? count();
     const values = scaleMacros(food.per100, g);
     host.querySelectorAll('[data-v]').forEach((dd) => {
       const kcal = dd.dataset.v === 'kcal';
@@ -88,8 +89,9 @@ export function mountAmount(host, { food, slot = '', grams, measure = null }) {
   };
 
   stepBox.addEventListener('input', (e) => {
-    g = round(num(e.target.value) * mode.g, 1);
-    paint();
+    const n = num(e.target.value);
+    g = round(n * mode.g, 1);
+    paint(n);
   });
   chipBox.addEventListener('click', (e) => {
     const chip = e.target.closest('[data-n]');

@@ -1,6 +1,6 @@
 // Consigli alimentari della sezione Pasti: sola logica, nessun accesso a rete o DOM.
 //
-// Mettono a confronto tre cose: il diario del giorno, il piano settimanale e gli
+// Mettono a confronto tre cose: il diario del giorno, la settimana di dieta in uso e gli
 // obiettivi. Le frequenze settimanali vengono dalle linee guida italiane per una
 // sana alimentazione (pesce e legumi almeno due volte, carni rosse e salumi poco,
 // verdura ogni giorno). Un piano vegetale non riceve consigli su carne e pesce.
@@ -74,8 +74,8 @@ const plain = (name) =>
     .replace(/^(?!prosciutto|panna|mela|pera|rapa)(.+) cott[oaie]$/i, '$1')
     .toLowerCase();
 const join = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} e ${list.at(-1)}` : list[0] || '');
-/** "Nel piano compaiono 3 giorni", "Nel piano non compare mai". */
-const inPlan = (verb, n) => `Nel piano ${n === 0 ? `non ${verb} mai` : `${verb} ${n === 1 ? 'un giorno solo' : `${n} giorni`}`}`;
+/** "Nella settimana compaiono 3 giorni", "Nella settimana non compare mai". */
+const inPlan = (verb, n) => `Nella settimana ${n === 0 ? `non ${verb} mai` : `${verb} ${n === 1 ? 'un giorno solo' : `${n} giorni`}`}`;
 
 const WHEN = {
   colazione: 'A colazione',
@@ -118,7 +118,7 @@ function example(names, key, unit) {
 
 // ---------- Consigli ----------
 
-/** Pasti previsti dal piano e ancora da fare, dall'ora corrente in poi. */
+/** Pasti previsti dalla dieta e ancora da fare, dall'ora corrente in poi. */
 function pendingMeals(planned, entries, from) {
   return MEAL_SLOTS.map((slot, i) => ({ slot, i, items: planned.filter((p) => p.slot === slot.id) })).filter(
     (m) => m.i >= from && m.items.length && !entries.some((e) => e.slot === m.slot.id)
@@ -148,7 +148,7 @@ export function mealTips({ date, today, nowSlot, entries, targets, plan, ctx, se
   if (ctx.under) {
     add('info', 'Parlane con il medico', 'Il tuo peso è sotto l’intervallo di riferimento per l’altezza. Un piano alimentare in questo caso va costruito con chi ti segue.');
   } else if (target < 1200) {
-    add('info', 'Obiettivo calorico molto basso', `Con ${fmt(target)} kcal al giorno è difficile coprire vitamine e minerali. Un piano così va seguito da un medico o da un dietologo.`, ['#/profilo', 'Rivedi l’obiettivo']);
+    add('info', 'Obiettivo calorico molto basso', `Con ${fmt(target)} kcal al giorno è difficile coprire vitamine e minerali. Una dieta così va seguita da un medico o da un dietologo.`, ['#/profilo', 'Rivedi l’obiettivo']);
   }
 
   // Un conto su fine giornata ha senso solo se i pasti già passati sono nel diario.
@@ -170,7 +170,7 @@ export function mealTips({ date, today, nowSlot, entries, targets, plan, ctx, se
     if (!tracked) {
       text = 'Se manca qualche pasto precedente aggiungilo: così il conto della giornata torna.';
     } else if (end.kcal > high && neverLess) {
-      text = 'Segui il piano così com’è, senza ridurre le porzioni.';
+      text = 'Segui la dieta così com’è, senza ridurre le porzioni.';
     } else if (eaten.kcal > high) {
       text = `Hai già raggiunto le calorie di oggi. ${
         next.slot.id.startsWith('spuntino')
@@ -185,21 +185,21 @@ export function mealTips({ date, today, nowSlot, entries, targets, plan, ctx, se
         .filter((i) => i.per100.kcal > num(i.per100.protein) * 13 && !foodGroups(i.name).has('veg'))
         .sort((a, b) => b.per100.kcal * b.grams - a.per100.kcal * a.grams)[0];
       const cut = heavy ? Math.ceil((excess / heavy.per100.kcal) * 10) * 10 : Infinity;
-      text = `Seguendo il piano chiudi a circa ${fmt(end.kcal)} kcal, ${excess < target * 0.1 ? 'poco ' : ''}sopra l’intervallo. ${
+      text = `Seguendo la dieta chiudi a circa ${fmt(end.kcal)} kcal, ${excess < target * 0.1 ? 'poco ' : ''}sopra l’intervallo. ${
         heavy && cut <= heavy.grams * 0.5
           ? `Bastano ${fmt(cut)} g in meno di ${plain(heavy.name)}.`
           : 'Scegli porzioni più piccole, senza saltare il pasto.'
       }`;
     } else if (low - end.kcal > 400) {
-      text = `Seguendo il piano chiudi a circa ${fmt(end.kcal)} kcal, sotto l’intervallo. Meglio aumentare un po’ ogni porzione che aggiungere tutto alla fine.`;
+      text = `Seguendo la dieta chiudi a circa ${fmt(end.kcal)} kcal, sotto l’intervallo. Meglio aumentare un po’ ogni porzione che aggiungere tutto alla fine.`;
     } else if (low - end.kcal > 50) {
-      text = `Seguendo il piano chiudi a circa ${fmt(end.kcal)} kcal: ne servono altre ${fmt(low - end.kcal)} per arrivare all’intervallo. Per esempio ${example(keto ? KETO_ENERGY_FOODS : ENERGY_FOODS, 'kcal', 'kcal')}.`;
+      text = `Seguendo la dieta chiudi a circa ${fmt(end.kcal)} kcal: ne servono altre ${fmt(low - end.kcal)} per arrivare all’intervallo. Per esempio ${example(keto ? KETO_ENERGY_FOODS : ENERGY_FOODS, 'kcal', 'kcal')}.`;
     } else {
-      text = `Seguendo il piano chiudi a circa ${fmt(end.kcal)} kcal, in linea con il tuo obiettivo.`;
+      text = `Seguendo la dieta chiudi a circa ${fmt(end.kcal)} kcal, in linea con il tuo obiettivo.`;
     }
     add(next.slot.icon, `${WHEN[next.slot.id]}: ${join(shown)}`, text);
   } else if (date === today && entries.length && eaten.kcal > high && !neverLess) {
-    add('scale', 'Oggi va bene così', 'Un giorno più abbondante non sposta il percorso. Domani riparti dal piano, senza saltare pasti per compensare.');
+    add('scale', 'Oggi va bene così', 'Un giorno più abbondante non sposta il percorso. Domani riparti dalla tua dieta, senza saltare pasti per compensare.');
   }
 
   const missing = num(targets.protein) * (1 - TOLERANCE) - end.protein;
@@ -210,7 +210,7 @@ export function mealTips({ date, today, nowSlot, entries, targets, plan, ctx, se
     add('beef', lots ? 'Oggi le proteine sono poche' : `Aggiungi circa ${fmt(missing)} g di proteine`, `${
       lots
         ? 'Non serve recuperarle tutte insieme: comincia dal prossimo pasto.'
-        : pending.length ? 'Il resto del piano non basta per arrivare al tuo obiettivo.' : 'Tengono lontana la fame più a lungo.'
+        : pending.length ? 'Il resto della dieta di oggi non basta per arrivare al tuo obiettivo.' : 'Tengono lontana la fame più a lungo.'
     } Per esempio ${example(foods, 'protein', 'g di proteine')}.`);
   }
 
@@ -220,28 +220,28 @@ export function mealTips({ date, today, nowSlot, entries, targets, plan, ctx, se
   }
 
   // ---- settimana ----
-  const toPlan = ['#/dieta', 'Apri il piano'];
+  const toPlan = ['#/dieta', 'Apri la mia dieta'];
   if (!week.planned) {
-    add('calendar', 'Scegli un piano settimanale', 'Con un piano i consigli diventano precisi: sai cosa mangiare e quanto, giorno per giorno.', ['#/dieta', 'Vai a Dieta']);
+    add('calendar', 'Imposta la tua dieta', 'Con una dieta scritta i consigli diventano precisi: sai cosa mangiare e quanto, giorno per giorno.', ['#/dieta', 'Vai a Dieta']);
   } else {
     if (week.missing.length) {
       const names = week.missing.map((d) => d.label.toLowerCase());
-      add('calendar', 'Completa il piano', `${names.length === 1 ? 'Manca' : 'Mancano'} ${join(names)}. I giorni senza piano sono quelli in cui è più facile improvvisare.`, toPlan);
+      add('calendar', 'Completa la tua dieta', `${names.length === 1 ? 'Manca' : 'Mancano'} ${join(names)}. I giorni vuoti sono quelli in cui è più facile improvvisare.`, toPlan);
     }
     const gap = week.kcal - target;
     if (Math.abs(gap) > target * TOLERANCE && !(neverLess && gap > 0)) {
       const pct = Math.round((target / week.kcal - 1) * 100);
-      add('scale', gap < 0 ? 'Il piano è sotto il tuo obiettivo' : 'Il piano è sopra il tuo obiettivo',
+      add('scale', gap < 0 ? 'La dieta è sotto il tuo obiettivo' : 'La dieta è sopra il tuo obiettivo',
         `In media prevede ${fmt(week.kcal)} kcal al giorno, il tuo obiettivo è ${fmt(target)}. ${
-          Math.abs(pct) <= 40 ? `Porzioni ${pct > 0 ? 'più grandi' : 'più piccole'} di circa il ${Math.abs(pct)}% lo riportano in linea.` : 'Conviene rivedere i pasti o scegliere un altro piano.'
+          Math.abs(pct) <= 40 ? `Porzioni ${pct > 0 ? 'più grandi' : 'più piccole'} di circa il ${Math.abs(pct)}% la riportano in linea.` : 'Conviene rivedere i pasti o scegliere un’altra dieta.'
         }`, toPlan);
     }
     if (week.planned >= 5) {
       if (style === 'vegana') {
-        add('leaf', 'Vitamina B12', 'Un piano senza alimenti animali non ne contiene abbastanza: serve un integratore. Chiedi al medico quale dose.');
+        add('leaf', 'Vitamina B12', 'Una dieta senza alimenti animali non ne contiene abbastanza: serve un integratore. Chiedi al medico quale dose.');
       }
       if (keto) {
-        add('info', 'Un piano per periodi limitati', 'Con pochissimi carboidrati servono controlli: seguilo con un medico, soprattutto se prendi farmaci.');
+        add('info', 'Una dieta per periodi limitati', 'Con pochissimi carboidrati servono controlli: seguila con un medico, soprattutto se prendi farmaci.');
       } else if (week.legumes < 2) {
         add('bean', 'Più legumi nella settimana', `${inPlan('compaiono', week.legumes)}: prevedili almeno due volte. Saziano, costano poco e valgono un secondo.`, toPlan);
       }
@@ -254,7 +254,7 @@ export function mealTips({ date, today, nowSlot, entries, targets, plan, ctx, se
         add('beef', 'Alterna la carne rossa', `${inPlan('compare', week.red)}. Una o due volte bastano: per il resto pollo, pesce, uova o legumi.`, toPlan);
       }
       if (week.noVeg.length) {
-        add('salad', 'Verdura ogni giorno', `Nel piano manca ${week.noVeg.length > 3 ? 'in diversi giorni' : `di ${join(week.noVeg.map((d) => d.label.toLowerCase()))}`}. Basta un contorno a pranzo o a cena.`, toPlan);
+        add('salad', 'Verdura ogni giorno', `Nella settimana manca ${week.noVeg.length > 3 ? 'in diversi giorni' : `di ${join(week.noVeg.map((d) => d.label.toLowerCase()))}`}. Basta un contorno a pranzo o a cena.`, toPlan);
       }
     }
   }

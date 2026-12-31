@@ -54,11 +54,11 @@ export const isCount = (m) => !isPlain(m);
 /** Mezza pizza e mezza banana hanno senso, mezzo cracker no. */
 const stepOf = ({ k, g }) => (k === 'piece' && g < 100 ? 1 : 0.5);
 
-/**
- * Misure di un alimento, la più comoda per prima e l'unità di peso in fondo.
- * Una bevanda si beve in tazza a colazione e nel bicchiere negli altri pasti.
- */
-export function measuresOf(food, slot = '') {
+/** Latte e simili si bevono in tazza, acqua e succhi nel bicchiere. */
+const IN_MUG = /^(latte\b|latticello|kefir)/;
+
+/** Misure di un alimento, la più comoda per prima e l'unità di peso in fondo. */
+export function measuresOf(food) {
   const base = baseOf(food);
   const serving = servingOf(food);
   const drink = isDrink(food);
@@ -68,16 +68,16 @@ export function measuresOf(food, slot = '') {
     const kind = base ? DRINK_IN.get(normalize(food.name)) : 'any';
     if (kind === 'any') {
       const pair = [{ k: 'glass', g: GLASS }, { k: 'mug', g: MUG }];
-      out.push(...(slot === 'colazione' ? pair.reverse() : pair));
+      out.push(...(IN_MUG.test(normalize(food.name)) ? pair.reverse() : pair));
     } else out.push({ k: kind, g: serving });
   } else {
     const piece = base ? PIECE_G.get(normalize(base.name)) || (ONE_EACH.test(base.name) && serving) : 0;
     if (serving && serving !== piece) out.push({ k: 'portion', g: serving });
     if (piece) {
-      // Una mela si conta, le ciliegie no: i pezzi vengono prima solo se sono
-      // pochi e insieme pesano all'incirca quanto la porzione.
+      // Mele, olive e mandorle si contano. Prima la porzione solo se i pezzi non ci
+      // stanno: una patata da 150 g contro una porzione da 200.
       const n = Math.max(1, Math.round(serving / piece));
-      const handy = n <= 6 && Math.abs((n * piece) / serving - 1) < 0.25;
+      const handy = Math.abs((n * piece) / serving - 1) < 0.25;
       out.splice(handy ? 0 : 1, 0, { k: 'piece', g: piece });
     }
   }
@@ -85,28 +85,35 @@ export function measuresOf(food, slot = '') {
   return out;
 }
 
+/** Mandorle, olive, chicchi: nessuno ne conta mezzo, e il peso di uno è comunque una media. */
+const isTiny = (m) => m.k === 'piece' && m.g < 3;
+
+/** Quante unità mostrare per questi grammi. */
+export const countOf = (grams, m) => (isTiny(m) ? Math.max(1, Math.round(grams / m.g)) : round(grams / m.g, 2));
+
 /** Quante unità sono `grams`; null se non fanno un numero intero o e mezzo. */
 function wholeCount(grams, m, max = 6) {
   const n = grams / m.g;
+  if (isTiny(m)) return n >= 1 ? countOf(grams, m) : null;
   const steps = n / stepOf(m);
   return n > 0 && n <= max && Math.abs(steps - Math.round(steps)) < 0.001 ? n : null;
 }
 
 /** La misura che descrive bene questi grammi, altrimenti l'unità di peso. */
-export function measureFor(food, grams, slot) {
-  const all = measuresOf(food, slot);
+export function measureFor(food, grams) {
+  const all = measuresOf(food);
   return all.find((m) => isCount(m) && wholeCount(num(grams), m)) || all[all.length - 1];
 }
 
-/** Quantità da proporre: l'ultima usata, quella prevista dal piano, una porzione. */
-export function defaultQuantity(food, slot, last = null) {
-  const all = measuresOf(food, slot);
+/** Quantità da proporre: l'ultima usata, quella prevista dalla dieta, una porzione. */
+export function defaultQuantity(food, last = null) {
+  const all = measuresOf(food);
   const plain = all[all.length - 1];
   if (num(last?.g) > 0) {
     const same = all.find((m) => m.k === last.k && m.g === last.u);
     return { grams: last.g, measure: same || plain };
   }
-  if (num(food.grams) > 0) return { grams: food.grams, measure: measureFor(food, food.grams, slot) };
+  if (num(food.grams) > 0) return { grams: food.grams, measure: measureFor(food, food.grams) };
   const [first] = all;
   if (first === plain) return { grams: 100, measure: plain };
   const n = first.k === 'piece' ? Math.max(1, Math.round(servingOf(food) / first.g)) : 1;
@@ -136,7 +143,7 @@ export function quantityText(grams, measure) {
   if (!measure || !NAMES[measure.k] || isPlain(measure) || !(num(measure.g) > 0)) {
     return weightText(grams, measure?.k === 'ml' ? 'ml' : 'g');
   }
-  const n = grams / measure.g;
+  const n = countOf(grams, measure);
   return `${countText(n)} ${measureName(measure, n)} (${weightText(grams, DRUNK.has(measure.k) ? 'ml' : 'g')})`;
 }
 
@@ -146,7 +153,7 @@ export function quantityText(grams, measure) {
  */
 export function plannedText(item) {
   if (item.measure) return quantityText(item.grams, item.measure);
-  const m = measureFor(item, item.grams, item.slot);
+  const m = measureFor(item, item.grams);
   return quantityText(item.grams, m.k === 'portion' ? null : m);
 }
 
@@ -162,11 +169,11 @@ export function shortcuts(food, m) {
     const list = [30, 50, 100, 150, 200, 250];
     return serving && !list.includes(serving) ? [serving, ...list] : list;
   }
-  if (m.k === 'piece') {
-    if (m.g >= 100) return [0.5, 1, 1.5, 2];
-    return servingOf(food) / m.g > 6 ? [5, 10, 15, 20] : [1, 2, 3, 4];
+  if (m.k === 'piece' && m.g < 100) {
+    const usual = Math.round(servingOf(food) / m.g);
+    return usual > 6 ? [...new Set([5, 10, 20, usual])].sort((a, b) => a - b) : [1, 2, 3, 4];
   }
-  return [0.5, 1, 1.5, 2];
+  return [0.5, 1, 2];
 }
 
 /**

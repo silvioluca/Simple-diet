@@ -1,4 +1,4 @@
-// Importazione di un piano settimanale da testo, CSV o JSON.
+// Importazione della dieta, una o più settimane, da testo, CSV o JSON.
 //
 // Il browser non può scaricare una pagina di un sito qualsiasi: la Same-Origin
 // Policy blocca le fetch cross-origin senza CORS, e nessun sito di diete lo
@@ -47,6 +47,19 @@ function matchSlot(raw) {
   return null;
 }
 
+/** "Settimana 2", "sett. 2", "S2", "week 2" → 2 */
+function matchWeek(raw) {
+  const m = /^(?:settimana|sett\.?|s|week)\s*(\d{1,2})\s*:?$/.exec(normalize(raw));
+  return m ? Number(m[1]) : null;
+}
+
+/** Settimane numerate a piacere (anche 3 e 5) → elenco ordinato, senza quelle vuote. */
+const listWeeks = (byNumber) =>
+  [...byNumber]
+    .sort(([a], [b]) => a - b)
+    .map(([, week]) => week)
+    .filter((week) => Object.keys(week).length);
+
 /** Divide una riga su virgola, punto e virgola, tab o barra verticale. */
 function splitCells(line) {
   const sep = [';', '\t', '|', ','].find((s) => line.includes(s)) || ',';
@@ -60,17 +73,20 @@ function lookupPer100(name) {
 }
 
 /**
- * Converte righe testuali in un piano settimanale.
+ * Converte righe testuali in settimane di dieta.
  * Formato atteso per riga:
- *   giorno, pasto, alimento, grammi [, kcal100, proteine100, carboidrati100, grassi100]
+ *   [settimana,] giorno, pasto, alimento, grammi [, kcal100, proteine100, carboidrati100, grassi100]
+ * La settimana si può anche scrivere una volta sola, su una riga a sé: "Settimana 2".
  * Le colonne nutrizionali sono opzionali: se mancano si cerca in archivio.
  *
- * Ritorna { plan, righe, aggiunti, avvisi }.
+ * Ritorna { weeks, righe, aggiunti, avvisi }.
  */
 export function parsePlanText(text) {
-  const plan = {};
+  const byNumber = new Map();
   const avvisi = [];
   let aggiunti = 0;
+  let titoli = 0;
+  let current = 1;
 
   const lines = String(text)
     .split(/\r?\n/)
@@ -78,11 +94,27 @@ export function parsePlanText(text) {
     .filter((l) => l && !l.startsWith('#'));
 
   lines.forEach((line, i) => {
-    const cells = splitCells(line);
+    let cells = splitCells(line);
     const numero = i + 1;
 
     // Salta l'intestazione del modello.
-    if (i === 0 && normalize(cells[0]).startsWith('giorno')) return;
+    if (i === 0 && (/^giorno/.test(normalize(cells[0])) || /^giorno/.test(normalize(cells[1] || '')))) {
+      titoli++;
+      return;
+    }
+
+    // "Settimana 2" da sola vale per le righe che seguono, in prima colonna per la sua.
+    let week = matchWeek(cells[0]);
+    if (week && !cells.slice(1).some(Boolean)) {
+      current = week;
+      titoli++;
+      return;
+    }
+    if (!week && /^\d{1,2}$/.test(cells[0]) && matchDay(cells[1] || '') && matchSlot(cells[2] || '')) {
+      week = Number(cells[0]);
+    }
+    if (week) cells = cells.slice(1);
+    week ||= current;
     if (cells.length < 4) {
       avvisi.push(`Riga ${numero}: servono almeno giorno, pasto, alimento e grammi.`);
       return;
@@ -123,25 +155,36 @@ export function parsePlanText(text) {
       }
     }
 
-    const key = String(day);
-    (plan[key] ||= []).push(
+    if (!byNumber.has(week)) byNumber.set(week, {});
+    (byNumber.get(week)[String(day)] ||= []).push(
       asEaten({ slot, name, brand: '', code: '', grams: round(grams, 1), per100 })
     );
     aggiunti++;
   });
 
-  return { plan, righe: lines.length, aggiunti, avvisi };
+  return { weeks: listWeeks(byNumber), righe: lines.length - titoli, aggiunti, avvisi };
 }
 
-/** Accetta anche il JSON esportato dall'app stessa. */
+/** Il JSON esportato dall'app: { weeks: [...] }, oppure { plan } delle versioni precedenti. */
 export function parsePlanJSON(text) {
   const data = JSON.parse(text);
-  const source = data.plan || data;
+  const list = Array.isArray(data) ? data : data.weeks || [data.plan || data];
+  const all = list.map(readWeek);
+  const aggiunti = all.reduce((a, r) => a + r.aggiunti, 0);
+  return {
+    weeks: all.map((r) => r.plan).filter((week) => Object.keys(week).length),
+    righe: aggiunti,
+    aggiunti,
+    avvisi: all.flatMap((r) => r.avvisi)
+  };
+}
+
+function readWeek(source) {
   const plan = {};
   const avvisi = [];
   let aggiunti = 0;
 
-  for (const [key, items] of Object.entries(source)) {
+  for (const [key, items] of Object.entries(source || {})) {
     const day = matchDay(key) || (Number(key) >= 1 && Number(key) <= 7 ? Number(key) : null);
     if (!day || !Array.isArray(items)) {
       avvisi.push(`Chiave "${key}" ignorata.`);
@@ -162,13 +205,14 @@ export function parsePlanJSON(text) {
           brand: it.brand || '',
           code: it.code || '',
           grams: round(grams, 1),
+          ...(it.measure?.k && num(it.measure.g) > 0 ? { measure: { k: it.measure.k, g: num(it.measure.g) } } : {}),
           per100
         })
       );
       aggiunti++;
     });
   }
-  return { plan, righe: aggiunti, aggiunti, avvisi };
+  return { plan, aggiunti, avvisi };
 }
 
 /** Sceglie il parser in base al contenuto. */
@@ -178,7 +222,7 @@ export function parsePlan(text) {
     try {
       return parsePlanJSON(trimmed);
     } catch (err) {
-      return { plan: {}, righe: 0, aggiunti: 0, avvisi: [`JSON non valido: ${err.message}`] };
+      return { weeks: [], righe: 0, aggiunti: 0, avvisi: [`JSON non valido: ${err.message}`] };
     }
   }
   return parsePlanText(trimmed);
@@ -196,11 +240,12 @@ export function planSummary(plan) {
 /** Modello CSV precompilato con una giornata d'esempio. */
 export function templateCSV() {
   const header =
-    'giorno,pasto,alimento,grammi,kcal_100g,proteine_100g,carboidrati_100g,grassi_100g';
+    'settimana,giorno,pasto,alimento,grammi,kcal_100g,proteine_100g,carboidrati_100g,grassi_100g';
   const note = [
-    '# Simple Diet - modello piano settimanale',
+    '# Simple Diet - modello della dieta',
     '# Una riga per alimento. Le 4 colonne nutrizionali sono FACOLTATIVE:',
     '# se le lasci vuote, i valori vengono cercati in archivio dal nome.',
+    '# Settimana: 1, 2, 3... Le settimane si alternano; con una sola lascia 1.',
     `# Giorni ammessi: ${WEEKDAYS.map((d) => d.label.toLowerCase()).join(', ')}`,
     `# Pasti ammessi: ${MEAL_SLOTS.map((s) => s.id).join(', ')}`
   ];
@@ -217,5 +262,6 @@ export function templateCSV() {
     'martedi,cena,Uovo intero,110,,,,',
     'mercoledi,pranzo,Frullato proteico,300,55,8,3,1'
   ];
-  return [...note, header, ...rows].join('\n');
+  const second = ['lunedi,pranzo,Farro perlato (a secco),80,,,,', 'lunedi,cena,Uovo intero,110,,,,'];
+  return [...note, header, ...rows.map((r) => `1,${r}`), ...second.map((r) => `2,${r}`)].join('\n');
 }

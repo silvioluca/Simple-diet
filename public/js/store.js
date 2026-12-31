@@ -1,5 +1,5 @@
 // Accesso Firestore. Struttura dati:
-//   users/{uid}                        -> profile, targets, plan, goals, milestones, training
+//   users/{uid}                        -> profile, targets, diet, goals, milestones, training
 //   users/{uid}/entries/{id}           -> un alimento consumato in un giorno
 //   users/{uid}/measures/{YYYY-MM-DD}  -> misure corporee del giorno
 //   users/{uid}/workouts/{YYYY-MM-DD}  -> allenamento, passi e mobilità del giorno
@@ -22,6 +22,7 @@ import { ACTIVITY_LEVELS, GOALS } from './config.js';
 import { toISODate, addDays, lastNDays, sumMacros, toast } from './utils.js';
 import { DEFAULT_GOALS } from './progress.js';
 import { asEaten } from './data/foods-base.js';
+import { readDiet } from './weeks.js';
 
 let uid = null;
 function requireUid() {
@@ -188,10 +189,14 @@ export const DEFAULT_TARGETS = { kcal: 2000, protein: 150, carbs: 200, fat: 60, 
 
 function readUser() {
   const data = live.user.docs.get(uid) || {};
+  const diet = readDiet(data);
   return {
     profile: { ...DEFAULT_PROFILE, ...(data.profile || {}) },
     targets: { ...DEFAULT_TARGETS, ...(data.targets || {}) },
-    plan: Object.fromEntries(Object.entries(data.plan || {}).map(([day, items]) => [day, items.map(asEaten)])),
+    diet: {
+      ...diet,
+      weeks: diet.weeks.map((week) => Object.fromEntries(Object.entries(week).map(([day, items]) => [day, items.map(asEaten)])))
+    },
     goals: {
       weight: data.goals?.weight || null,
       weekly: { ...DEFAULT_GOALS.weekly, ...(data.goals?.weekly || {}) }
@@ -214,9 +219,10 @@ export function saveTargets(targets) {
   return saveUser({ targets });
 }
 
-/** plan: { '1': [ { slot, name, grams, per100 } ], ... } con chiavi 1-7 (lun-dom). */
-export function savePlan(plan) {
-  return saveUser({ plan });
+/** "La mia dieta": { weeks: [ { '1': [ { slot, name, grams, per100 } ], … '7' } ], start }. */
+export function saveDiet(diet) {
+  state.diet = diet;
+  return saveUser({ diet });
 }
 
 /** goals: { weight: { id, start, startDate, target } | null, weekly: { diary, protein, kcal } } */
@@ -379,14 +385,14 @@ export const state = {
   user: null,
   profile: { ...DEFAULT_PROFILE },
   targets: { ...DEFAULT_TARGETS },
-  plan: {},
+  diet: readDiet(null),
   goals: structuredClone(DEFAULT_GOALS),
   milestones: {},
   training: null,
   selectedDate: toISODate()
 };
 
-/** Riporta profilo, obiettivi e piano dalla memoria allo stato condiviso. */
+/** Riporta profilo, obiettivi e dieta dalla memoria allo stato condiviso. */
 export async function refreshState() {
   await live.user.load();
   return Object.assign(state, readUser());

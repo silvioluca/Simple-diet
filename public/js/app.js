@@ -44,7 +44,7 @@ registerRoute('ricette', {
 registerRoute('dieta', {
   live: ['user'],
   title: 'Dieta',
-  subtitle: 'Diete mensili e piano settimanale',
+  subtitle: 'La mia dieta e diete mensili',
   usesDate: false,
   render: renderDiet
 });

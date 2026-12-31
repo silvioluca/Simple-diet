@@ -1,4 +1,4 @@
-import { state, saveTargets, savePlan, refreshState } from '../store.js';
+import { state, saveTargets, saveDiet, refreshState } from '../store.js';
 import { GOALS, MEAL_SLOTS, WEEKDAYS } from '../config.js';
 import { statHTML, openSheet, confirmSheet, scaleHTML, signed } from '../ui.js';
 import { icon } from '../icons.js';
@@ -7,8 +7,22 @@ import { plannedText } from '../portions.js';
 import { parsePlan, planSummary, templateCSV } from '../planimport.js';
 import { DIETS, findDiet, targetsFromDiet } from '../diets.js';
 import {
+  MAX_WEEKS,
+  appendWeeks,
+  fullWeek,
+  isEmptyDiet,
+  mondayOf,
+  removeWeek,
+  replaceWeek,
+  startingFrom,
+  weekCount,
+  weekIndexAt
+} from '../weeks.js';
+import {
+  addDays,
   esc,
   fmt,
+  fromISODate,
   num,
   round,
   tdee,
@@ -23,6 +37,10 @@ import { render } from '../router.js';
 import { react } from '../reactions.js';
 
 let openDay = isoWeekday(toISODate());
+let openWeek = null; // indice della settimana aperta; all'inizio quella in corso
+
+const weeksText = (n) => (n === 1 ? '1 settimana' : `${n} settimane`);
+const dayMonth = (iso) => fromISODate(iso).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' });
 
 function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
@@ -33,9 +51,86 @@ function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** Elenco di scelte a tutta larghezza. Si risolve con l'id scelto, o null se si annulla. */
+function choiceSheet({ title, text, choices }) {
+  return new Promise((resolve) => {
+    let picked = null;
+    openSheet({
+      size: 'sm',
+      html: `
+        <h2>${esc(title)}</h2>
+        <p>${esc(text)}</p>
+        <div class="choices">
+          ${choices
+            .map(
+              (c, i) =>
+                `<button class="btn ${i ? 'btn--ghost' : ''}" type="button" data-choice="${c.id}">${esc(c.label)}</button>`
+            )
+            .join('')}
+          <button class="btn btn--ghost" type="button" data-close>Annulla</button>
+        </div>`,
+      onMount: (panel, close) => {
+        panel.querySelector('.choices').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-choice]');
+          if (!btn) return;
+          picked = btn.dataset.choice;
+          close();
+        });
+      },
+      onClose: () => resolve(picked)
+    });
+  });
+}
+
 /**
- * Import del piano da modello CSV, file o testo incollato.
- * `apply(nextPlan)` riceve il piano risultante.
+ * Dove mettere le settimane in arrivo: in coda, al posto di quella aperta o di tutte.
+ * Ritorna { diet, open }, null se si annulla. Con la dieta ancora vuota non chiede nulla.
+ */
+async function placeWeeks(incoming, { title, text }) {
+  const { diet } = state;
+  const n = diet.weeks.length;
+  const all = { diet: startingFrom(incoming.map(fullWeek), 0), open: 0 };
+  if (isEmptyDiet(diet)) return all;
+
+  const choices = [];
+  if (n + incoming.length <= MAX_WEEKS) {
+    choices.push({
+      id: 'add',
+      label:
+        incoming.length === 1
+          ? `Aggiungi come settimana ${n + 1}`
+          : `Aggiungi come settimane da ${n + 1} a ${n + incoming.length}`
+    });
+  }
+  if (incoming.length === 1) choices.push({ id: 'one', label: `Sostituisci la settimana ${openWeek + 1}` });
+  if (n > 1 || incoming.length > 1) choices.push({ id: 'all', label: 'Sostituisci tutta la mia dieta' });
+
+  const choice = await choiceSheet({ title, text, choices });
+  if (choice === 'add') return { diet: appendWeeks(diet, incoming), open: n };
+  if (choice === 'one') return { diet: replaceWeek(diet, openWeek, incoming[0]), open: openWeek };
+  return choice === 'all' ? all : null;
+}
+
+/** Anteprima: una riga per giorno, una colonna di calorie per settimana. */
+function previewTableHTML(weeks) {
+  const sums = weeks.map(planSummary);
+  return `
+    <div class="tablewrap">
+      <table><thead><tr><th>Giorno</th>${weeks
+        .map((_, i) => `<th>${weeks.length === 1 ? 'Calorie' : `Sett. ${i + 1}`}</th>`)
+        .join('')}</tr></thead>
+        <tbody>${WEEKDAYS.map(
+          (d, i) =>
+            `<tr><td>${esc(d.label)}</td>${sums
+              .map((rows) => `<td>${rows[i].kcal ? `${fmt(rows[i].kcal)} kcal` : '—'}</td>`)
+              .join('')}</tr>`
+        ).join('')}</tbody></table>
+    </div>`;
+}
+
+/**
+ * Import da modello CSV, uno o più file, o testo incollato.
+ * `apply(weeks, count)` riceve le settimane riconosciute e il numero di alimenti.
  */
 function importSheet(apply) {
   let parsed = null;
@@ -44,8 +139,8 @@ function importSheet(apply) {
     size: 'lg',
     html: `<div class="picker">
       <header class="picker__head">
-        <div><h2>Importa piano settimanale</h2>
-          <p class="picker__sub">Da file, da modello o incollando il testo</p></div>
+        <div><h2>Importa la mia dieta</h2>
+          <p class="picker__sub">Una o più settimane, da file o incollando il testo</p></div>
         <button class="iconbtn" data-close type="button" aria-label="Chiudi">${icon('x')}</button>
       </header>
 
@@ -53,21 +148,24 @@ function importSheet(apply) {
         <div class="chips">
           <button class="chip" type="button" id="imp-template">${icon('download', 18)}Scarica modello CSV</button>
           <label class="chip" for="imp-file">${icon('folder-open', 18)}Carica file CSV o JSON</label>
-          <input id="imp-file" type="file" accept=".csv,.txt,.json,text/csv,application/json" hidden />
+          <input id="imp-file" type="file" multiple accept=".csv,.txt,.json,text/csv,application/json" hidden />
         </div>
 
         <label class="field">
-          <span>Oppure incolla qui il piano</span>
-          <textarea id="imp-text" rows="9" placeholder="lunedi,pranzo,Pasta di semola (a secco),90
-lunedi,pranzo,Petto di pollo cotto,150
-lunedi,cena,Merluzzo cotto,160"></textarea>
+          <span>Oppure incolla qui la dieta</span>
+          <textarea id="imp-text" rows="9" placeholder="Settimana 1
+lunedi,pranzo,Pasta di semola (a secco),90
+lunedi,cena,Merluzzo cotto,160
+Settimana 2
+lunedi,pranzo,Farro perlato (a secco),80"></textarea>
         </label>
 
         <p class="stat__hint">
-          Una riga per alimento: <code>giorno, pasto, alimento, grammi</code>.
-          I valori nutrizionali sono facoltativi: se li ometti vengono cercati fra gli
-          alimenti in archivio. Da un sito web: seleziona la tabella, copiala e incollala qui
-          (il browser non può scaricare direttamente le pagine di altri siti).
+          Una riga per alimento: <code>giorno, pasto, alimento, grammi</code>. Per più settimane
+          scrivi <code>Settimana 2</code> su una riga prima dei suoi pasti, oppure carica insieme
+          un file per settimana. I valori nutrizionali sono facoltativi: se li ometti vengono
+          cercati fra gli alimenti in archivio. Da un sito web: seleziona la tabella, copiala e
+          incollala qui (il browser non può scaricare direttamente le pagine di altri siti).
         </p>
 
         <div id="imp-preview"></div>
@@ -75,7 +173,7 @@ lunedi,cena,Merluzzo cotto,160"></textarea>
 
       <footer class="picker__foot">
         <button class="btn btn--ghost btn--sm" type="button" id="imp-check">Analizza</button>
-        <button class="btn btn--sm" type="button" id="imp-apply" disabled>Sostituisci piano</button>
+        <button class="btn btn--sm" type="button" id="imp-apply" disabled>Carica</button>
       </footer>
     </div>`,
 
@@ -86,69 +184,68 @@ lunedi,cena,Merluzzo cotto,160"></textarea>
 
       panel.querySelector('#imp-template').addEventListener('click', () => {
         downloadBlob(new Blob([templateCSV()], { type: 'text/csv;charset=utf-8' }),
-          'simple-diet-modello-piano.csv');
+          'simple-diet-modello-dieta.csv');
         toast('Modello scaricato', 'ok');
       });
 
-      panel.querySelector('#imp-file').addEventListener('change', async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        textarea.value = await file.text();
-        analyse();
-      });
-
-      const analyse = () => {
-        const raw = textarea.value.trim();
-        if (!raw) {
-          preview.innerHTML = '<p class="empty">Incolla il piano o carica un file.</p>';
-          applyBtn.disabled = true;
-          return;
-        }
-        parsed = parsePlan(raw);
-        const rows = planSummary(parsed.plan);
-        const totale = rows.reduce((a, r) => a + r.count, 0);
-        applyBtn.disabled = totale === 0;
-
+      const show = (result) => {
+        const extra = result.weeks.length - MAX_WEEKS;
+        parsed = { ...result, weeks: result.weeks.slice(0, MAX_WEEKS) };
+        const { weeks } = parsed;
+        const avvisi = [
+          ...(extra > 0 ? [`Si possono caricare al massimo ${MAX_WEEKS} settimane: le altre ${extra} non sono incluse.`] : []),
+          ...parsed.avvisi
+        ];
+        applyBtn.disabled = !weeks.length;
+        applyBtn.textContent = weeks.length ? `Carica ${weeksText(weeks.length)}` : 'Carica';
         preview.innerHTML = `
-          <p class="picker__label">Anteprima: righe riconosciute ${fmt(parsed.aggiunti)} di ${fmt(parsed.righe)}</p>
-          <div class="tablewrap">
-            <table><thead><tr><th>Giorno</th><th>Alimenti</th><th>Calorie</th></tr></thead>
-              <tbody>${rows
-                .map(
-                  (r) =>
-                    `<tr><td>${esc(r.day.label)}</td><td>${r.count || '—'}</td><td>${
-                      r.kcal ? `${fmt(r.kcal)} kcal` : '—'
-                    }</td></tr>`
-                )
-                .join('')}</tbody></table>
-          </div>
+          <p class="picker__label">Anteprima: ${weeksText(weeks.length)}, righe riconosciute ${fmt(parsed.aggiunti)} di ${fmt(parsed.righe)}</p>
+          ${weeks.length ? previewTableHTML(weeks) : ''}
           ${
-            parsed.avvisi.length
-              ? `<p class="picker__label">Avvisi (${parsed.avvisi.length})</p>
-                 <ul class="warnlist">${parsed.avvisi
-                   .slice(0, 12)
-                   .map((w) => `<li>${esc(w)}</li>`)
-                   .join('')}</ul>`
+            avvisi.length
+              ? `<p class="picker__label">Avvisi (${avvisi.length})</p>
+                 <ul class="warnlist">${avvisi.slice(0, 12).map((w) => `<li>${esc(w)}</li>`).join('')}</ul>`
               : ''
           }`;
       };
 
+      const analyse = () => {
+        const raw = textarea.value.trim();
+        if (raw) return show(parsePlan(raw));
+        parsed = null;
+        preview.innerHTML = '<p class="empty">Incolla la dieta o carica un file.</p>';
+        applyBtn.disabled = true;
+      };
+
+      panel.querySelector('#imp-file').addEventListener('change', async (e) => {
+        // "settimana-2" prima di "settimana-10", in qualunque ordine siano stati scelti.
+        const files = [...(e.target.files || [])].sort((a, b) =>
+          a.name.localeCompare(b.name, 'it', { numeric: true })
+        );
+        if (!files.length) return;
+        const texts = await Promise.all(files.map((f) => f.text()));
+        e.target.value = ''; // si può ricaricare lo stesso file dopo averlo corretto
+        if (texts.length === 1) {
+          textarea.value = texts[0];
+          return analyse();
+        }
+        textarea.value = '';
+        const results = texts.map(parsePlan);
+        show({
+          weeks: results.flatMap((r) => r.weeks),
+          righe: results.reduce((a, r) => a + r.righe, 0),
+          aggiunti: results.reduce((a, r) => a + r.aggiunti, 0),
+          avvisi: results.flatMap((r, i) => r.avvisi.map((w) => `${files[i].name}: ${w}`))
+        });
+      });
+
       panel.querySelector('#imp-check').addEventListener('click', analyse);
       textarea.addEventListener('paste', () => setTimeout(analyse, 0));
 
-      applyBtn.addEventListener('click', async () => {
-        if (!parsed) return;
-        const totale = Object.values(parsed.plan).reduce((a, v) => a + v.length, 0);
+      applyBtn.addEventListener('click', () => {
+        if (!parsed?.weeks.length) return;
         close();
-        const ok = await confirmSheet({
-          title: 'Sostituire il piano attuale?',
-          text: `Il piano settimanale verrà rimpiazzato con ${totale} alimenti. L'operazione non è annullabile.`,
-          confirmLabel: 'Sostituisci'
-        });
-        if (!ok) return;
-        await apply(parsed.plan);
-        toast(`Piano importato: ${totale} alimenti`, 'ok');
-        react('piano');
+        apply(parsed.weeks, parsed.weeks.reduce((a, w) => a + weekCount(w), 0));
       });
     }
   });
@@ -175,7 +272,7 @@ function dietCardHTML(diet) {
 }
 
 /**
- * Un giorno della dieta con lo stesso aspetto del piano settimanale:
+ * Un giorno della dieta con lo stesso aspetto di "La mia dieta":
  * un pannello per pasto con dentro i suoi alimenti. Sola lettura, quindi
  * senza i pulsanti di aggiunta e rimozione.
  */
@@ -276,7 +373,7 @@ function dietSheet(diet, apply) {
           <input type="checkbox" id="d-targets" checked />
           <span>Imposta anche gli obiettivi</span>
         </label>
-        <button class="btn btn--sm" id="d-apply" type="button">Applica al piano</button>
+        <button class="btn btn--sm" id="d-apply" type="button">Applica alla mia dieta</button>
       </footer>
     </div>`,
 
@@ -295,17 +392,6 @@ function dietSheet(diet, apply) {
       panel.querySelector('#d-apply').addEventListener('click', async () => {
         const anche = panel.querySelector('#d-targets').checked;
         close();
-        const ok = await confirmSheet({
-          title: `Applicare la dieta ${diet.name}?`,
-          text:
-            `Il piano settimanale verrà sostituito con ${diet.conteggio} alimenti` +
-            (anche ? ' e gli obiettivi giornalieri verranno ricalcolati' : '') +
-            '. I pasti già registrati non vengono toccati. Da qui in poi, ' +
-            'aggiungendo un pasto troverai in cima gli alimenti previsti dalla dieta.',
-          confirmLabel: 'Applica',
-          danger: false
-        });
-        if (!ok) return;
         await apply(diet, anche);
       });
     }
@@ -325,8 +411,44 @@ function planItemHTML(item, index) {
     </li>`;
 }
 
-function planHTML(plan, targets) {
-  const items = plan[String(openDay)] || [];
+/** Schede delle settimane e, se sono più di una, quando tocca a quella aperta. */
+function weeksHTML(diet) {
+  const n = diet.weeks.length;
+  const now = weekIndexAt(diet);
+  const wait = (openWeek - now + n) % n;
+  const monday = addDays(mondayOf(toISODate()), wait * 7);
+  const next = n > 1 ? ((openWeek + 1) % n) + 1 : 0;
+  return `
+    <div class="chips weeks" role="group" aria-label="Settimane">
+      ${diet.weeks
+        .map(
+          (_, i) =>
+            `<button class="chip" type="button" data-week="${i}" aria-pressed="${i === openWeek}">Settimana ${i + 1}${
+              n > 1 && i === now ? '<small>in corso</small>' : ''
+            }</button>`
+        )
+        .join('')}
+      ${n < MAX_WEEKS ? `<button class="chip chip--add" type="button" data-week-add>${icon('plus', 18)}Aggiungi settimana</button>` : ''}
+    </div>
+    ${
+      n > 1
+        ? `<div class="weeks__bar">
+            <p>${
+              wait
+                ? `Comincia lunedì ${dayMonth(monday)}.`
+                : `In corso fino a domenica ${dayMonth(addDays(monday, 6))}, poi tocca alla settimana ${next}.`
+            }</p>
+            <div>
+              ${wait ? `<button class="btn btn--ghost btn--sm" type="button" data-week-now>Usala adesso</button>` : ''}
+              <button class="btn btn--ghost btn--sm btn--dangertxt" type="button" data-week-drop>${icon('trash-2', 18)}Elimina</button>
+            </div>
+          </div>`
+        : ''
+    }`;
+}
+
+function planHTML(diet, targets) {
+  const items = diet.weeks[openWeek][String(openDay)] || [];
   const totals = sumMacros(items, (i) => scaleMacros(i.per100, i.grams));
   const diff = round(totals.kcal - num(targets.kcal));
 
@@ -349,6 +471,7 @@ function planHTML(plan, targets) {
   }).join('');
 
   return `
+    ${weeksHTML(diet)}
     <div class="chips chips--days" id="day-tabs">
       ${WEEKDAYS.map(
         (d) =>
@@ -364,7 +487,7 @@ function planHTML(plan, targets) {
         }</span>
       </div>
       <span class="planbar__m">P ${fmt(totals.protein)} · C ${fmt(totals.carbs)} · G ${fmt(totals.fat)} g</span>
-      ${scaleHTML({ value: totals.kcal, target: targets.kcal, unit: 'chilocalorie', label: 'Calorie del giorno pianificato' })}
+      ${scaleHTML({ value: totals.kcal, target: targets.kcal, unit: 'chilocalorie', label: 'Calorie del giorno' })}
     </div>
 
     <div class="slots">${slots}</div>
@@ -376,7 +499,8 @@ function planHTML(plan, targets) {
 }
 
 export async function renderDiet(view) {
-  const { profile, targets, plan } = state;
+  const { profile, targets } = state;
+  if (openWeek === null || openWeek >= state.diet.weeks.length) openWeek = weekIndexAt(state.diet);
   const suggested = suggestTargets(profile);
 
   view.innerHTML = `
@@ -397,37 +521,84 @@ export async function renderDiet(view) {
       })}
     </div>
 
-    <h2 class="sectiontitle">Diete mensili</h2>
-    <p class="sectionlead">Una settimana tipo che si ripete per il mese. Applicandola
-      sostituisci il piano settimanale qui sotto.</p>
-    <div class="dietgrid">${DIETS.map(dietCardHTML).join('')}</div>
-
     <div class="sectionbar">
-      <h2 class="sectiontitle">Piano settimanale</h2>
+      <h2 class="sectiontitle">La mia dieta</h2>
       <div class="sectionbar__acts">
         <button class="btn btn--ghost btn--sm" type="button" id="plan-import">${icon('upload', 18)}Importa</button>
         <button class="btn btn--ghost btn--sm" type="button" id="plan-export">${icon('download', 18)}Esporta</button>
       </div>
     </div>
     <section class="card">
-      <div id="plan">${planHTML(plan, targets)}</div>
-    </section>`;
+      <div id="plan">${planHTML(state.diet, targets)}</div>
+    </section>
 
-  // ---- piano settimanale ----
+    <h2 class="sectiontitle">Diete mensili</h2>
+    <p class="sectionlead">Settimane tipo già pronte. Applicandone una la aggiungi alla tua dieta
+      o la metti al posto di una settimana.</p>
+    <div class="dietgrid">${DIETS.map(dietCardHTML).join('')}</div>`;
+
+  // ---- la mia dieta ----
   const planBox = view.querySelector('#plan');
   const repaintPlan = () => {
-    planBox.innerHTML = planHTML(state.plan, state.targets);
+    planBox.innerHTML = planHTML(state.diet, state.targets);
   };
 
-  const persistPlan = async (next) => {
-    state.plan = next;
-    repaintPlan();
+  const persist = async (diet, open = openWeek) => {
+    openWeek = open;
     try {
-      await savePlan(next);
+      await saveDiet(diet);
     } catch (err) {
-      toast(`Salvataggio piano fallito: ${err.message}`, 'error');
+      toast(`Salvataggio della dieta fallito: ${err.message}`, 'error');
     }
+    repaintPlan();
   };
+  const week = () => state.diet.weeks[openWeek];
+  const persistWeek = (next) => persist(replaceWeek(state.diet, openWeek, next));
+
+  /** Settimana nuova: copia di quella aperta, vuota o da file. */
+  const addWeek = async () => {
+    const n = state.diet.weeks.length;
+    const choice = await choiceSheet({
+      title: `Aggiungi la settimana ${n + 1}`,
+      text: 'Le settimane si alternano, poi si ricomincia dalla prima. Puoi anche aggiungere una dieta mensile, scegliendola più in basso.',
+      choices: [
+        ...(weekCount(week()) ? [{ id: 'copy', label: `Copia la settimana ${openWeek + 1}` }] : []),
+        { id: 'empty', label: 'Parti da una settimana vuota' },
+        { id: 'file', label: 'Carica da file o testo' }
+      ]
+    });
+    if (!choice) return;
+    if (choice === 'file') return importSheet(importWeeks);
+    await persist(appendWeeks(state.diet, [choice === 'copy' ? structuredClone(week()) : {}]), n);
+    toast(`Settimana ${n + 1} aggiunta`, 'ok');
+    react('piano');
+  };
+
+  const dropWeek = async () => {
+    const items = weekCount(week());
+    const index = openWeek;
+    const ok =
+      !items ||
+      (await confirmSheet({
+        title: `Eliminare la settimana ${index + 1}?`,
+        text: `Contiene ${items} alimenti. Le altre settimane e i pasti già nel diario restano.`
+      }));
+    if (!ok) return;
+    const next = removeWeek(state.diet, index);
+    await persist(next, Math.min(index, next.weeks.length - 1));
+    toast('Settimana eliminata', 'ok');
+  };
+
+  async function importWeeks(weeks, count) {
+    const placed = await placeWeeks(weeks, {
+      title: `Dove metto ${weeks.length === 1 ? 'la settimana' : `le ${weeks.length} settimane`}?`,
+      text: `${count} alimenti pronti. I pasti già nel diario non cambiano.`
+    });
+    if (!placed) return;
+    await persist(placed.diet, placed.open);
+    toast(`${weeks.length === 1 ? 'Settimana caricata' : `${weeks.length} settimane caricate`}: ${count} alimenti`, 'ok');
+    react('piano');
+  }
 
   planBox.addEventListener('click', (e) => {
     const dayBtn = e.target.closest('[data-day]');
@@ -436,13 +607,27 @@ export async function renderDiet(view) {
       return repaintPlan();
     }
 
+    const weekBtn = e.target.closest('[data-week]');
+    if (weekBtn) {
+      openWeek = Number(weekBtn.dataset.week);
+      return repaintPlan();
+    }
+    if (e.target.closest('[data-week-add]')) return addWeek();
+    if (e.target.closest('[data-week-drop]')) return dropWeek();
+    if (e.target.closest('[data-week-now]')) {
+      persist(startingFrom(state.diet.weeks, openWeek));
+      return toast(`Ora è in corso la settimana ${openWeek + 1}`, 'ok');
+    }
+
     const addBtn = e.target.closest('[data-plan-add]');
     if (addBtn) {
       const slot = addBtn.dataset.planAdd;
-      const where = `${MEAL_SLOTS.find((s) => s.id === slot).label}, ${WEEKDAYS.find((d) => d.id === openDay).label.toLowerCase()}`;
+      const where = `${MEAL_SLOTS.find((s) => s.id === slot).label}, ${WEEKDAYS.find((d) => d.id === openDay).label.toLowerCase()}${
+        state.diet.weeks.length > 1 ? `, settimana ${openWeek + 1}` : ''
+      }`;
       return openFoodPicker(slot, {
         sub: where,
-        action: 'Aggiungi al piano',
+        action: 'Aggiungi alla dieta',
         onPick: (food, quantity) => addToPlan(food, quantity, slot)
       });
     }
@@ -451,10 +636,7 @@ export async function renderDiet(view) {
     if (removeBtn) {
       const index = Number(removeBtn.dataset.remove);
       const key = String(openDay);
-      return persistPlan({
-        ...state.plan,
-        [key]: (state.plan[key] || []).filter((_, i) => i !== index)
-      });
+      return persistWeek({ ...week(), [key]: week()[key].filter((_, i) => i !== index) });
     }
 
     if (e.target.closest('[data-copy-day]')) return copyDaySheet();
@@ -468,7 +650,15 @@ export async function renderDiet(view) {
     if (!diet) return;
 
     dietSheet(diet, async (d, ancheTarget) => {
-      await persistPlan(d.plan);
+      const placed = await placeWeeks([d.plan], {
+        title: `Applicare la dieta ${d.name}?`,
+        text:
+          `${d.conteggio} alimenti` +
+          (ancheTarget ? ', e gli obiettivi giornalieri verranno ricalcolati' : '') +
+          '. I pasti già registrati non vengono toccati.'
+      });
+      if (!placed) return;
+      await persist(placed.diet, placed.open);
       if (ancheTarget) {
         // I target seguono la ripartizione della dieta, ma sulle calorie
         // dell'utente: il piano è un modello, il fabbisogno è personale.
@@ -482,13 +672,13 @@ export async function renderDiet(view) {
     });
   });
 
-  view.querySelector('#plan-import').addEventListener('click', () => importSheet(persistPlan));
+  view.querySelector('#plan-import').addEventListener('click', () => importSheet(importWeeks));
   view.querySelector('#plan-export').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify({ plan: state.plan }, null, 2)], {
+    const blob = new Blob([JSON.stringify({ weeks: state.diet.weeks }, null, 2)], {
       type: 'application/json'
     });
-    downloadBlob(blob, `simple-diet-piano-${toISODate()}.json`);
-    toast('Piano esportato', 'ok');
+    downloadBlob(blob, `simple-diet-dieta-${toISODate()}.json`);
+    toast('Dieta esportata', 'ok');
   });
 
   function addToPlan(food, { grams, measure }, slot) {
@@ -502,8 +692,8 @@ export async function renderDiet(view) {
       measure,
       per100: food.per100
     };
-    persistPlan({ ...state.plan, [key]: [...(state.plan[key] || []), item] });
-    toast('Aggiunto al piano', 'ok');
+    persistWeek({ ...week(), [key]: [...week()[key], item] });
+    toast('Aggiunto alla dieta', 'ok');
     react('piano');
   }
 
@@ -531,13 +721,13 @@ export async function renderDiet(view) {
             (b) => b.dataset.t
           );
           if (!picked.length) return toast('Seleziona almeno un giorno', 'error');
-          const items = state.plan[String(openDay)] || [];
-          const next = { ...state.plan };
+          const items = week()[String(openDay)];
+          const next = { ...week() };
           picked.forEach((d) => {
             next[d] = items.map((i) => ({ ...i }));
           });
           close();
-          await persistPlan(next);
+          await persistWeek(next);
           toast(`Copiato su ${picked.length} giorni`, 'ok');
           react('piano');
         });

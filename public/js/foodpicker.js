@@ -4,6 +4,7 @@
 // nome si sceglie prima quanto. La finestra resta aperta, così si registra un pasto
 // intero, e il diario si ridisegna alla chiusura.
 import { state, addEntry, deleteEntry, listEntries, rememberFood } from './store.js';
+import { itemsAt } from './weeks.js';
 import { getFoodByBarcode } from './off.js';
 import { asEaten } from './data/foods-base.js';
 import {
@@ -28,7 +29,6 @@ import {
   esc,
   fmt,
   formatDateLong,
-  isoWeekday,
   num,
   round,
   scaleMacros,
@@ -74,9 +74,9 @@ export async function logFood(food, quantity, slot, date = state.selectedDate) {
   return id;
 }
 
-/** Alimenti che il piano settimanale prevede per questo pasto, con i loro grammi. */
+/** Alimenti che la dieta prevede per questo pasto, con i loro grammi. */
 function plannedFor(slot) {
-  const items = state.plan?.[String(isoWeekday(state.selectedDate))] || [];
+  const items = itemsAt(state.diet, state.selectedDate);
   return items
     .filter((i) => i.slot === slot && i.per100 && num(i.grams) > 0)
     .map((i) => ({
@@ -106,7 +106,9 @@ function rowHTML(food, quantity, index, src) {
             : `<span class="sugg__img sugg__img--none">${icon(SOURCE_ICON[food.source] || 'utensils', 18)}</span>`
         }
         <span class="sugg__name">${esc(food.name)}</span>
-        <span class="sugg__meta">${esc([quantityText(quantity.grams, quantity.measure), maker].filter(Boolean).join(' · '))}</span>
+        <span class="sugg__meta"><b>${esc(quantityText(quantity.grams, quantity.measure))}${icon('chevron-right', 14)}</b>${
+          maker ? ` ${esc(maker)}` : ''
+        }</span>
         <span class="sugg__kcal">${fmt(kcal)}<small>kcal</small></span>
       </button>
       <button class="addbtn addbtn--sm" type="button" data-quick="${index}" data-src="${src}"
@@ -116,7 +118,7 @@ function rowHTML(food, quantity, index, src) {
 
 /**
  * Finestra di ricerca. Senza opzioni scrive nel diario. Con `onPick(food, quantity)`
- * restituisce la scelta e si chiude (piano settimanale, ricette): `sub` è il
+ * restituisce la scelta e si chiude (La mia dieta, ricette): `sub` è il
  * sottotitolo, `action` il testo del pulsante, `onCancel` si chiama se si esce senza scegliere.
  */
 export function openFoodPicker(slot, { onPick = null, onCancel = null, sub = '', action = '' } = {}) {
@@ -135,7 +137,7 @@ export function openFoodPicker(slot, { onPick = null, onCancel = null, sub = '',
   const proposed = (food) => {
     if (food.measure && food.grams) return { grams: food.grams, measure: food.measure };
     const last = diary && !food.grams ? recentOf(food)?.last?.[habitKey(food, slot)] : null;
-    return defaultQuantity(food, slot, last);
+    return defaultQuantity(food, last);
   };
 
   openSheet({
@@ -435,7 +437,7 @@ export function openFoodPicker(slot, { onPick = null, onCancel = null, sub = '',
         $('#amount-sub').textContent = [food.source === 'off' || food.source === 'recipe' ? food.brand : '', subtitle]
           .filter(Boolean)
           .join(' · ');
-        chosen = { food, amount: mountAmount($('#amount'), { food, slot, ...quantity }) };
+        chosen = { food, amount: mountAmount($('#amount'), { food, ...quantity }) };
         showView(true);
         $('#amount-name').focus({ preventScroll: true }); // chi usa VoiceOver sente dove si trova
       };
@@ -519,6 +521,6 @@ export const plannedEntry = (item, date) => ({
   slot: item.slot,
   ...entryData(item, {
     grams: num(item.grams),
-    measure: item.measure || measureFor(item, item.grams, item.slot)
+    measure: item.measure || measureFor(item, item.grams)
   })
 });

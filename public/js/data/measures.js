@@ -13,11 +13,12 @@ export const PIECES = {
   'Fichi secchi': 20, 'Cachi': 150, 'Nespole': 40, 'Datteri secchi': 8, 'Prugne secche': 8,
   'Albicocche secche': 7, 'Kaki mela': 150, 'Fichi d’India': 100, 'Mandarancio': 100,
   'Pera cotta': 150, 'Pesca noce bianca': 150, 'Mapo': 120, 'Pesca tabacchiera': 120,
-  'Prugne fresche': 40,
+  'Prugne fresche': 40, 'Uva': 5,
   // Verdura
   'Pomodoro': 150, 'Pomodorini': 15, 'Zucchine': 200, 'Peperoni': 150, 'Carote': 80,
   'Finocchio': 200, 'Cetriolo': 150, 'Patate': 150, 'Patate lesse': 150, 'Patate dolci': 200,
   'Carciofi': 75, 'Pomodoro cuore di bue': 200, 'Pomodoro San Marzano': 75,
+  'Olive verdi': 4, 'Olive nere': 4, 'Olive taggiasche': 2,
   'Peperoni rossi': 200, 'Peperoni gialli': 200, 'Peperoni verdi': 200,
   // Carne
   'Wurstel': 50, 'Wurstel di pollo': 50, 'Polpette di carne': 30,
@@ -29,7 +30,10 @@ export const PIECES = {
   'Biscotti secchi': 7, 'Biscotti integrali': 9, 'Pancarré': 25, 'Pane pita': 60,
   'Gallette di farro': 8, 'Gallette di grano saraceno': 8,
   // Frutta secca e semi
-  'Mandorle': 1.2, 'Noci': 4.5, 'Castagne': 10,
+  'Mandorle': 1.2, 'Mandorle tostate': 1.2, 'Mandorle pelate': 1.2, 'Noci': 4.5,
+  'Nocciole': 1.2, 'Nocciole tostate': 1.2, 'Pistacchi': 0.7,
+  'Pistacchi tostati non salati': 0.7, 'Anacardi': 1.5, 'Arachidi': 1, 'Noci pecan': 1.5,
+  'Noci brasiliane': 4, 'Noci macadamia': 2.5, 'Castagne': 10,
   // Secondi e piatti unici
   'Polpette di ceci al forno': 30, 'Polpette di lenticchie': 30, 'Polpette di pesce': 30,
   'Polpette di tonno e ricotta': 30, 'Polpette di pollo al forno': 30,
@@ -52,7 +56,7 @@ export const PIECES = {
 export const ONE_EACH =
   /^(Panino|Piadina|Pane pita con|Toast|Tramezzino|Hamburger|Cheeseburger|Burger|Bruschetta|Barretta|Supplì|Arancini|Burrito|Taco|Kebab nel pane|Hot dog|Pizza (margherita|quattro|diavola|ai |alle |al (prosciutto|tonno)|con |capricciosa)|Cornetto|Croissant|Brioche|Muffin|Plumcake|Cannolo|Babà|Sfogliatella|Seadas|Zeppola|Ghiacciolo|Friselle|Tigelle|Mozzarella$|Mozzarella (di|light)|Burrata|Salsiccia$|Salsiccia di pollo$|Uovo|Tuorlo|Albume$|Tortilla|Crescia)/;
 
-/** Bevande senza un recipiente fisso: tazza a colazione, bicchiere negli altri pasti. */
+/** Bevande senza un recipiente fisso: bicchiere o tazza (il latte prima in tazza). */
 export const DRINKS = [
   'Latte intero', 'Latte scremato', 'Latte di soia non zuccherato',
   'Latte di mandorla non zuccherato', 'Latte di avena', 'Latte di cocco da bere', 'Kefir',
